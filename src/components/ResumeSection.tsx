@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, Download, FileText } from 'lucide-react';
 import { RESUMES } from '../data/portfolioData';
 import { FadeUp, LineReveal } from './TextReveal';
+import { WaxEnvelope } from './WaxEnvelope';
 
 type ResumeLang = 'en' | 'jp';
 
@@ -13,8 +14,8 @@ export function ResumeSection() {
   return (
     <section id="resume" className="bg-[var(--bg)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32 xl:pr-[136px]">
       <div className="mx-auto max-w-[1440px]">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
-          <div className="lg:col-span-6">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          <div className="lg:col-span-5">
             <FadeUp>
               <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
                 Resume
@@ -30,8 +31,8 @@ export function ResumeSection() {
               </LineReveal>
             </h2>
             <FadeUp delay={0.1}>
-              <p className="mt-5 max-w-[420px] text-[15px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[16px]">
-                One-page ATS-friendly A4 resume — English &amp; Japanese editions.
+              <p className="mt-5 max-w-[400px] text-[15px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[16px]">
+                Tap the wax seal to unseal &amp; unfold — English &amp; Japanese editions.
               </p>
             </FadeUp>
 
@@ -91,33 +92,31 @@ export function ResumeSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 'some' }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6"
+            className="lg:col-span-7"
           >
-            <a
-              href={active.pdfUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Open ${active.label} resume PDF`}
-              className="group mx-auto block max-w-[460px] rounded-3xl border border-[var(--rule)] bg-[var(--bg-soft)] p-4 transition-colors duration-300 hover:border-[var(--rule-strong)] sm:p-6"
+            <div
+              className="overflow-hidden rounded-3xl border border-[var(--rule)] bg-[var(--bg-soft)]"
+              style={{ boxShadow: 'var(--shadow-card)' }}
             >
-              <div className="overflow-hidden rounded-xl border border-black/10 bg-white shadow-[0_14px_40px_rgba(0,0,0,0.12)]">
-                <img
-                  key={active.id}
-                  src={active.thumbUrl}
-                  alt={`Preview of Rudra Chaudhari ${active.label} Resume`}
-                  width={706}
-                  height={1000}
-                  loading="lazy"
-                  className="aspect-[706/1000] w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
-                />
-              </div>
-              <div className="mt-4 flex items-center justify-between px-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
+              <div className="flex items-center justify-between border-b border-[var(--rule-subtle)] px-5 py-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                 <span>{active.downloadName}</span>
-                <span className="inline-flex items-center gap-1 text-[var(--ink)]">
-                  PDF <ArrowUpRight className="h-3.5 w-3.5" />
-                </span>
+                <span className="hidden sm:inline">Tap to unseal · Drag to turn</span>
+                <span className="sm:hidden">Tap · Drag</span>
               </div>
-            </a>
+              <WaxEnvelope
+                resumeImageUrl={active.thumbUrl}
+                letter={{
+                  seal: 'RC',
+                  outside: lang === 'jp' ? '履歴書' : 'Resume',
+                }}
+                look="navy"
+                background="transparent"
+                scale={106}
+                speed={5}
+                openOn="tap"
+                className="min-h-[320px] sm:min-h-[420px] lg:min-h-[480px]"
+              />
+            </div>
           </motion.div>
         </div>
       </div>
