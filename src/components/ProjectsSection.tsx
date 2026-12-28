@@ -1,14 +1,12 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Github } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '../data/portfolioData';
 import { ProjectModal } from './ProjectModal';
-import { ProjectRoadmap } from './ProjectRoadmap';
 import { FadeUp, LineReveal } from './TextReveal';
 
 export function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const listRef = useRef<HTMLDivElement>(null);
 
   return (
     <section
@@ -36,12 +34,8 @@ export function ProjectsSection() {
           </div>
         </div>
 
-        {/* Numbered Project Rows + Scroll-Drawn Minimal Map */}
-        <div
-          ref={listRef}
-          className="relative divide-y divide-[var(--rule)] border-y border-[var(--rule)]"
-        >
-          <ProjectRoadmap containerRef={listRef} />
+        {/* Numbered Project Rows */}
+        <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
           {PROJECTS.map((project, idx) => {
             const reverseDesktop = idx % 2 === 1;
             const imageFromX = reverseDesktop ? 76 : -76;
