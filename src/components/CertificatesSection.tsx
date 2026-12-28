@@ -104,26 +104,8 @@ export function CertificatesSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 'some' }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8 overflow-hidden rounded-3xl border border-[var(--rule)] bg-[var(--bg-card)] p-3 sm:p-6"
-          style={{ boxShadow: 'var(--shadow-card)' }}
+          className="mt-8"
         >
-          <div className="mb-2 flex items-center justify-between gap-2 px-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)] sm:px-3">
-            <span className="truncate whitespace-nowrap">
-              <span className="hidden sm:inline">
-                {activeFilter === 'All'
-                  ? '34-Card Credential Wheel · All 14'
-                  : `${activeFilter} Wheel · ${filteredCertificates.length}`}
-              </span>
-              <span className="sm:hidden">
-                {activeFilter === 'All'
-                  ? 'Wheel · 14 Certs'
-                  : `${activeFilter} · ${filteredCertificates.length}`}
-              </span>
-            </span>
-            <span className="hidden shrink-0 sm:inline whitespace-nowrap">Drag · Swipe · Click card</span>
-            <span className="shrink-0 sm:hidden whitespace-nowrap">Swipe · Tap</span>
-          </div>
-
           <CertificateWheel
             certificates={filteredCertificates}
             filterKey={activeFilter}

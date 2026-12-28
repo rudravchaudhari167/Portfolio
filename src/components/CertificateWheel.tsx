@@ -591,10 +591,10 @@ export function CertificateWheel({
         role="region"
         aria-roledescription="carousel"
         aria-label="Interactive certificate wheel"
-        className={`relative w-full overflow-hidden rounded-2xl border border-[var(--rule)] touch-pan-y select-none cursor-grab active:cursor-grabbing ${className}`}
+        className={`relative w-full overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing ${className}`}
         style={{
           perspective: 1400,
-          backgroundColor: 'var(--wheel-bg)',
+          backgroundColor: 'transparent',
         }}
       >
         {/* Painted Sky Backdrop — fades in behind wheel as lift starts */}
