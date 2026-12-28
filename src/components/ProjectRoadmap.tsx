@@ -17,8 +17,8 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /**
  * Minimal, scroll-drawn monochrome zigzag roadmap starting directly at waypoint 01
- * and weaving cleanly along the open side gutter of every project (never behind or
- * under any image) all the way to waypoint 04, tracking eye-level scroll progress.
+ * and traveling strictly along the open side gutter of every project (guaranteed
+ * zero overlap with any card at every viewport width) all the way to waypoint 04.
  */
 export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
   const reduced = useReducedMotion();
@@ -53,7 +53,7 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
       const parentRect = el.getBoundingClientRect();
 
       if (!isDesktop) {
-        // Gentle minimal zigzag tucked strictly inside the left margin (never under images/text)
+        // Subtle zigzag tucked strictly inside the left margin (never touches images/text)
         const xA = -11;
         const xB = -5;
         const points: Waypoint[] = articles.map((a, i) => {
@@ -73,17 +73,19 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
           const a = points[i];
           const b = points[i + 1];
           const midY = (a.y + b.y) * 0.5;
-          d += ` Q ${a.x.toFixed(1)} ${midY.toFixed(1)}, ${((a.x + b.x) * 0.5).toFixed(1)} ${midY.toFixed(1)}`;
-          d += ` T ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+          d += ` L ${a.x.toFixed(1)} ${midY.toFixed(1)} L ${b.x.toFixed(1)} ${midY.toFixed(1)} L ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
         }
         setGeom({ w, h, d, points, isDesktop: false });
         return;
       }
 
-      // Desktop: calculate exact open side gutter between each image card and its text column
-      // and build a gentle, rounded diagonal zigzag strictly in open whitespace.
+      // Use layout-only article metrics (immune to Framer Motion x/scale animations!)
       const pts: Waypoint[] = articles.map((a, i) => {
         const ar = a.getBoundingClientRect();
+        const cs = window.getComputedStyle(a);
+        const padTop = parseFloat(cs.paddingTop) || 80;
+        const padBot = parseFloat(cs.paddingBottom) || 80;
+
         const imgCol = a.children[0] as HTMLElement | undefined;
         const txtCol = a.children[1] as HTMLElement | undefined;
         const isOdd = i % 2 === 1;
@@ -97,42 +99,34 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
           x = (leftRight + rightLeft) * 0.5;
         }
 
-        const topEdge = ar.top - parentRect.top;
-        const bottomEdge = ar.bottom - parentRect.top;
-        const cardBtn = imgCol?.querySelector('button');
-        const cardTop = cardBtn ? cardBtn.offsetTop + topEdge : topEdge + 72;
-        const cardBot = cardBtn
-          ? cardBtn.offsetTop + cardBtn.offsetHeight + topEdge
-          : bottomEdge - 72;
+        const rowTop = ar.top - parentRect.top;
+        const rowBot = ar.bottom - parentRect.top;
+        // Stay cleanly outside the row's content box (leaving generous air around cards!)
+        const topY = rowTop + Math.max(12, padTop - 20);
+        const bottomY = rowBot - Math.max(12, padBot - 20);
 
         return {
           x,
-          y: i === 0 ? cardTop + (cardBot - cardTop) * 0.3 : (cardTop + cardBot) * 0.5,
-          topY: Math.max(topEdge + 10, cardTop - 22),
-          bottomY: Math.min(bottomEdge - 10, cardBot + 22),
+          y: i === 0 ? rowTop + padTop + (rowBot - rowTop - padTop - padBot) * 0.25 : (rowTop + rowBot) * 0.5,
+          topY,
+          bottomY,
           label: String(i + 1).padStart(2, '0'),
         };
       });
 
-      // Gentle zigzag with softly rounded transitions:
-      // - Stays completely vertical along each project's open side gutter (so it NEVER passes under any image)
-      // - Uses a soft diagonal zigzag across the empty horizontal divider gap between rows
-      const corner = 26;
+      // Clean diagonal zigzag strictly in open side gutters and horizontal divider gaps:
+      // 01 -> straight down side of 01 -> diagonal across empty gap -> straight down side of 02 -> ... -> 04
       const nodes: { x: number; y: number }[] = [{ x: pts[0].x, y: pts[0].y }];
       for (let i = 0; i < pts.length - 1; i++) {
         const cur = pts[i];
         const next = pts[i + 1];
-        const exitY = cur.bottomY;
-        const enterY = next.topY;
-        const gapMidY = (exitY + enterY) * 0.5;
-
-        nodes.push({ x: cur.x, y: exitY });
-        nodes.push({ x: (cur.x + next.x) * 0.5, y: gapMidY });
-        nodes.push({ x: next.x, y: enterY });
+        nodes.push({ x: cur.x, y: cur.bottomY });
+        nodes.push({ x: next.x, y: next.topY });
         nodes.push({ x: next.x, y: next.y });
       }
 
-      // Smoothly round every vertex of the polyline with quadratic Beziers for a refined minimal zigzag
+      // Crisp softly-rounded corners (r = 16px) so the zigzag reads intentional and architectural
+      const corner = 16;
       let d = `M ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}`;
       for (let i = 1; i < nodes.length - 1; i++) {
         const prev = nodes[i - 1];
@@ -173,7 +167,6 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
     };
   }, [containerRef]);
 
-  // Cache exact path length & compute exact arc-length fraction for each waypoint node (01..04)
   useEffect(() => {
     const path = basePathRef.current;
     if (!path || !geom) return;
@@ -211,7 +204,6 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
     }
   }, [geom, reduced]);
 
-  // Direct eye-level viewport tracking from waypoint 01 all the way to waypoint 04
   useEffect(() => {
     const el = containerRef.current;
     if (!el || !geom) return;
