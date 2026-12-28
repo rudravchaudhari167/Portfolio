@@ -9,11 +9,11 @@ export function Hero() {
       id="top"
       className="relative flex min-h-[100svh] flex-col justify-between bg-[var(--bg)] px-4 pb-6 pt-20 sm:px-6 sm:pb-12 sm:pt-28 lg:px-10 xl:pr-[136px]"
     >
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center py-4 sm:py-12">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center justify-center py-4 text-center sm:py-12">
         {/* Eyebrow row */}
         <FadeUp
           immediate
-          className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mb-9"
+          className="mb-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:mb-6"
         >
           <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)] sm:text-[11.5px]">
             B.Tech CSE · DYPIU Pune
@@ -21,7 +21,7 @@ export function Hero() {
         </FadeUp>
 
         {/* Primary Display Headline with minimal baseline reveal */}
-        <h1 className="max-w-[980px] font-sans text-[clamp(2.45rem,7.8vw,6.75rem)] font-normal leading-[0.98] tracking-[-0.044em] text-[var(--ink)]">
+        <h1 className="mx-auto max-w-[820px] font-sans text-[clamp(2rem,5.2vw,4.5rem)] font-normal leading-[1.02] tracking-[-0.04em] text-[var(--ink)]">
           <LineReveal immediate delay={0.04}>
             Software that
           </LineReveal>
@@ -39,13 +39,13 @@ export function Hero() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 'some' }}
           transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-6 grid grid-cols-1 gap-6 border-t border-[var(--rule)] pt-6 sm:mt-12 sm:gap-8 sm:pt-8 lg:grid-cols-12 lg:items-end"
+          className="mt-6 flex w-full flex-col items-center gap-5 border-t border-[var(--rule)] pt-6 sm:mt-10 sm:gap-6 sm:pt-8"
         >
-          <p className="max-w-[580px] text-[15px] leading-[1.64] text-[var(--ink-secondary)] sm:text-[17px] sm:leading-[1.68] lg:col-span-6">
+          <p className="max-w-[540px] text-[15px] leading-[1.64] text-[var(--ink-secondary)] sm:text-[16.5px] sm:leading-[1.68]">
             {PROFILE.heroSummary}
           </p>
 
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 lg:col-span-6 lg:justify-end">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
             <a
               href="#work"
               className="group inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--accent-btn-bg)] px-5 py-2.5 text-[13.5px] font-medium text-[var(--accent-btn-fg)] transition-all duration-300 hover:bg-[var(--accent-btn-bg-hover)] active:scale-[0.98] sm:min-h-[48px] sm:px-6 sm:py-3 sm:text-[14px]"
@@ -80,7 +80,7 @@ export function Hero() {
         className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[var(--rule)] pt-5 sm:grid-cols-4 sm:gap-y-5 sm:pt-6"
       >
         {HERO_STATS.map((stat) => (
-          <div key={stat.label} className="flex flex-col gap-1">
+          <div key={stat.label} className="flex flex-col items-center gap-1 text-center">
             <span className="font-sans text-[clamp(1.25rem,2.4vw,1.65rem)] font-medium tracking-[-0.03em] text-[var(--ink)] tabular-nums">
               {stat.value}
             </span>
