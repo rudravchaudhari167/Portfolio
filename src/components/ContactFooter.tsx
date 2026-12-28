@@ -75,7 +75,7 @@ export function ContactFooter() {
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <a
               href={`mailto:${PROFILE.email}`}
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-white px-6 py-3 text-[14px] font-medium text-[#1d1d1f] transition-opacity hover:opacity-90"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-white px-6 py-3 text-[14px] font-medium text-[#1d1d1f] transition-colors"
             >
               <Mail className="h-4 w-4" strokeWidth={1.75} />
               Send Email

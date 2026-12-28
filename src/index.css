@@ -123,6 +123,46 @@ html.theme-fade * {
     box-shadow 0.45s ease !important;
 }
 
+/* Global black & white cursor-origin circular ripple for buttons */
+.bw-ripple {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bw-ripple::before {
+  content: '';
+  position: absolute;
+  left: var(--rx, 50%);
+  top: var(--ry, 50%);
+  width: var(--rd, 240%);
+  height: var(--rd, 240%);
+  border-radius: 9999px;
+  background-color: var(--ripple-bg, #000000);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: -1;
+  will-change: transform;
+}
+
+.bw-ripple.is-rippled::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.bw-ripple.is-rippled {
+  color: var(--ripple-fg, #ffffff) !important;
+  border-color: var(--ripple-border, #000000) !important;
+  outline: 1px solid var(--ripple-border, #000000);
+  outline-offset: -1px;
+}
+
+.bw-ripple.is-rippled svg,
+.bw-ripple.is-rippled span {
+  color: inherit !important;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

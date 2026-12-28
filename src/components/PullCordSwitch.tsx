@@ -510,6 +510,7 @@ export function PullCordSwitch() {
       <button
         ref={hitBtnRef}
         type="button"
+        data-no-ripple
         role="switch"
         aria-checked={theme === 'dark'}
         aria-label={theme === 'dark' ? 'Pull cord to switch to light mode' : 'Pull cord to switch to dark mode'}

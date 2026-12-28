@@ -182,6 +182,7 @@ export function Navbar() {
           {/* Center: Wordmark (Tablet only; left-aligned on lg+ so ScribbleLoopNav has generous room) */}
           <button
             type="button"
+            data-no-ripple
             onClick={scrollToTop}
             className={`hidden sm:block lg:hidden absolute left-1/2 -translate-x-1/2 font-sans text-[14.5px] font-medium tracking-[-0.02em] transition-opacity hover:opacity-65 cursor-pointer whitespace-nowrap ${menuOpen ? 'text-white' : 'text-[var(--ink)]'}`}
           >

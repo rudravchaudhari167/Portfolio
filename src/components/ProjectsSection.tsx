@@ -47,6 +47,7 @@ export function ProjectsSection() {
                 {/* Preview Image */}
                 <button
                   type="button"
+                  data-no-ripple
                   onClick={() => setSelectedProject(project)}
                   aria-label={`Inspect ${project.title} case study`}
                   className={`group relative block w-full overflow-hidden rounded-2xl border border-[var(--rule)] p-3 text-left transition-colors duration-300 hover:border-[var(--rule-strong)] sm:rounded-3xl sm:p-5 cursor-pointer lg:col-span-7 ${
