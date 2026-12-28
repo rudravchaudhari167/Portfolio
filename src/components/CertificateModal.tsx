@@ -35,17 +35,17 @@ export function CertificateModal({ certificate, onClose }: CertificateModalProps
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
             onClick={onClose}
             className="absolute inset-0 bg-black/65 backdrop-blur-[2px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.98 }}
+            initial={{ opacity: 0, y: 26, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.98 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex max-h-[92svh] w-full max-w-[880px] flex-col overflow-hidden rounded-t-3xl border border-[var(--rule)] bg-[var(--bg-card)] shadow-2xl sm:rounded-3xl"
+            exit={{ opacity: 0, y: 18, scale: 0.975 }}
+            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 flex max-h-[92svh] w-full max-w-[880px] flex-col overflow-hidden rounded-t-3xl border border-[var(--rule)] bg-[var(--bg-card)] shadow-2xl will-change-transform sm:rounded-3xl"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[var(--rule)] px-5 py-4 sm:px-6">
               <div className="min-w-0">
@@ -77,7 +77,7 @@ export function CertificateModal({ certificate, onClose }: CertificateModalProps
               </button>
             </div>
 
-            <div className="overflow-y-auto bg-[var(--bg-soft)] p-4 sm:p-6">
+            <div data-native-scroll className="overflow-y-auto bg-[var(--bg-soft)] p-4 sm:p-6">
               <div className="mx-auto w-fit max-w-full overflow-hidden rounded-xl border border-black/10 bg-white shadow-sm">
                 <img
                   src={certificate.thumbUrl}

@@ -38,7 +38,7 @@ const ROW_TWO = [
 
 function MarqueePill({ label }: { label: string }) {
   return (
-    <span className="inline-flex shrink-0 items-center justify-center rounded-full border border-[var(--rule)] bg-[var(--bg-card)] px-6 py-3 text-[13.5px] font-normal uppercase tracking-[0.06em] text-[var(--ink)] transition-colors duration-200 hover:border-[var(--ink)] hover:bg-[var(--bg-soft)] sm:px-9 sm:py-4 sm:text-[17px]">
+    <span className="inline-flex shrink-0 items-center justify-center rounded-full border border-[var(--rule)] bg-[var(--bg-card)] px-6 py-3 text-[13.5px] font-normal uppercase tracking-[0.06em] text-[var(--ink)] transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[var(--ink)] hover:bg-[var(--bg-soft)] sm:px-9 sm:py-4 sm:text-[17px]">
       {label}
     </span>
   );

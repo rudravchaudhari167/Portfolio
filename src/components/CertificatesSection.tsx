@@ -75,7 +75,7 @@ export function CertificatesSection() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveFilter(category)}
-                  className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-medium transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-medium transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'border-[var(--accent-btn-bg)] bg-[var(--accent-btn-bg)] text-[var(--accent-btn-fg)]'
                       : 'border-[var(--rule)] bg-[var(--bg-card)] text-[var(--ink-soft-body)] hover:border-[var(--rule-strong)] hover:text-[var(--ink)]'
@@ -100,11 +100,11 @@ export function CertificatesSection() {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 'some' }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8"
+          transition={{ duration: 0.92, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-8 will-change-transform"
         >
           <CertificateWheel
             certificates={filteredCertificates}

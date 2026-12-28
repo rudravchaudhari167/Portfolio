@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 
-const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
+const SILK_EASE = [0.16, 1, 0.3, 1] as const;
 
 interface RevealProps {
   children: ReactNode;
@@ -11,18 +11,18 @@ interface RevealProps {
 }
 
 /**
- * Minimal masked baseline reveal for headlines — glides subtly upward
+ * Masked editorial baseline reveal for headlines — glides smoothly upward
  * out of a clean clipping edge every time it enters the viewport.
  */
 export function LineReveal({ children, delay = 0, className = '' }: RevealProps) {
   return (
-    <span className={`block overflow-hidden pb-[0.1em] -mb-[0.1em] ${className}`}>
+    <span className={`block overflow-hidden pb-[0.12em] -mb-[0.12em] ${className}`}>
       <motion.span
         className="block will-change-transform"
-        initial={{ y: '105%', opacity: 0 }}
+        initial={{ y: '108%', opacity: 0 }}
         whileInView={{ y: '0%', opacity: 1 }}
         viewport={{ once: false, amount: 'some' }}
-        transition={{ duration: 0.56, delay, ease: EDITORIAL_EASE }}
+        transition={{ duration: 0.88, delay, ease: SILK_EASE }}
       >
         {children}
       </motion.span>
@@ -31,17 +31,17 @@ export function LineReveal({ children, delay = 0, className = '' }: RevealProps)
 }
 
 /**
- * Ultra-subtle scroll-triggered lift & fade for eyebrows, body lines, and controls.
+ * Ultra-smooth scroll-triggered lift & fade for eyebrows, body lines, and controls.
  * Replays smoothly whenever the element re-enters the viewport.
  */
 export function FadeUp({ children, delay = 0, className = '' }: RevealProps) {
   return (
     <motion.div
-      className={className}
-      initial={{ y: 14, opacity: 0 }}
+      className={`will-change-transform ${className}`}
+      initial={{ y: 18, opacity: 0 }}
       whileInView={{ y: 0, opacity: 1 }}
       viewport={{ once: false, amount: 'some' }}
-      transition={{ duration: 0.48, delay, ease: EDITORIAL_EASE }}
+      transition={{ duration: 0.78, delay, ease: SILK_EASE }}
     >
       {children}
     </motion.div>

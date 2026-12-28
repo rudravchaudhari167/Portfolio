@@ -51,7 +51,7 @@ export function ProjectsSection() {
               initial: { opacity: 0, x: textFromX },
               whileInView: { opacity: 1, x: 0 },
               viewport: { once: false, amount: 'some' as const },
-              transition: { duration: 0.72, delay, ease: textEase },
+              transition: { duration: 0.92, delay, ease: textEase },
             });
             return (
               <article
@@ -60,10 +60,10 @@ export function ProjectsSection() {
               >
                 {/* Preview Image — glides in from left or right on every scroll */}
                 <motion.div
-                  initial={{ opacity: 0, x: imageFromX, scale: 0.96 }}
+                  initial={{ opacity: 0, x: imageFromX, scale: 0.965 }}
                   whileInView={{ opacity: 1, x: 0, scale: 1 }}
                   viewport={{ once: false, amount: 0.15 }}
-                  transition={{ duration: 0.85, ease: textEase }}
+                  transition={{ duration: 1.05, ease: textEase }}
                   className={`lg:col-span-7 will-change-transform ${
                     reverseDesktop ? 'lg:order-2' : 'lg:order-1'
                   }`}
@@ -73,7 +73,7 @@ export function ProjectsSection() {
                     data-no-ripple
                     onClick={() => setSelectedProject(project)}
                     aria-label={`Inspect ${project.title} case study`}
-                    className="group relative block w-full overflow-hidden rounded-2xl border border-[var(--rule)] p-3 text-left transition-colors duration-300 hover:border-[var(--rule-strong)] sm:rounded-3xl sm:p-5 cursor-pointer"
+                    className="group relative block w-full overflow-hidden rounded-2xl border border-[var(--rule)] p-3 text-left transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[var(--rule-strong)] sm:rounded-3xl sm:p-5 cursor-pointer"
                     style={{ backgroundColor: project.imageSurface }}
                   >
                     <div className="overflow-hidden rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] sm:rounded-2xl">
@@ -84,7 +84,7 @@ export function ProjectsSection() {
                         height={800}
                         loading={idx === 0 ? 'eager' : 'lazy'}
                         decoding={idx === 0 ? 'sync' : 'async'}
-                        className="aspect-[16/10] w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                        className="aspect-[16/10] w-full object-cover object-top transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
                       />
                     </div>
                     <div className="mt-3.5 flex items-center justify-between px-1">

@@ -79,7 +79,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
           aria-hidden="true"
           initial={{ y: 0 }}
           exit={{ y: '-100%' }}
-          transition={{ duration: 0.65, ease: [0.76, 0, 0.24, 1] }}
+          transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1] }}
           className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0a0a0a] select-none"
         >
           <div className="flex w-[min(320px,84vw)] flex-col items-center gap-6">
@@ -93,8 +93,8 @@ export function Preloader({ onComplete }: PreloaderProps) {
             </div>
             <div className="h-[1.5px] w-full overflow-hidden rounded-full bg-white/15">
               <div
-                className="h-full rounded-full bg-white transition-[width] duration-75 ease-out"
-                style={{ width: `${progress}%` }}
+                className="h-full w-full origin-left rounded-full bg-white will-change-transform"
+                style={{ transform: `scaleX(${progress / 100})` }}
               />
             </div>
           </div>

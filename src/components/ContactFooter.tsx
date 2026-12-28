@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, Copy, Mail, Phone } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 import { FadeUp, LineReveal } from './TextReveal';
+import { smoothScrollTo } from './SmoothScroll';
 
 export function ContactFooter() {
   const [copied, setCopied] = useState(false);
@@ -116,7 +117,7 @@ export function ContactFooter() {
               href={social.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col gap-1 py-5 transition-colors hover:bg-white/[0.03] sm:flex-row sm:items-center sm:justify-between sm:px-2"
+              className="group flex flex-col gap-1 py-5 transition-colors duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-white/[0.03] sm:flex-row sm:items-center sm:justify-between sm:px-2"
             >
               <span className="text-[19px] font-normal tracking-[-0.02em] text-white sm:text-[22px]">
                 {social.label}
@@ -124,7 +125,7 @@ export function ContactFooter() {
               <span className="inline-flex items-center gap-2 font-mono text-[12.5px] text-white/55 transition-colors group-hover:text-white break-all sm:break-normal">
                 {social.handle}
                 <ArrowUpRight
-                  className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="h-4 w-4 shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   strokeWidth={1.65}
                 />
               </span>
@@ -144,8 +145,8 @@ export function ContactFooter() {
 
           <button
             type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="inline-flex min-h-[40px] w-fit items-center gap-1.5 rounded-full border border-white/15 px-4 py-1.5 text-[12.5px] text-white/80 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+            onClick={() => smoothScrollTo(0)}
+            className="inline-flex min-h-[40px] w-fit items-center gap-1.5 rounded-full border border-white/15 px-4 py-1.5 text-[12.5px] text-white/80 transition-colors duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-white/10 hover:text-white cursor-pointer"
           >
             Back to top
             <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.75} />

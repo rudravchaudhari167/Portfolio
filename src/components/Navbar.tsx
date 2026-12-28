@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { ArrowUpRight, Download, X } from 'lucide-react';
 import { NAV_LINKS, PROFILE, RESUMES } from '../data/portfolioData';
 import { ScribbleLoopNav } from './ScribbleLoopNav';
+import { smoothScrollTo } from './SmoothScroll';
 
 function usePuneTime() {
   const [time, setTime] = useState('');
@@ -37,9 +38,10 @@ export function Navbar() {
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 32,
-    restDelta: 0.001,
+    stiffness: 110,
+    damping: 28,
+    mass: 0.4,
+    restDelta: 0.0005,
   });
 
   useEffect(() => {
@@ -127,7 +129,7 @@ export function Navbar() {
 
   const scrollToTop = () => {
     setMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollTo(0);
   };
 
   return (
@@ -140,7 +142,7 @@ export function Navbar() {
       />
 
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${menuOpen
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${menuOpen
           ? 'bg-[#0f0f10] text-white border-b border-white/10'
           : scrolled
             ? 'bg-[var(--bg-header-scrolled)] backdrop-blur-md border-b border-[var(--rule)]'
@@ -261,7 +263,7 @@ export function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
             className="fixed inset-0 z-40 flex flex-col justify-between bg-[#0f0f10] px-6 pb-8 pt-24 text-white sm:px-10 lg:px-16 overflow-y-auto"
           >
             <nav aria-label="Full screen navigation" className="mx-auto w-full max-w-[1200px]">
@@ -272,9 +274,9 @@ export function Navbar() {
                 {NAV_LINKS.map((link, i) => (
                   <motion.li
                     key={link.href}
-                    initial={{ opacity: 0, y: 18 }}
+                    initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.05 + i * 0.04, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ delay: 0.06 + i * 0.055, duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
                   >
                     <a
                       href={link.href}

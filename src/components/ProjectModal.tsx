@@ -35,17 +35,17 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.24 }}
+            transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
             onClick={onClose}
             className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 36, scale: 0.98 }}
+            initial={{ opacity: 0, y: 28, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.98 }}
-            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex max-h-[92svh] w-full max-w-[920px] flex-col overflow-hidden rounded-t-3xl border border-[var(--rule)] bg-[var(--bg-card)] shadow-2xl sm:rounded-3xl"
+            exit={{ opacity: 0, y: 20, scale: 0.975 }}
+            transition={{ duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 flex max-h-[92svh] w-full max-w-[920px] flex-col overflow-hidden rounded-t-3xl border border-[var(--rule)] bg-[var(--bg-card)] shadow-2xl will-change-transform sm:rounded-3xl"
           >
             <div className="flex items-center justify-between border-b border-[var(--rule)] px-5 py-4 sm:px-7">
               <div className="flex items-center gap-3 min-w-0">
@@ -66,7 +66,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               </button>
             </div>
 
-            <div className="overflow-y-auto px-5 py-6 sm:px-7 sm:py-8">
+            <div data-native-scroll className="overflow-y-auto px-5 py-6 sm:px-7 sm:py-8">
               <div className="mb-6">
                 <h3
                   id="project-modal-title"

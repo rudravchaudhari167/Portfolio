@@ -52,11 +52,11 @@ export function AboutSection() {
 
             <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
               <motion.div
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: false, amount: 'some' }}
-                transition={{ duration: 0.55, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--bg-card)] p-6 sm:p-7"
+                transition={{ duration: 0.86, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+                className="flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--bg-card)] p-6 will-change-transform sm:p-7"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -85,11 +85,11 @@ export function AboutSection() {
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: false, amount: 'some' }}
-                transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--bg-card)] p-6 sm:p-7"
+                transition={{ duration: 0.86, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                className="flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--bg-card)] p-6 will-change-transform sm:p-7"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -120,14 +120,18 @@ export function AboutSection() {
                     <span className="text-[14px] text-[var(--ink-secondary)]">problems solved</span>
                   </div>
 
-                  <div
-                    className="mt-5 flex h-2 w-full overflow-hidden rounded-full bg-[var(--bg-soft)]"
+                  <motion.div
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: 1 }}
+                    viewport={{ once: false, amount: 'some' }}
+                    transition={{ duration: 1.05, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                    className="mt-5 flex h-2 w-full origin-left overflow-hidden rounded-full bg-[var(--bg-soft)] will-change-transform"
                     aria-label={`Difficulty breakdown: ${easy} easy, ${medium} medium, ${hard} hard`}
                   >
                     <div className="h-full bg-emerald-500" style={{ width: `${easyPct}%` }} />
                     <div className="h-full bg-amber-500" style={{ width: `${mediumPct}%` }} />
                     <div className="h-full bg-rose-500" style={{ width: `${hardPct}%` }} />
-                  </div>
+                  </motion.div>
 
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11.5px] text-[var(--ink-soft-body)] tabular-nums">
                     <span className="inline-flex items-center gap-1.5">

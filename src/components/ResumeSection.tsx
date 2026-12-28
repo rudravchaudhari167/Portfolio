@@ -4,6 +4,7 @@ import { ArrowLeft, Download, FileText, ZoomIn, ZoomOut } from 'lucide-react';
 import { RESUMES } from '../data/portfolioData';
 import { FadeUp, LineReveal } from './TextReveal';
 import { WaxEnvelope } from './WaxEnvelope';
+import { smoothScrollTo } from './SmoothScroll';
 
 type ResumeLang = 'en' | 'jp';
 
@@ -19,7 +20,7 @@ export function ResumeSection() {
     const el = sectionRef.current;
     if (el) {
       const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 56);
-      window.scrollTo({ top, behavior: 'smooth' });
+      smoothScrollTo(top);
     }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -73,7 +74,7 @@ export function ResumeSection() {
                       key={code}
                       type="button"
                       onClick={() => setLang(code)}
-                      className={`min-h-[40px] rounded-full px-4 py-2 text-[13px] font-medium transition-all duration-200 cursor-pointer ${
+                      className={`min-h-[40px] rounded-full px-4 py-2 text-[13px] font-medium transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer ${
                         isSelected
                           ? 'bg-[var(--bg-card)] text-[var(--ink)] shadow-sm'
                           : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
@@ -132,11 +133,11 @@ export function ResumeSection() {
           </div>
 
           <motion.div
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 'some' }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center justify-center lg:col-span-7"
+            transition={{ duration: 0.92, ease: [0.16, 1, 0.3, 1] }}
+            className="flex items-center justify-center will-change-transform lg:col-span-7"
           >
             {/* Pure frameless 3D Wax Envelope floating directly on page canvas */}
             <div className={expanded ? 'hidden' : 'w-full'}>
@@ -165,7 +166,7 @@ export function ResumeSection() {
                   initial={{ opacity: 0, y: 20, scale: 0.94 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 12, scale: 0.96 }}
-                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                   style={{ touchAction: 'pan-x pan-y pinch-zoom' }}
                   className={
                     zoomed

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion';
 import { ArrowDownRight, Download } from 'lucide-react';
 import { HERO_STATS, PROFILE, RESUMES } from '../data/portfolioData';
 import { useTheme } from '../context/ThemeContext';
@@ -17,11 +17,19 @@ export function Hero() {
     offset: ['start start', 'end start'],
   });
 
+  // Spring-damped scroll progress for buttery inertial parallax
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 28,
+    mass: 0.45,
+    restDelta: 0.0005,
+  });
+
   // Live scroll-driven lift/fade while keeping WebGL canvas crisp & responsive
-  const wordOpacity = useTransform(scrollYProgress, [0, 0.78], reduced ? [1, 1] : [1, 0]);
-  const wordY = useTransform(scrollYProgress, [0, 0.85], reduced ? [0, 0] : [0, -36]);
-  const cardY = useTransform(scrollYProgress, [0, 0.8], reduced ? [0, 0] : [0, -48]);
-  const metaOpacity = useTransform(scrollYProgress, [0, 0.55], reduced ? [1, 1] : [1, 0]);
+  const wordOpacity = useTransform(smoothScroll, [0, 0.78], reduced ? [1, 1] : [1, 0]);
+  const wordY = useTransform(smoothScroll, [0, 0.85], reduced ? [0, 0] : [0, -36]);
+  const cardY = useTransform(smoothScroll, [0, 0.8], reduced ? [0, 0] : [0, -48]);
+  const metaOpacity = useTransform(smoothScroll, [0, 0.55], reduced ? [1, 1] : [1, 0]);
 
   return (
     <section
@@ -42,8 +50,8 @@ export function Hero() {
             <motion.span
               initial={{ opacity: 0, x: -16 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--ink-secondary)] sm:text-[11.5px] lg:text-[12.5px]"
+              transition={{ duration: 0.95, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="will-change-transform font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--ink-secondary)] sm:text-[11.5px] lg:text-[12.5px]"
             >
               I&apos;m a
             </motion.span>
@@ -51,8 +59,8 @@ export function Hero() {
             <motion.span
               initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-              className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--ink)] sm:text-[11.5px] lg:text-[12.5px]"
+              transition={{ duration: 0.95, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+              className="will-change-transform font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--ink)] sm:text-[11.5px] lg:text-[12.5px]"
             >
               Rudra Chaudhari{' '}
               <span className="hidden text-[var(--ink-muted)] sm:inline">// DYPIU</span>
@@ -62,10 +70,10 @@ export function Hero() {
           {/* Interactive WebGL Vector Wordmark */}
           <motion.div
             style={{ opacity: wordOpacity, y: wordY }}
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-[1320px]"
+            transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full max-w-[1320px] will-change-transform"
           >
             <VectorWordmark
               text="DEVELOPER"
@@ -88,10 +96,10 @@ export function Hero() {
         {/* Sub-copy + Actions */}
         <motion.div
           style={{ opacity: metaOpacity }}
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-5 flex w-full flex-col items-center gap-4 sm:mt-7 sm:gap-5"
+          transition={{ duration: 0.9, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-5 flex w-full flex-col items-center gap-4 will-change-transform sm:mt-7 sm:gap-5"
         >
           <p className="max-w-[560px] text-center font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-secondary)] sm:text-[12px]">
             {PROFILE.heroSummary}
@@ -125,11 +133,11 @@ export function Hero() {
 
       {/* Bottom Hairline Stats Strip */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: false, amount: 'some' }}
-        transition={{ duration: 0.45, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[var(--rule)] pt-4 sm:grid-cols-4 sm:gap-y-4 sm:pt-5"
+        transition={{ duration: 0.78, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+        className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[var(--rule)] pt-4 will-change-transform sm:grid-cols-4 sm:gap-y-4 sm:pt-5"
       >
         {HERO_STATS.map((stat, idx) => {
           const isSlowStat = stat.label === 'Projects' || stat.label === 'Certificates';

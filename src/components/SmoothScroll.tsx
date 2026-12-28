@@ -1,8 +1,23 @@
 import { useEffect } from 'react';
 
-const DAMPING = 7.2; // lower = silkier, longer glide (Lenis-like luxury inertia)
+const DAMPING = 5.2; // velvety, Lenis-like luxury inertia across 60Hz/90Hz/120Hz
 const WHEEL_MULTIPLIER = 1.05;
-const STOP_THRESHOLD = 0.25;
+const STOP_THRESHOLD = 0.12;
+
+/** Routes programmatic scrolls through the unified inertia engine when active. */
+export function smoothScrollTo(top: number) {
+  const reduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarse =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(pointer: coarse)').matches;
+  if (reduced || coarse) {
+    window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
+    return;
+  }
+  window.dispatchEvent(new CustomEvent('smooth-scroll-to', { detail: { top } }));
+}
 
 /** Checks whether an element or any ancestor wants native scrolling (modals, horizontal rails, etc.). */
 function hasScrollableParent(target: EventTarget | null, deltaX: number, deltaY: number): boolean {
@@ -146,6 +161,14 @@ export function SmoothScroll() {
       startLoop();
     };
 
+    const onSmoothTo = (e: Event) => {
+      const detail = (e as CustomEvent<{ top?: number }>).detail;
+      if (typeof detail?.top !== 'number' || !Number.isFinite(detail.top)) return;
+      if (!isAnimating) current = window.scrollY;
+      target = clamp(detail.top);
+      startLoop();
+    };
+
     const onResize = () => {
       target = clamp(target);
       current = clamp(current);
@@ -154,6 +177,7 @@ export function SmoothScroll() {
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('smooth-scroll-to', onSmoothTo);
     document.addEventListener('click', onClick);
 
     return () => {
@@ -161,6 +185,7 @@ export function SmoothScroll() {
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('smooth-scroll-to', onSmoothTo);
       document.removeEventListener('click', onClick);
       html.style.scrollBehavior = prevScrollBehavior;
     };

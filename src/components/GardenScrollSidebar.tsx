@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { smoothScrollTo } from './SmoothScroll';
 
 type RGBA = [number, number, number, number];
 type Kind =
@@ -472,7 +473,7 @@ export function GardenScrollSidebar() {
       clock += dt;
 
       const target = getScrollProgress();
-      shown += (target - shown) * (reduced ? 1 : 1 - Math.exp(-8 * dt));
+      shown += (target - shown) * (reduced ? 1 : 1 - Math.exp(-5.2 * dt));
       const v = shown;
 
       if (pctRef.current) {
@@ -664,7 +665,7 @@ export function GardenScrollSidebar() {
     const r = e.currentTarget.getBoundingClientRect();
     const frac = clamp01((e.clientY - r.top - 18) / Math.max(1, r.height - 36));
     const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    window.scrollTo({ top: frac * max, behavior: 'smooth' });
+    smoothScrollTo(frac * max);
   };
 
   return (

@@ -53,9 +53,9 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
       const parentRect = el.getBoundingClientRect();
 
       if (!isDesktop) {
-        // Gentle flowing S-curve wave tucked strictly inside the left margin (never touches images/text)
-        const xA = -12;
-        const xB = -4;
+        // Subtle zigzag tucked strictly inside the left margin (never touches images/text)
+        const xA = -11;
+        const xB = -5;
         const points: Waypoint[] = articles.map((a, i) => {
           const r = a.getBoundingClientRect();
           const topY = r.top - parentRect.top + 52;
@@ -73,7 +73,7 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
           const a = points[i];
           const b = points[i + 1];
           const midY = (a.y + b.y) * 0.5;
-          d += ` C ${a.x.toFixed(1)} ${midY.toFixed(1)}, ${b.x.toFixed(1)} ${midY.toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+          d += ` L ${a.x.toFixed(1)} ${midY.toFixed(1)} L ${b.x.toFixed(1)} ${midY.toFixed(1)} L ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
         }
         setGeom({ w, h, d, points, isDesktop: false });
         return;
@@ -114,39 +114,43 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
         };
       });
 
-      // Flowing video-style S-curve ribbon strictly clearing every project card:
-      // - Gentle outward crescent curve along each project's open side gutter (zero card overlap)
-      // - Sweeping smooth cubic Bezier S-wave across the empty horizontal divider gap
-      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      // Clean diagonal zigzag strictly in open side gutters and horizontal divider gaps:
+      // 01 -> straight down side of 01 -> diagonal across empty gap -> straight down side of 02 -> ... -> 04
+      const nodes: { x: number; y: number }[] = [{ x: pts[0].x, y: pts[0].y }];
       for (let i = 0; i < pts.length - 1; i++) {
         const cur = pts[i];
         const next = pts[i + 1];
-        const isCurEven = i % 2 === 0;
-        const bow = isCurEven ? 10 : -10;
-        const nextBow = -bow;
-
-        const exitY = cur.bottomY;
-        const enterY = next.topY;
-        const gapMidY = (exitY + enterY) * 0.5;
-        const curMidY = (cur.y + exitY) * 0.5;
-        const nextMidY = (enterY + next.y) * 0.5;
-
-        // Soft organic arc beside current project (bowing slightly into open whitespace away from card)
-        d += ` C ${(cur.x + bow).toFixed(1)} ${curMidY.toFixed(1)}, ${(cur.x + bow * 0.5).toFixed(
-          1
-        )} ${(exitY - 12).toFixed(1)}, ${cur.x.toFixed(1)} ${exitY.toFixed(1)}`;
-
-        // Wide, silky cubic S-curve sweeping across the empty divider gap between rows (matches video feel)
-        const swingOut = (cur.x - next.x) * 0.14;
-        d += ` C ${(cur.x + swingOut).toFixed(1)} ${gapMidY.toFixed(1)}, ${(next.x - swingOut).toFixed(
-          1
-        )} ${gapMidY.toFixed(1)}, ${next.x.toFixed(1)} ${enterY.toFixed(1)}`;
-
-        // Soft organic arc into next project's waypoint dot
-        d += ` C ${(next.x + nextBow * 0.5).toFixed(1)} ${(enterY + 12).toFixed(1)}, ${(
-          next.x + nextBow
-        ).toFixed(1)} ${nextMidY.toFixed(1)}, ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
+        nodes.push({ x: cur.x, y: cur.bottomY });
+        nodes.push({ x: next.x, y: next.topY });
+        nodes.push({ x: next.x, y: next.y });
       }
+
+      // Crisp softly-rounded corners (r = 16px) so the zigzag reads intentional and architectural
+      const corner = 16;
+      let d = `M ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}`;
+      for (let i = 1; i < nodes.length - 1; i++) {
+        const prev = nodes[i - 1];
+        const cur = nodes[i];
+        const next = nodes[i + 1];
+
+        const v1x = cur.x - prev.x;
+        const v1y = cur.y - prev.y;
+        const l1 = Math.hypot(v1x, v1y) || 1;
+        const v2x = next.x - cur.x;
+        const v2y = next.y - cur.y;
+        const l2 = Math.hypot(v2x, v2y) || 1;
+
+        const r = Math.min(corner, l1 * 0.35, l2 * 0.35);
+        const sx = cur.x - (v1x / l1) * r;
+        const sy = cur.y - (v1y / l1) * r;
+        const ex = cur.x + (v2x / l2) * r;
+        const ey = cur.y + (v2y / l2) * r;
+
+        d += ` L ${sx.toFixed(1)} ${sy.toFixed(1)}`;
+        d += ` Q ${cur.x.toFixed(1)} ${cur.y.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+      }
+      const last = nodes[nodes.length - 1];
+      d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
 
       setGeom({ w, h, d, points: pts, isDesktop: true });
     };
@@ -221,21 +225,31 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
       return clamp01((eyeY - firstScreenY) / span);
     };
 
+    let lastDashOffset = '';
+    let lastDotTransform = '';
+
     const paint = (p: number) => {
       const total = lengthRef.current;
       const active = activePathRef.current;
       const base = basePathRef.current;
       if (active && total > 0) {
-        active.style.strokeDashoffset = `${((1 - p) * total).toFixed(2)}`;
+        const nextDash = `${((1 - p) * total).toFixed(2)}`;
+        if (nextDash !== lastDashOffset) {
+          lastDashOffset = nextDash;
+          active.style.strokeDashoffset = nextDash;
+        }
       }
       if (base && total > 0 && dotRef.current) {
         try {
           const pt = base.getPointAtLength(p * total);
-          dotRef.current.setAttribute(
-            'transform',
-            `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`
-          );
-          dotRef.current.style.opacity = '1';
+          const nextTransform = `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`;
+          if (nextTransform !== lastDotTransform) {
+            lastDotTransform = nextTransform;
+            dotRef.current.setAttribute('transform', nextTransform);
+          }
+          if (dotRef.current.style.opacity !== '1') {
+            dotRef.current.style.opacity = '1';
+          }
         } catch {}
       }
       const fracs = nodeFractionsRef.current;
@@ -244,8 +258,10 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
         if (!node) continue;
         const threshold = i === 0 ? 0 : fracs[i] ?? i / Math.max(1, geom.points.length - 1);
         const lit = p >= threshold - 0.015;
-        node.setAttribute('fill', lit ? 'var(--ink)' : 'var(--bg)');
-        node.setAttribute('stroke', lit ? 'var(--ink)' : 'var(--rule-strong)');
+        const fill = lit ? 'var(--ink)' : 'var(--bg)';
+        const stroke = lit ? 'var(--ink)' : 'var(--rule-strong)';
+        if (node.getAttribute('fill') !== fill) node.setAttribute('fill', fill);
+        if (node.getAttribute('stroke') !== stroke) node.setAttribute('stroke', stroke);
       }
     };
 
@@ -260,13 +276,13 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
         return;
       }
       const diff = target - shown;
-      if (Math.abs(diff) < 0.0005) {
+      if (Math.abs(diff) < 0.0003) {
         shown = target;
         paint(shown);
         raf = 0;
         return;
       }
-      shown += diff * (1 - Math.exp(-12 * dt));
+      shown += diff * (1 - Math.exp(-6.8 * dt));
       paint(shown);
       raf = requestAnimationFrame(tick);
     };
@@ -337,7 +353,7 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
             fill={i === 0 ? 'var(--ink)' : 'var(--bg)'}
             stroke={i === 0 ? 'var(--ink)' : 'var(--rule-strong)'}
             strokeWidth={1.5}
-            style={{ transition: 'fill 0.25s ease, stroke 0.25s ease' }}
+            style={{ transition: 'fill 0.45s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.45s cubic-bezier(0.16, 1, 0.3, 1)' }}
           />
           {geom.isDesktop && (
             <text
@@ -358,7 +374,7 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
       ))}
 
       {/* Leading traveler dot riding continuously from 01 -> 04 */}
-      <g ref={dotRef} style={{ opacity: 0, transition: 'opacity 0.2s ease' }}>
+      <g ref={dotRef} style={{ opacity: 0, transition: 'opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1)' }}>
         <circle r={geom.isDesktop ? 9 : 5.5} fill="var(--ink)" opacity={0.18} />
         <circle r={geom.isDesktop ? 3.5 : 2.5} fill="var(--ink)" />
       </g>

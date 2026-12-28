@@ -28,7 +28,7 @@ export default function App() {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}>
       <ThemeProvider>
         <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
           <a
