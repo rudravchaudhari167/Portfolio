@@ -55,6 +55,21 @@ function applyRippleTheme(el: HTMLElement) {
   const isDarkSurface = surfaceLum < 0.45;
   const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
 
+  // Use per-pixel difference blend on opaque buttons for zero muddy grey text mid-sweep
+  if (ownLum !== null) {
+    el.classList.add('bw-ripple-diff');
+  } else {
+    el.classList.remove('bw-ripple-diff');
+  }
+
+  // Only add an inset hairline ring on borderless buttons so outlined buttons never show a double border
+  const hasBorder = parseFloat(window.getComputedStyle(el).borderTopWidth) >= 0.5;
+  if (hasBorder) {
+    el.classList.remove('bw-ripple-ring');
+  } else {
+    el.classList.add('bw-ripple-ring');
+  }
+
   // Strictly pure black (#000000) and white (#ffffff) only — always inverting button fill
   if (ownLum !== null && ownLum < 0.45) {
     // Solid black/dark button -> white ripple circle, black text
@@ -81,11 +96,13 @@ function applyRippleTheme(el: HTMLElement) {
 
 function setOriginAndDiameter(el: HTMLElement, clientX: number, clientY: number) {
   const rect = el.getBoundingClientRect();
-  const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
-  const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+  const rawX = clientX - rect.left;
+  const rawY = clientY - rect.top;
+  const x = Math.max(4, Math.min(Math.max(4, rect.width - 4), rawX));
+  const y = Math.max(4, Math.min(Math.max(4, rect.height - 4), rawY));
   const maxX = Math.max(x, rect.width - x);
   const maxY = Math.max(y, rect.height - y);
-  const diameter = Math.ceil(Math.hypot(maxX, maxY) * 2) + 12;
+  const diameter = Math.ceil(Math.hypot(maxX, maxY) * 2) + 8;
 
   el.style.setProperty('--rx', `${x.toFixed(1)}px`);
   el.style.setProperty('--ry', `${y.toFixed(1)}px`);
@@ -110,14 +127,18 @@ export function ButtonRipple() {
       }
     };
 
+    const closeButton = (el: HTMLElement) => {
+      el.classList.remove('is-rippled');
+    };
+
     const onPointerOver = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       const el = findButton(e.target);
       if (!el || el === hovered) return;
 
-      // Close previous if pointer jumped directly between sibling buttons
+      // Immediately release the previous button so switching between buttons never leaves both stuck
       if (hovered) {
-        hovered.classList.remove('is-rippled');
+        closeButton(hovered);
       }
       hovered = el;
 
@@ -138,13 +159,16 @@ export function ButtonRipple() {
 
       const el = hovered;
       hovered = null;
-      setOriginAndDiameter(el, e.clientX, e.clientY);
+      // Keep origin intact while collapsing smoothly to zero scale + opacity (no border dot teleport)
       el.classList.remove('is-rippled');
     };
 
     const onPointerDown = (e: PointerEvent) => {
       const el = findButton(e.target);
       if (!el) return;
+      if (hovered && hovered !== el) {
+        closeButton(hovered);
+      }
       ensureClass(el);
       applyRippleTheme(el);
       setOriginAndDiameter(el, e.clientX, e.clientY);
@@ -156,7 +180,7 @@ export function ButtonRipple() {
         const timer = window.setTimeout(() => {
           el.classList.remove('is-rippled');
           touchTimers.delete(el);
-        }, 760);
+        }, 560);
         touchTimers.set(el, timer);
       }
     };
@@ -180,10 +204,18 @@ export function ButtonRipple() {
       }
     };
 
+    const onDocLeave = () => {
+      if (hovered) {
+        closeButton(hovered);
+        hovered = null;
+      }
+    };
+
     document.addEventListener('pointerover', onPointerOver, true);
     document.addEventListener('pointerout', onPointerOut, true);
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('click', onClick, true);
+    document.documentElement.addEventListener('pointerleave', onDocLeave);
     window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
@@ -191,6 +223,7 @@ export function ButtonRipple() {
       document.removeEventListener('pointerout', onPointerOut, true);
       document.removeEventListener('pointerdown', onPointerDown, true);
       document.removeEventListener('click', onClick, true);
+      document.documentElement.removeEventListener('pointerleave', onDocLeave);
       window.removeEventListener('scroll', onScroll);
     };
   }, []);
