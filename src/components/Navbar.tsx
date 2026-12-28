@@ -32,7 +32,7 @@ function usePuneTime() {
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('work');
+  const [activeSection, setActiveSection] = useState('');
   const puneTime = usePuneTime();
 
   const { scrollYProgress } = useScroll();
@@ -53,26 +53,63 @@ export function Navbar() {
 
   useEffect(() => {
     const ids = NAV_LINKS.map((l) => l.href.slice(1));
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
+    let raf = 0;
 
-    if (!elements.length) return;
+    const updateActive = () => {
+      raf = 0;
+      const scrollY = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight;
+      const vh = window.innerHeight;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveSection(visible[0].target.id);
+      // Keep nav clean (no circle) while still at the top Hero section
+      const firstEl = document.getElementById(ids[0]);
+      if (!firstEl) {
+        setActiveSection('');
+        return;
+      }
+
+      const probe = vh * 0.36;
+      const firstTop = firstEl.getBoundingClientRect().top;
+      if (firstTop > vh * 0.55 && scrollY < 180) {
+        setActiveSection('');
+        return;
+      }
+
+      // Snap to the last section (Contact) only when actually near the bottom
+      if (scrollY > 0 && scrollY + vh >= docHeight - 64) {
+        setActiveSection(ids[ids.length - 1]);
+        return;
+      }
+
+      let current = '';
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probe && rect.bottom > probe) {
+          current = id;
+          break;
         }
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
-    );
+        if (rect.top <= probe) {
+          current = id;
+        }
+      }
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      setActiveSection(current);
+    };
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(updateActive);
+    };
+
+    updateActive();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
   }, []);
 
   useEffect(() => {
@@ -103,13 +140,12 @@ export function Navbar() {
       />
 
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-          menuOpen
-            ? 'bg-[#0f0f10] text-white border-b border-white/10'
-            : scrolled
-              ? 'bg-[var(--bg-header-scrolled)] backdrop-blur-md border-b border-[var(--rule)]'
-              : 'bg-[var(--bg-header)] backdrop-blur-sm border-b border-[var(--rule-subtle)]'
-        }`}
+        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${menuOpen
+          ? 'bg-[#0f0f10] text-white border-b border-white/10'
+          : scrolled
+            ? 'bg-[var(--bg-header-scrolled)] backdrop-blur-md border-b border-[var(--rule)]'
+            : 'bg-[var(--bg-header)] backdrop-blur-sm border-b border-[var(--rule-subtle)]'
+          }`}
       >
         {/* Reserve right space so the hanging pull-cord switch never overlaps controls */}
         <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between pl-4 pr-14 sm:pl-6 sm:pr-20 lg:pl-10 lg:pr-24 overflow-visible">
@@ -156,15 +192,12 @@ export function Navbar() {
           <div className="flex h-full items-center gap-1 sm:gap-2 overflow-visible">
             <ScribbleLoopNav
               items={NAV_LINKS.map(({ label, href }) => ({ label, href }))}
-              activeIndex={Math.max(
-                0,
-                NAV_LINKS.findIndex((l) => l.href.slice(1) === activeSection)
-              )}
+              activeIndex={NAV_LINKS.findIndex((l) => l.href.slice(1) === activeSection)}
               size={14}
               gap={49}
               strokeColor="#EEC12A"
               strokeWidth={3}
-              speed={32}
+              speed={40}
               stretch={35}
               wobble={50}
               leave="return"
@@ -176,11 +209,10 @@ export function Navbar() {
             <a
               href="#contact"
               onClick={() => setMenuOpen(false)}
-              className={`hidden sm:inline-flex lg:hidden items-center gap-1 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
-                menuOpen
-                  ? 'border-white/25 text-white hover:bg-white hover:text-[#1d1d1f]'
-                  : 'border-[var(--rule-strong)] text-[var(--ink)] hover:bg-[var(--accent-btn-bg)] hover:text-[var(--accent-btn-fg)] hover:border-[var(--accent-btn-bg)]'
-              }`}
+              className={`hidden sm:inline-flex lg:hidden items-center gap-1 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${menuOpen
+                ? 'border-white/25 text-white hover:bg-white hover:text-[#1d1d1f]'
+                : 'border-[var(--rule-strong)] text-[var(--ink)] hover:bg-[var(--accent-btn-bg)] hover:text-[var(--accent-btn-fg)] hover:border-[var(--accent-btn-bg)]'
+                }`}
             >
               Contact
             </a>
@@ -191,9 +223,8 @@ export function Navbar() {
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={menuOpen}
               aria-controls="mobile-editorial-menu"
-              className={`lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full transition-opacity hover:opacity-65 cursor-pointer touch-manipulation ${
-                menuOpen ? 'text-white' : 'text-[var(--ink)]'
-              }`}
+              className={`lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full transition-opacity hover:opacity-65 cursor-pointer touch-manipulation ${menuOpen ? 'text-white' : 'text-[var(--ink)]'
+                }`}
             >
               {menuOpen ? (
                 <X className="h-[19px] w-[19px]" strokeWidth={1.75} />

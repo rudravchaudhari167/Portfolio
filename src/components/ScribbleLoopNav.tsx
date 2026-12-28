@@ -56,7 +56,7 @@ export interface ScribbleNavItem {
 
 export interface ScribbleLoopNavProps {
   items: ScribbleNavItem[];
-  /** 0-based index of the currently active navigation item. */
+  /** 0-based index of the currently active navigation item, or -1 when none (e.g. Hero). */
   activeIndex: number;
   strokeColor?: string;
   size?: number;
@@ -160,7 +160,7 @@ function buildChain(
       const r =
         1 +
         wob *
-          (0.035 * Math.sin(2 * th + p1) + 0.022 * Math.sin(3 * th + p2)) +
+        (0.035 * Math.sin(2 * th + p1) + 0.022 * Math.sin(3 * th + p2)) +
         (adv.spiral / 100) * (t - 0.5);
       const s = Math.sin(th);
       const c = Math.cos(th);
@@ -343,7 +343,7 @@ export function ScribbleLoopNav({
   size = 14,
   gap = 49,
   strokeWidth = 2.6,
-  speed = 32,
+  speed = 40,
   stretch = 35,
   wobble = 50,
   leave = 'return',
@@ -443,10 +443,11 @@ export function ScribbleLoopNav({
     let visible = true;
     const head = makeEnd();
     const tail = makeEnd();
+    let initialized = false;
     let target = -1;
-    let hidden = false;
+    let hidden = true;
     let wasIn = false;
-    let prevAct = -1;
+    let prevAct = -999;
     let prevHovered = -1;
     let demoDir = -1;
     let nextDemo = -1;
@@ -487,7 +488,7 @@ export function ScribbleLoopNav({
 
     const go = (k: number) => {
       if (!chain) return;
-      if (hidden) {
+      if (hidden || target < 0) {
         setEnd(tail, 2 * k);
         setEnd(head, 2 * k);
         aim(head, 2 * k + 1, curDraw, 0);
@@ -579,22 +580,36 @@ export function ScribbleLoopNav({
       const demoEvery = Math.max(200, num(a.demoEveryMs, 2400));
       const demoHide = Math.max(0, num(a.demoHideMs, 900));
 
-      const act = clamp(Math.round(num(p.activeIndex, 0)), 0, n - 1);
-      if (target < 0 || target >= n) {
-        target = act;
-        hidden = false;
-        setEnd(tail, 2 * act);
-        setEnd(head, 2 * act + 1);
-        demoDir = act > 0 ? -1 : 1;
-        nextDemo = clock + demoFirst;
+      const rawAct = Math.round(num(p.activeIndex, -1));
+      const act = rawAct >= 0 && rawAct < n ? rawAct : -1;
+
+      if (!initialized) {
+        initialized = true;
         prevAct = act;
-      }
-      if (prevAct !== act) {
+        if (act >= 0 && p.leave !== 'hide') {
+          target = act;
+          hidden = false;
+          setEnd(tail, 2 * act);
+          setEnd(head, 2 * act + 1);
+          demoDir = act > 0 ? -1 : 1;
+        } else {
+          target = -1;
+          hidden = true;
+          setEnd(tail, 0);
+          setEnd(head, 0);
+          demoDir = 1;
+        }
+        nextDemo = clock + demoFirst;
+      } else if (prevAct !== act) {
         prevAct = act;
         chosenRef.current = -1;
         if (!ptr.inside && focusIdxRef.current < 0) {
-          go(act);
-          demoDir = act > 0 ? -1 : 1;
+          if (act >= 0 && p.leave !== 'hide') {
+            go(act);
+            demoDir = act > 0 ? -1 : 1;
+          } else {
+            hide();
+          }
           nextDemo = clock + demoEvery;
         }
       }
@@ -631,7 +646,9 @@ export function ScribbleLoopNav({
       } else if (wasIn) {
         wasIn = false;
         if (p.leave === 'return') {
-          go(chosenRef.current >= 0 ? clamp(chosenRef.current, 0, n - 1) : act);
+          const fallback = chosenRef.current >= 0 ? clamp(chosenRef.current, 0, n - 1) : act;
+          if (fallback >= 0) go(fallback);
+          else hide();
         } else if (p.leave === 'hide') {
           hide();
         }
@@ -640,8 +657,9 @@ export function ScribbleLoopNav({
 
       if (p.demo && !reduce && !ptr.inside && focusIdx < 0 && clock >= nextDemo) {
         if (hidden) {
-          demoDir = act > 0 ? -1 : 1;
-          go(act);
+          const start = act >= 0 ? act : 0;
+          demoDir = start > 0 ? -1 : 1;
+          go(start);
           nextDemo = clock + demoFirst;
         } else {
           const i = target + demoDir;
@@ -760,7 +778,7 @@ export function ScribbleLoopNav({
         style={{ gap }}
       >
         {items.map((item, i) => {
-          const isCurrent = i === activeIndex;
+          const isCurrent = activeIndex >= 0 && i === activeIndex;
           const isHighlighted =
             hoveredIdx >= 0 ? i === hoveredIdx : isCurrent;
           return (
