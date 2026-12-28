@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Github } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '../data/portfolioData';
 import { ProjectModal } from './ProjectModal';
+import { ProjectRoadmap } from './ProjectRoadmap';
 import { FadeUp, LineReveal } from './TextReveal';
 
 export function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   return (
     <section
@@ -34,8 +36,12 @@ export function ProjectsSection() {
           </div>
         </div>
 
-        {/* Numbered Project Rows */}
-        <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
+        {/* Numbered Project Rows + Scroll-Drawn Minimal Map */}
+        <div
+          ref={listRef}
+          className="relative divide-y divide-[var(--rule)] border-y border-[var(--rule)]"
+        >
+          <ProjectRoadmap containerRef={listRef} />
           {PROJECTS.map((project, idx) => {
             const reverseDesktop = idx % 2 === 1;
             const imageFromX = reverseDesktop ? 76 : -76;
@@ -50,7 +56,7 @@ export function ProjectsSection() {
             return (
               <article
                 key={project.id}
-                className="grid grid-cols-1 gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20"
+                className="relative z-10 grid grid-cols-1 gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20"
               >
                 {/* Preview Image — glides in from left or right on every scroll */}
                 <motion.div
