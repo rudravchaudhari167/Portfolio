@@ -7,6 +7,8 @@ interface CountUpNumberProps {
   duration?: number;
   /** Optional delay in milliseconds after entering viewport. */
   delay?: number;
+  /** Easing exponent (lower = steadier pace for small numbers). */
+  easePower?: number;
   className?: string;
 }
 
@@ -32,6 +34,7 @@ export function CountUpNumber({
   value,
   duration = 1300,
   delay = 180,
+  easePower = 3.6,
   className = '',
 }: CountUpNumberProps) {
   const spanRef = useRef<HTMLSpanElement>(null);
@@ -74,7 +77,7 @@ export function CountUpNumber({
         const tick = (now: number) => {
           const t = Math.min(1, (now - start) / duration);
           // Smooth exponential-cubic deceleration matching the reference count-up feel
-          const eased = 1 - Math.pow(1 - t, 3.6);
+          const eased = 1 - Math.pow(1 - t, easePower);
           const current = Math.round(parsed.target * eased);
           setText(`${parsed.prefix}${formatNumber(current, parsed.pad)}${parsed.suffix}`);
           if (t < 1) {
@@ -108,7 +111,7 @@ export function CountUpNumber({
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
     };
-  }, [value, duration, delay]);
+  }, [value, duration, delay, easePower]);
 
   return (
     <span ref={spanRef} className={`tabular-nums ${className}`}>
