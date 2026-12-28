@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Download, FileText, ZoomIn, ZoomOut } from 'lucide-react';
 import { RESUMES } from '../data/portfolioData';
@@ -11,22 +11,35 @@ export function ResumeSection() {
   const [lang, setLang] = useState<ResumeLang>('en');
   const [expanded, setExpanded] = useState(false);
   const [zoomed, setZoomed] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const active = RESUMES[lang];
+
+  useEffect(() => {
+    if (!expanded) return;
+    const el = sectionRef.current;
+    if (el) {
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 56);
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setExpanded(false);
+        setZoomed(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [expanded]);
 
   return (
     <section
+      ref={sectionRef}
       id="resume"
-      className="bg-[var(--bg)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32 xl:pr-[136px]"
+      className="flex min-h-[calc(100svh-56px)] scroll-mt-[56px] items-center bg-[var(--bg)] px-4 py-10 sm:px-6 sm:py-12 lg:px-10 lg:py-5 xl:pr-[136px]"
     >
-      <div className="mx-auto max-w-[1440px]">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-          <div
-            className={
-              expanded
-                ? 'lg:col-span-12 lg:flex lg:items-end lg:justify-between lg:gap-8'
-                : 'lg:col-span-5'
-            }
-          >
+      <div className="mx-auto w-full max-w-[1440px]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+          <div className="lg:col-span-5">
             <div>
               <FadeUp>
                 <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
@@ -45,21 +58,14 @@ export function ResumeSection() {
               <FadeUp delay={0.1}>
                 <p className="mt-5 max-w-[400px] text-[15px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[16px]">
                   {expanded
-                    ? 'Scroll or zoom to read every section.'
+                    ? 'Full page fitted to screen. Click Zoom for closer reading.'
                     : 'Tap the wax seal to unseal, then click the letter to read.'}
                 </p>
               </FadeUp>
             </div>
 
-            <FadeUp
-              delay={0.15}
-              className={expanded ? 'mt-6 flex flex-wrap items-center gap-3 lg:mt-0' : ''}
-            >
-              <div
-                className={`inline-flex rounded-full border border-[var(--rule)] bg-[var(--bg-soft)] p-1 ${
-                  expanded ? '' : 'mt-8'
-                }`}
-              >
+            <FadeUp delay={0.15}>
+              <div className="mt-8 inline-flex rounded-full border border-[var(--rule)] bg-[var(--bg-soft)] p-1">
                 {(['en', 'jp'] as const).map((code) => {
                   const isSelected = lang === code;
                   return (
@@ -79,25 +85,14 @@ export function ResumeSection() {
                 })}
               </div>
 
-              {!expanded && (
-                <p className="mt-4 flex items-center gap-2 text-[13.5px] text-[var(--ink-secondary)]">
-                  <FileText className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" strokeWidth={1.65} />
-                  {active.subtitle}
-                </p>
-              )}
+              <p className="mt-4 flex items-center gap-2 text-[13.5px] text-[var(--ink-secondary)]">
+                <FileText className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" strokeWidth={1.65} />
+                {active.subtitle}
+              </p>
 
-              <div className={`flex flex-wrap items-center gap-3 ${expanded ? '' : 'mt-8'}`}>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 {expanded && (
                   <>
-                    <button
-                      type="button"
-                      onClick={() => setZoomed((z) => !z)}
-                      aria-label={zoomed ? 'Fit resume to width' : 'Zoom in on resume'}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-card)] px-5 py-3 text-[14px] font-medium text-[var(--ink)] transition-colors cursor-pointer"
-                    >
-                      {zoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
-                      {zoomed ? 'Fit' : 'Zoom'}
-                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -108,6 +103,15 @@ export function ResumeSection() {
                     >
                       <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
                       Back to Envelope
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setZoomed((z) => !z)}
+                      aria-label={zoomed ? 'Fit resume to screen' : 'Zoom in on resume'}
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-card)] px-5 py-3 text-[14px] font-medium text-[var(--ink)] transition-colors cursor-pointer"
+                    >
+                      {zoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
+                      {zoomed ? 'Fit' : 'Zoom'}
                     </button>
                   </>
                 )}
@@ -132,10 +136,10 @@ export function ResumeSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 'some' }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className={expanded ? 'lg:col-span-12' : 'lg:col-span-7'}
+            className="flex items-center justify-center lg:col-span-7"
           >
             {/* Pure frameless 3D Wax Envelope floating directly on page canvas */}
-            <div className={expanded ? 'hidden' : 'block'}>
+            <div className={expanded ? 'hidden' : 'w-full'}>
               <WaxEnvelope
                 resumeImageUrl={active.thumbUrl}
                 letter={{
@@ -152,24 +156,30 @@ export function ResumeSection() {
               />
             </div>
 
-            {/* Smoothly opened full-width readable resume sheet (no extra outer box) */}
+            {/* Smoothly opened single-page resume fitted inside right half with no scrolling */}
             <AnimatePresence>
               {expanded && (
                 <motion.div
-                  data-native-scroll
-                  initial={{ opacity: 0, y: 28, scale: 0.92 }}
+                  data-native-scroll={zoomed ? '' : undefined}
+                  initial={{ opacity: 0, y: 24, scale: 0.94 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 18, scale: 0.94 }}
-                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className="max-h-[84svh] w-full overflow-auto py-2"
+                  exit={{ opacity: 0, y: 16, scale: 0.96 }}
+                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  className={
+                    zoomed
+                      ? 'max-h-[calc(100svh-96px)] w-full overflow-auto rounded-xl'
+                      : 'flex w-full items-center justify-center'
+                  }
                 >
                   <img
                     key={active.id}
                     src={active.thumbUrl}
                     alt={`Rudra Chaudhari ${active.label} Resume — full readable view`}
-                    className={`mx-auto block rounded-xl border border-black/10 bg-white shadow-[0_24px_70px_rgba(0,0,0,0.28)] transition-all duration-300 ${
-                      zoomed ? 'w-[1380px] max-w-none' : 'w-full max-w-[1040px]'
-                    }`}
+                    className={
+                      zoomed
+                        ? 'mx-auto block w-[140%] max-w-none rounded-xl border border-black/10 bg-white shadow-[0_24px_70px_rgba(0,0,0,0.28)]'
+                        : 'block h-auto max-h-[calc(100svh-96px)] w-auto max-w-full rounded-xl border border-black/10 bg-white object-contain shadow-[0_24px_70px_rgba(0,0,0,0.28)]'
+                    }
                   />
                 </motion.div>
               )}
