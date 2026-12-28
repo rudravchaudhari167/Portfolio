@@ -3,12 +3,17 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react
 import type { CertificateItem } from '../data/portfolioData';
 
 const CARD_COUNT = 34;
-const CARD_W = 144;
-const CARD_H = 111; // Exact ~1.297 landscape ratio matching the real certificates (no extra padding/bars)
+// Render cards at 2x DOM layout resolution (320x246) and always downsample in transform
+// so Chrome rasterizes razor-sharp textures instead of upscaling blurry bitmaps.
+const CARD_RENDER_SCALE = 2;
+const CARD_W = 158;
+const CARD_H = 122; // Exact ~1.295 US Letter landscape ratio
+const CARD_DOM_W = CARD_W * CARD_RENDER_SCALE;
+const CARD_DOM_H = CARD_H * CARD_RENDER_SCALE;
 const PIVOT_DEAL = 500;
-const PIVOT_LIFT = 814;
+const PIVOT_LIFT = 884;
 const RADIUS_DEAL = 580;
-const RADIUS_LIFT = 1010;
+const RADIUS_LIFT = 1080; // keeps crown at -196px with crisp room for slightly wider certs
 const DEAL_DURATION_MS = 3600;
 const LIFT_DURATION_MS = 2600;
 const DRIFT_DEG_PER_SEC = -4.5; // gentle calm rotation matching -28deg opening turn
@@ -389,10 +394,10 @@ export function CertificateWheel({
       const openTurn = -28 * lift;
       const totalRotation = openTurn + s.driftAngle + s.userAngle;
 
-      // Scene transform: tilt back 12deg around X, scale up 14%, fitted cleanly to frame.
-      const sceneScale = s.fitScale * (1 + 0.14 * lift);
+      // Scene keeps scale(1) for crisp GPU text/image rasterization; scale folds into card pose.
+      const frameScale = s.fitScale * (1 + 0.14 * lift);
       const sceneTilt = 12 * lift;
-      const sceneT = `rotateX(${sceneTilt.toFixed(3)}deg) scale(${sceneScale.toFixed(4)})`;
+      const sceneT = `rotateX(${sceneTilt.toFixed(3)}deg)`;
       if (sceneT !== lastSceneTransform) {
         scene.style.transform = sceneT;
         lastSceneTransform = sceneT;
@@ -457,15 +462,15 @@ export function CertificateWheel({
         }
         if (vis === 'hidden') continue;
 
-        const dist = p * radius;
-        const lowY = (1 - p) * 140;
+        const dist = p * radius * frameScale;
+        const lowY = (1 - p) * 140 * frameScale;
         const flip = (1 - p) * 180;
-        const scale = (0.7 + 0.3 * p) * liftCardScale;
+        const scale = ((0.7 + 0.3 * p) * liftCardScale * frameScale) / CARD_RENDER_SCALE;
         // Small negative z proportional to distance from top so center card overlaps symmetrically.
-        const depth = -absRel * 0.65;
+        const depth = -absRel * 0.65 * frameScale;
 
         const transform =
-          `translate3d(0px, ${(pivotY + lowY).toFixed(2)}px, ${depth.toFixed(2)}px) ` +
+          `translate3d(0px, ${(pivotY * frameScale + lowY).toFixed(2)}px, ${depth.toFixed(2)}px) ` +
           `rotateZ(${cardAngle.toFixed(3)}deg) ` +
           `translate3d(0px, ${(-dist).toFixed(2)}px, 0px) ` +
           `rotateY(${flip.toFixed(2)}deg) ` +
@@ -640,10 +645,10 @@ export function CertificateWheel({
                 className="pointer-events-auto group block focus-visible:outline-none"
                 style={{
                   position: 'absolute',
-                  width: CARD_W,
-                  height: CARD_H,
-                  left: -CARD_W / 2,
-                  top: -CARD_H / 2,
+                  width: CARD_DOM_W,
+                  height: CARD_DOM_H,
+                  left: -CARD_DOM_W / 2,
+                  top: -CARD_DOM_H / 2,
                   transformStyle: 'preserve-3d',
                   visibility: 'hidden',
                   willChange: 'transform',
@@ -651,7 +656,7 @@ export function CertificateWheel({
               >
                 {/* Front Face: Pure certificate only — zero extra padding, bars, or text strip */}
                 <div
-                  className="absolute inset-0 overflow-hidden rounded-[6px] bg-white shadow-[0_12px_28px_rgba(0,0,0,0.28)] ring-1 ring-black/10"
+                  className="absolute inset-0 overflow-hidden rounded-[12px] bg-white shadow-[0_24px_56px_rgba(0,0,0,0.3)] ring-2 ring-black/10"
                   style={{
                     backfaceVisibility: 'hidden',
                     WebkitBackfaceVisibility: 'hidden',
@@ -661,15 +666,16 @@ export function CertificateWheel({
                     src={slot.cert.thumbUrl}
                     alt=""
                     draggable={false}
-                    decoding="async"
+                    decoding="sync"
                     className="h-full w-full object-cover"
+                    style={{ imageRendering: 'auto' }}
                   />
                 </div>
 
                 {/* Back Face: Deep Ink Panel with Serif Monogram (visible during flip!) */}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-[6px] border shadow-[0_12px_28px_rgba(0,0,0,0.32)]"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-[12px] border-2 shadow-[0_24px_56px_rgba(0,0,0,0.34)]"
                   style={{
                     transform: 'rotateY(180deg)',
                     backfaceVisibility: 'hidden',
@@ -678,10 +684,10 @@ export function CertificateWheel({
                     borderColor: 'rgba(255,255,255,0.16)',
                   }}
                 >
-                  <span className="font-serif italic text-[32px] leading-none tracking-[-0.03em] text-white/90">
+                  <span className="font-serif italic text-[64px] leading-none tracking-[-0.03em] text-white/90">
                     RC
                   </span>
-                  <span className="font-mono text-[6px] uppercase tracking-[0.2em] text-white/40">
+                  <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-white/40">
                     {String((i % certificates.length) + 1).padStart(2, '0')}
                   </span>
                 </div>
