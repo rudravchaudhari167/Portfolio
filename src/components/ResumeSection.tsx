@@ -18,31 +18,33 @@ export function ResumeSection() {
     <section id="resume" className="bg-[var(--bg)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32 xl:pr-[136px]">
       <div className="mx-auto max-w-[1440px]">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-          <div className={expanded ? 'lg:col-span-4' : 'lg:col-span-5'}>
-            <FadeUp>
-              <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-                Resume
-              </p>
-            </FadeUp>
-            <h2 className="mt-3 text-[clamp(2rem,4.4vw,3.5rem)] font-normal leading-[1.04] tracking-[-0.036em] text-[var(--ink)]">
-              <LineReveal delay={0.05}>
-                Grab my{' '}
-                <span className="font-serif italic font-normal tracking-[-0.02em]">
-                  CV
-                </span>
-                .
-              </LineReveal>
-            </h2>
-            <FadeUp delay={0.1}>
-              <p className="mt-5 max-w-[400px] text-[15px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[16px]">
-                {expanded
-                  ? 'Scroll inside the preview to read every section — or switch back to the envelope.'
-                  : 'Tap the wax seal to unseal, then click the letter to expand full size in the box.'}
-              </p>
-            </FadeUp>
+          <div className={expanded ? 'lg:col-span-12 lg:flex lg:items-end lg:justify-between lg:gap-8' : 'lg:col-span-5'}>
+            <div className={expanded ? '' : ''}>
+              <FadeUp>
+                <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                  Resume
+                </p>
+              </FadeUp>
+              <h2 className="mt-3 text-[clamp(2rem,4.4vw,3.5rem)] font-normal leading-[1.04] tracking-[-0.036em] text-[var(--ink)]">
+                <LineReveal delay={0.05}>
+                  Grab my{' '}
+                  <span className="font-serif italic font-normal tracking-[-0.02em]">
+                    CV
+                  </span>
+                  .
+                </LineReveal>
+              </h2>
+              <FadeUp delay={0.1}>
+                <p className="mt-5 max-w-[400px] text-[15px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[16px]">
+                  {expanded
+                    ? 'Full-width high-res preview — scroll or zoom to inspect every detail.'
+                    : 'Tap the wax seal to unseal, then click the letter to expand full size in the box.'}
+                </p>
+              </FadeUp>
+            </div>
 
-            <FadeUp delay={0.15}>
-              <div className="mt-8 inline-flex rounded-full border border-[var(--rule)] bg-[var(--bg-soft)] p-1">
+            <FadeUp delay={0.15} className={expanded ? 'mt-6 flex flex-wrap items-center gap-3 lg:mt-0' : ''}>
+              <div className={`inline-flex rounded-full border border-[var(--rule)] bg-[var(--bg-soft)] p-1 ${expanded ? '' : 'mt-8'}`}>
                 {(['en', 'jp'] as const).map((code) => {
                   const isSelected = lang === code;
                   return (
@@ -62,12 +64,14 @@ export function ResumeSection() {
                 })}
               </div>
 
-              <p className="mt-4 flex items-center gap-2 text-[13.5px] text-[var(--ink-secondary)]">
-                <FileText className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" strokeWidth={1.65} />
-                {active.subtitle}
-              </p>
+              {!expanded && (
+                <p className="mt-4 flex items-center gap-2 text-[13.5px] text-[var(--ink-secondary)]">
+                  <FileText className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" strokeWidth={1.65} />
+                  {active.subtitle}
+                </p>
+              )}
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className={`flex flex-wrap items-center gap-3 ${expanded ? '' : 'mt-8'}`}>
                 <button
                   type="button"
                   onClick={() => {
@@ -105,7 +109,7 @@ export function ResumeSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 'some' }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className={expanded ? 'lg:col-span-8' : 'lg:col-span-7'}
+            className={expanded ? 'lg:col-span-12' : 'lg:col-span-7'}
           >
             <div
               className="overflow-hidden rounded-3xl border border-[var(--rule)] bg-[var(--bg-soft)] transition-all duration-300"
@@ -168,7 +172,7 @@ export function ResumeSection() {
                     openOn="tap"
                     onOpenChange={setEnvelopeOpen}
                     onInspectResume={() => setExpanded(true)}
-                    className="min-h-[320px] sm:min-h-[420px] lg:min-h-[480px]"
+                    className="min-h-[380px] sm:min-h-[480px] lg:min-h-[540px]"
                   />
                 </div>
 
@@ -176,18 +180,18 @@ export function ResumeSection() {
                   {expanded && (
                     <motion.div
                       data-native-scroll
-                      initial={{ opacity: 0, scale: 0.96 }}
+                      initial={{ opacity: 0, scale: 0.97 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.97 }}
                       transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                      className="h-[72svh] max-h-[820px] min-h-[460px] w-full overflow-auto bg-[var(--bg-soft)] p-2 sm:p-4"
+                      className="h-[82svh] max-h-[1150px] min-h-[540px] w-full overflow-auto bg-[var(--bg-soft)] p-3 sm:p-6"
                     >
                       <img
                         key={active.id}
                         src={active.thumbUrl}
                         alt={`Rudra Chaudhari ${active.label} Resume — full size inside box`}
-                        className={`mx-auto block rounded-lg border border-black/10 bg-white shadow-md transition-all duration-300 ${
-                          zoomed ? 'w-[140%] max-w-none' : 'w-full'
+                        className={`mx-auto block rounded-xl border border-black/10 bg-white shadow-lg transition-all duration-300 ${
+                          zoomed ? 'w-[1380px] max-w-none' : 'w-full max-w-[1060px]'
                         }`}
                       />
                     </motion.div>
