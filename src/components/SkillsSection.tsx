@@ -51,7 +51,7 @@ export function SkillsSection() {
       className="relative overflow-x-clip bg-[var(--bg)] py-20 sm:py-28 lg:py-36"
     >
       {/* Centered minimal heading */}
-      <div className="mx-auto max-w-[1440px] px-4 text-center sm:px-6 lg:px-10 xl:pl-[136px]">
+      <div className="mx-auto max-w-[1440px] px-4 text-center sm:px-6 lg:px-10 xl:pr-[136px]">
         <FadeUp>
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--ink-muted)]">
             Skills

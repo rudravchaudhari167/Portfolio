@@ -46,7 +46,7 @@ export function ContactFooter() {
   return (
     <footer
       id="contact"
-      className="border-t border-[var(--rule)] bg-[var(--bg-footer)] px-4 pb-10 pt-20 text-white sm:px-6 sm:pb-12 sm:pt-28 lg:px-10 lg:pt-32 xl:pl-[140px]"
+      className="border-t border-[var(--rule)] bg-[var(--bg-footer)] px-4 pb-10 pt-20 text-white sm:px-6 sm:pb-12 sm:pt-28 lg:px-10 lg:pt-32 xl:pr-[140px]"
     >
       <div className="mx-auto max-w-[1440px]">
         <div>
