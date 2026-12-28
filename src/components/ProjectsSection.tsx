@@ -9,7 +9,10 @@ export function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   return (
-    <section id="work" className="bg-[var(--bg)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32 xl:pr-[136px]">
+    <section
+      id="work"
+      className="overflow-x-clip bg-[var(--bg)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32 xl:pr-[136px]"
+    >
       <div className="mx-auto max-w-[1440px]">
         {/* Section Heading */}
         <div className="mb-14 flex flex-col gap-4 sm:mb-20 lg:flex-row lg:items-end lg:justify-between">
@@ -35,59 +38,69 @@ export function ProjectsSection() {
         <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
           {PROJECTS.map((project, idx) => {
             const reverseDesktop = idx % 2 === 1;
+            const imageFromX = reverseDesktop ? 76 : -76;
+            const textFromX = reverseDesktop ? -32 : 32;
             return (
-              <motion.article
+              <article
                 key={project.id}
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 'some' }}
-                transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
                 className="grid grid-cols-1 gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20"
               >
-                {/* Preview Image */}
-                <button
-                  type="button"
-                  data-no-ripple
-                  onClick={() => setSelectedProject(project)}
-                  aria-label={`Inspect ${project.title} case study`}
-                  className={`group relative block w-full overflow-hidden rounded-2xl border border-[var(--rule)] p-3 text-left transition-colors duration-300 hover:border-[var(--rule-strong)] sm:rounded-3xl sm:p-5 cursor-pointer lg:col-span-7 ${
+                {/* Preview Image — glides in from left or right on every scroll */}
+                <motion.div
+                  initial={{ opacity: 0, x: imageFromX, scale: 0.96 }}
+                  whileInView={{ opacity: 1, x: 0, scale: 1 }}
+                  viewport={{ once: false, amount: 0.15 }}
+                  transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                  className={`lg:col-span-7 will-change-transform ${
                     reverseDesktop ? 'lg:order-2' : 'lg:order-1'
                   }`}
-                  style={{ backgroundColor: project.imageSurface }}
                 >
-                  <div className="overflow-hidden rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] sm:rounded-2xl">
-                    <img
-                      src={project.image}
-                      alt={project.imageAlt}
-                      width={1280}
-                      height={800}
-                      loading={idx === 0 ? 'eager' : 'lazy'}
-                      decoding={idx === 0 ? 'sync' : 'async'}
-                      className="aspect-[16/10] w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="mt-3.5 flex items-center justify-between px-1">
-                    <span
-                      className={`font-mono text-[11px] uppercase tracking-[0.14em] ${
-                        project.id === 'frost' ? 'text-white/65' : 'text-[#52525b]'
-                      }`}
-                    >
-                      {project.index} / {project.title}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1 text-[12px] font-medium transition-transform duration-300 group-hover:translate-x-0.5 ${
-                        project.id === 'frost' ? 'text-white/90' : 'text-[#1d1d1f]'
-                      }`}
-                    >
-                      Case Study
-                      <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    </span>
-                  </div>
-                </button>
+                  <button
+                    type="button"
+                    data-no-ripple
+                    onClick={() => setSelectedProject(project)}
+                    aria-label={`Inspect ${project.title} case study`}
+                    className="group relative block w-full overflow-hidden rounded-2xl border border-[var(--rule)] p-3 text-left transition-colors duration-300 hover:border-[var(--rule-strong)] sm:rounded-3xl sm:p-5 cursor-pointer"
+                    style={{ backgroundColor: project.imageSurface }}
+                  >
+                    <div className="overflow-hidden rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] sm:rounded-2xl">
+                      <img
+                        src={project.image}
+                        alt={project.imageAlt}
+                        width={1280}
+                        height={800}
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        decoding={idx === 0 ? 'sync' : 'async'}
+                        className="aspect-[16/10] w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <div className="mt-3.5 flex items-center justify-between px-1">
+                      <span
+                        className={`font-mono text-[11px] uppercase tracking-[0.14em] ${
+                          project.id === 'frost' ? 'text-white/65' : 'text-[#52525b]'
+                        }`}
+                      >
+                        {project.index} / {project.title}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 text-[12px] font-medium transition-transform duration-300 group-hover:translate-x-0.5 ${
+                          project.id === 'frost' ? 'text-white/90' : 'text-[#1d1d1f]'
+                        }`}
+                      >
+                        Case Study
+                        <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </span>
+                    </div>
+                  </button>
+                </motion.div>
 
                 {/* Metadata & Narrative */}
-                <div
-                  className={`flex flex-col lg:col-span-5 ${
+                <motion.div
+                  initial={{ opacity: 0, x: textFromX }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: false, amount: 0.15 }}
+                  transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  className={`flex flex-col lg:col-span-5 will-change-transform ${
                     reverseDesktop ? 'lg:order-1 lg:pr-4' : 'lg:order-2 lg:pl-4'
                   }`}
                 >
@@ -157,8 +170,8 @@ export function ProjectsSection() {
                       GitHub
                     </a>
                   </div>
-                </div>
-              </motion.article>
+                </motion.div>
+              </article>
             );
           })}
         </div>
