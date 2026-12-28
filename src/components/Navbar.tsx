@@ -98,7 +98,7 @@ export function Navbar() {
       <motion.div
         aria-hidden="true"
         style={{ scaleX }}
-        className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[1.5px] origin-left bg-[#1d1d1f]"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[1.5px] origin-left bg-[var(--ink)]"
       />
 
       <header
@@ -106,22 +106,23 @@ export function Navbar() {
           menuOpen
             ? 'bg-[#0f0f10] text-white border-b border-white/10'
             : scrolled
-              ? 'bg-white/92 backdrop-blur-md border-b border-black/10'
-              : 'bg-white/85 backdrop-blur-sm border-b border-black/[0.06]'
+              ? 'bg-[var(--bg-header-scrolled)] backdrop-blur-md border-b border-[var(--rule)]'
+              : 'bg-[var(--bg-header)] backdrop-blur-sm border-b border-[var(--rule-subtle)]'
         }`}
       >
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
-          {/* Left: Location & Live Time (desktop) / Initials spacer (mobile) */}
-          <div className={`flex min-w-0 items-center gap-2.5 text-[13px] ${menuOpen ? 'text-white/70' : 'text-[#52525b]'}`}>
+        {/* Reserve right space so the hanging pull-cord switch never overlaps controls */}
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between pl-4 pr-14 sm:pl-6 sm:pr-20 lg:pl-10 lg:pr-24">
+          {/* Left: Location & Live Time (desktop) / Name (mobile) */}
+          <div className={`flex min-w-0 items-center gap-2.5 text-[13px] ${menuOpen ? 'text-white/70' : 'text-[var(--ink-secondary)]'}`}>
             <span className="hidden sm:inline font-normal whitespace-nowrap">
               {PROFILE.location}
             </span>
             {puneTime && (
               <>
-                <span className={`hidden md:inline ${menuOpen ? 'text-white/25' : 'text-black/20'}`} aria-hidden="true">
+                <span className={`hidden md:inline ${menuOpen ? 'text-white/25' : 'text-[var(--ink)]/20'}`} aria-hidden="true">
                   /
                 </span>
-                <span className={`hidden md:inline font-mono text-[12px] tabular-nums whitespace-nowrap ${menuOpen ? 'text-white/60' : 'text-[#71717a]'}`}>
+                <span className={`hidden md:inline font-mono text-[12px] tabular-nums whitespace-nowrap ${menuOpen ? 'text-white/60' : 'text-[var(--ink-muted)]'}`}>
                   {puneTime} IST
                 </span>
               </>
@@ -132,7 +133,7 @@ export function Navbar() {
                 e.preventDefault();
                 scrollToTop();
               }}
-              className={`sm:hidden font-sans text-[14px] font-medium tracking-[-0.02em] whitespace-nowrap transition-colors ${menuOpen ? 'text-white' : 'text-[#1d1d1f]'}`}
+              className={`sm:hidden font-sans text-[14px] font-medium tracking-[-0.02em] whitespace-nowrap transition-colors ${menuOpen ? 'text-white' : 'text-[var(--ink)]'}`}
             >
               Rudra Chaudhari
             </a>
@@ -142,7 +143,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={scrollToTop}
-            className={`hidden sm:block absolute left-1/2 -translate-x-1/2 font-sans text-[14.5px] font-medium tracking-[-0.02em] transition-opacity hover:opacity-65 cursor-pointer whitespace-nowrap ${menuOpen ? 'text-white' : 'text-[#1d1d1f]'}`}
+            className={`hidden sm:block absolute left-1/2 -translate-x-1/2 font-sans text-[14.5px] font-medium tracking-[-0.02em] transition-opacity hover:opacity-65 cursor-pointer whitespace-nowrap ${menuOpen ? 'text-white' : 'text-[var(--ink)]'}`}
           >
             Rudra Chaudhari
           </button>
@@ -158,8 +159,8 @@ export function Navbar() {
                     href={link.href}
                     className={`text-[13px] tracking-[-0.01em] transition-colors whitespace-nowrap ${
                       isActive
-                        ? 'text-[#1d1d1f] font-medium'
-                        : 'text-[#71717a] hover:text-[#1d1d1f]'
+                        ? 'text-[var(--ink)] font-medium'
+                        : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                     }`}
                   >
                     {link.label}
@@ -174,7 +175,7 @@ export function Navbar() {
               className={`hidden sm:inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                 menuOpen
                   ? 'border-white/25 text-white hover:bg-white hover:text-[#1d1d1f]'
-                  : 'border-black/12 text-[#1d1d1f] hover:bg-[#1d1d1f] hover:text-white hover:border-[#1d1d1f]'
+                  : 'border-[var(--rule-strong)] text-[var(--ink)] hover:bg-[var(--accent-btn-bg)] hover:text-[var(--accent-btn-fg)] hover:border-[var(--accent-btn-bg)]'
               }`}
             >
               Contact
@@ -187,7 +188,7 @@ export function Navbar() {
               aria-expanded={menuOpen}
               aria-controls="mobile-editorial-menu"
               className={`lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full transition-opacity hover:opacity-65 cursor-pointer touch-manipulation ${
-                menuOpen ? 'text-white' : 'text-[#1d1d1f]'
+                menuOpen ? 'text-white' : 'text-[var(--ink)]'
               }`}
             >
               {menuOpen ? (
@@ -204,7 +205,7 @@ export function Navbar() {
                 >
                   <path
                     d="M61.0839 1.81305C61.3108 -0.604446 64.8396 -0.604443 65.0664 1.81305L69.9628 53.9847C70.0528 54.9433 70.8129 55.7017 71.7716 55.7895L124.333 60.6043C126.756 60.8263 126.756 64.3656 124.333 64.5876L71.7716 69.4024C70.8129 69.4902 70.0528 70.2486 69.9628 71.2072L65.0664 123.379C64.8396 125.796 61.3108 125.796 61.0839 123.379L56.1876 71.2072C56.0976 70.2486 55.3375 69.4902 54.3788 69.4024L1.81745 64.5876C-0.60596 64.3656 -0.605969 60.8263 1.81744 60.6043L54.3788 55.7895C55.3375 55.7017 56.0976 54.9433 56.1876 53.9847L61.0839 1.81305Z"
-                    fill="#1D1D1F"
+                    fill="currentColor"
                   />
                 </svg>
               )}

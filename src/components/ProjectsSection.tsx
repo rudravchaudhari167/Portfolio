@@ -8,7 +8,7 @@ export function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   return (
-    <section id="work" className="bg-white px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32">
+    <section id="work" className="bg-[var(--bg)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32">
       <div className="mx-auto max-w-[1440px]">
         {/* Section Heading */}
         <motion.div
@@ -19,10 +19,10 @@ export function ProjectsSection() {
           className="mb-14 flex flex-col gap-4 sm:mb-20 lg:flex-row lg:items-end lg:justify-between"
         >
           <div>
-            <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[#71717a]">
+            <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
               Selected Works (01 — 04)
             </p>
-            <h2 className="mt-3 text-[clamp(2rem,4.6vw,3.75rem)] font-normal leading-[1.04] tracking-[-0.038em] text-[#1d1d1f]">
+            <h2 className="mt-3 text-[clamp(2rem,4.6vw,3.75rem)] font-normal leading-[1.04] tracking-[-0.038em] text-[var(--ink)]">
               Projects built with{' '}
               <span className="font-serif italic font-normal tracking-[-0.02em]">
                 purpose
@@ -30,13 +30,13 @@ export function ProjectsSection() {
               .
             </h2>
           </div>
-          <p className="max-w-[420px] text-[14.5px] leading-[1.65] text-[#52525b] sm:text-[15.5px]">
+          <p className="max-w-[420px] text-[14.5px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[15.5px]">
             Full-stack backend systems, graph-algorithm engines, offline browser tools, and interactive 3D interfaces — click any project for architecture notes.
           </p>
         </motion.div>
 
         {/* Numbered Project Rows */}
-        <div className="divide-y divide-black/10 border-y border-black/10">
+        <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
           {PROJECTS.map((project, idx) => {
             const reverseDesktop = idx % 2 === 1;
             return (
@@ -53,12 +53,12 @@ export function ProjectsSection() {
                   type="button"
                   onClick={() => setSelectedProject(project)}
                   aria-label={`Inspect ${project.title} case study`}
-                  className={`group relative block w-full overflow-hidden rounded-2xl border border-black/[0.08] p-3 text-left transition-colors duration-300 hover:border-black/20 sm:rounded-3xl sm:p-5 cursor-pointer lg:col-span-7 ${
+                  className={`group relative block w-full overflow-hidden rounded-2xl border border-[var(--rule)] p-3 text-left transition-colors duration-300 hover:border-[var(--rule-strong)] sm:rounded-3xl sm:p-5 cursor-pointer lg:col-span-7 ${
                     reverseDesktop ? 'lg:order-2' : 'lg:order-1'
                   }`}
                   style={{ backgroundColor: project.imageSurface }}
                 >
-                  <div className="overflow-hidden rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.08)] sm:rounded-2xl">
+                  <div className="overflow-hidden rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] sm:rounded-2xl">
                     <img
                       src={project.image}
                       alt={project.imageAlt}
@@ -95,33 +95,33 @@ export function ProjectsSection() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-4">
-                    <span className="font-mono text-[12px] font-medium text-[#1d1d1f] tabular-nums">
+                    <span className="font-mono text-[12px] font-medium text-[var(--ink)] tabular-nums">
                       {project.index}
                     </span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#71717a]">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                       {project.category} · {project.year}
                     </span>
                   </div>
 
-                  <h3 className="mt-4 text-[clamp(1.85rem,3.6vw,2.85rem)] font-normal leading-[1.06] tracking-[-0.035em] text-[#1d1d1f]">
+                  <h3 className="mt-4 text-[clamp(1.85rem,3.6vw,2.85rem)] font-normal leading-[1.06] tracking-[-0.035em] text-[var(--ink)]">
                     {project.title}
                   </h3>
-                  <p className="mt-1.5 text-[14.5px] font-medium text-[#52525b]">
+                  <p className="mt-1.5 text-[14.5px] font-medium text-[var(--ink-secondary)]">
                     {project.subtitle}
                   </p>
 
-                  <p className="mt-5 text-[15px] leading-[1.68] text-[#3f3f46]">
+                  <p className="mt-5 text-[15px] leading-[1.68] text-[var(--ink-soft-body)]">
                     {project.summary}
                   </p>
 
                   {/* Metrics mini row */}
-                  <div className="mt-6 grid grid-cols-3 gap-3 border-y border-black/[0.08] py-4">
+                  <div className="mt-6 grid grid-cols-3 gap-3 border-y border-[var(--rule-subtle)] py-4">
                     {project.metrics.map((metric) => (
                       <div key={metric.label}>
-                        <p className="text-[13.5px] font-medium tracking-[-0.02em] text-[#1d1d1f] sm:text-[14.5px] tabular-nums">
+                        <p className="text-[13.5px] font-medium tracking-[-0.02em] text-[var(--ink)] sm:text-[14.5px] tabular-nums">
                           {metric.value}
                         </p>
-                        <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#71717a]">
+                        <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
                           {metric.label}
                         </p>
                       </div>
@@ -133,7 +133,7 @@ export function ProjectsSection() {
                     {project.stack.slice(0, 6).map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-full bg-[#f5f5f7] px-2.5 py-1 font-mono text-[11px] text-[#3f3f46]"
+                        className="rounded-full bg-[var(--bg-soft)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-soft-body)]"
                       >
                         {tech}
                       </span>
@@ -145,7 +145,7 @@ export function ProjectsSection() {
                     <button
                       type="button"
                       onClick={() => setSelectedProject(project)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1d1d1f] px-5 py-2.5 text-[13.5px] font-medium text-white transition-all duration-300 hover:bg-[#323236] active:scale-[0.98] cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--accent-btn-bg)] px-5 py-2.5 text-[13.5px] font-medium text-[var(--accent-btn-fg)] transition-all duration-300 hover:bg-[var(--accent-btn-bg-hover)] active:scale-[0.98] cursor-pointer"
                     >
                       Read Case Study
                       <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
@@ -154,7 +154,7 @@ export function ProjectsSection() {
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 px-5 py-2.5 text-[13.5px] font-medium text-[#1d1d1f] transition-colors hover:border-[#1d1d1f] hover:bg-[#f5f5f7]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--rule-strong)] px-5 py-2.5 text-[13.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--bg-soft)]"
                     >
                       <Github className="h-4 w-4" strokeWidth={1.75} />
                       GitHub

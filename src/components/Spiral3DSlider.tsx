@@ -395,25 +395,25 @@ export function Spiral3DSlider({
         {/* Side gradient fades to soften helix horizon */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-white to-transparent sm:w-20"
+          className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[var(--bg-card)] to-transparent sm:w-20"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent sm:w-20"
+          className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--bg-card)] to-transparent sm:w-20"
         />
       </div>
 
       {/* Active Certificate Control Bar */}
-      <div className="mt-4 flex flex-col gap-3 border-t border-black/[0.08] px-2 pt-4 sm:flex-row sm:items-center sm:justify-between sm:px-3">
+      <div className="mt-4 flex flex-col gap-3 border-t border-[var(--rule)] px-2 pt-4 sm:flex-row sm:items-center sm:justify-between sm:px-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="shrink-0 font-mono text-[11px] text-[#71717a] tabular-nums">
+          <span className="shrink-0 font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
             {String(activeIdx + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[14.5px] font-medium tracking-[-0.015em] text-[#1d1d1f]">
+            <p className="truncate text-[14.5px] font-medium tracking-[-0.015em] text-[var(--ink)]">
               {activeItem.title}
             </p>
-            <p className="truncate font-mono text-[10.5px] uppercase tracking-[0.11em] text-[#71717a]">
+            <p className="truncate font-mono text-[10.5px] uppercase tracking-[0.11em] text-[var(--ink-muted)]">
               {activeItem.issuer}
               {activeItem.date ? ` · ${activeItem.date}` : ''}
             </p>
@@ -421,12 +421,12 @@ export function Spiral3DSlider({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <div className="inline-flex items-center rounded-full border border-black/10 bg-[#f5f5f7] p-0.5">
+          <div className="inline-flex items-center rounded-full border border-[var(--rule)] bg-[var(--bg-soft)] p-0.5">
             <button
               type="button"
               onClick={() => stepBy(-1)}
               aria-label="Previous certificate"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#1d1d1f] transition-colors hover:bg-white cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--ink)] transition-colors hover:bg-[var(--bg-card)] cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -434,7 +434,7 @@ export function Spiral3DSlider({
               type="button"
               onClick={() => stepBy(1)}
               aria-label="Next certificate"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#1d1d1f] transition-colors hover:bg-white cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--ink)] transition-colors hover:bg-[var(--bg-card)] cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -443,7 +443,7 @@ export function Spiral3DSlider({
           <button
             type="button"
             onClick={() => onCardClick?.(activeItem, activeIdx)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#1d1d1f] px-4 py-2 text-[12.5px] font-medium text-white transition-colors hover:bg-[#323236] cursor-pointer whitespace-nowrap"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[var(--accent-btn-bg)] px-4 py-2 text-[12.5px] font-medium text-[var(--accent-btn-fg)] transition-colors hover:bg-[var(--accent-btn-bg-hover)] cursor-pointer whitespace-nowrap"
           >
             Inspect PDF
             <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />

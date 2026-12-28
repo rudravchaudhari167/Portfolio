@@ -4,21 +4,78 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
 
-  --color-ink: #1d1d1f;
-  --color-ink-secondary: #52525b;
-  --color-ink-muted: #71717a;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f5f5f7;
-  --color-surface-warm: #f6f5f2;
-  --color-rule: rgba(29, 29, 31, 0.1);
+:root,
+[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-alt: #f6f5f2;
+  --bg-soft: #f5f5f7;
+  --bg-card: #ffffff;
+  --bg-elevated: #fafafa;
+  --bg-header: rgba(255, 255, 255, 0.88);
+  --bg-header-scrolled: rgba(255, 255, 255, 0.94);
+  --bg-footer: #0f0f10;
+
+  --ink: #1d1d1f;
+  --ink-body: #27272a;
+  --ink-soft-body: #3f3f46;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+  --ink-inverse: #ffffff;
+
+  --accent-btn-bg: #1d1d1f;
+  --accent-btn-bg-hover: #323236;
+  --accent-btn-fg: #ffffff;
+
+  --rule: rgba(29, 29, 31, 0.1);
+  --rule-subtle: rgba(29, 29, 31, 0.07);
+  --rule-strong: rgba(29, 29, 31, 0.18);
+  --hover-tint: #fafafa;
+
+  --shadow-card: 0 12px 40px rgba(0, 0, 0, 0.04);
+  --selection-bg: #1d1d1f;
+  --selection-fg: #ffffff;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0b0b0f;
+  --bg-alt: #111116;
+  --bg-soft: #18181f;
+  --bg-card: #131319;
+  --bg-elevated: #17171e;
+  --bg-header: rgba(11, 11, 15, 0.82);
+  --bg-header-scrolled: rgba(11, 11, 15, 0.94);
+  --bg-footer: #060608;
+
+  --ink: #f4f4f6;
+  --ink-body: #e4e4e9;
+  --ink-soft-body: #c9c9d4;
+  --ink-secondary: #a1a1ad;
+  --ink-muted: #828290;
+  --ink-inverse: #0b0b0f;
+
+  --accent-btn-bg: #f4f4f6;
+  --accent-btn-bg-hover: #dcdce3;
+  --accent-btn-fg: #0b0b0f;
+
+  --rule: rgba(255, 255, 255, 0.11);
+  --rule-subtle: rgba(255, 255, 255, 0.07);
+  --rule-strong: rgba(255, 255, 255, 0.22);
+  --hover-tint: rgba(255, 255, 255, 0.035);
+
+  --shadow-card: 0 16px 48px rgba(0, 0, 0, 0.45);
+  --selection-bg: #f4f4f6;
+  --selection-fg: #0b0b0f;
+  color-scheme: dark;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: var(--color-surface);
-    color: var(--color-ink);
+    background-color: var(--bg);
+    color: var(--ink);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -28,9 +85,14 @@
 
   body {
     margin: 0;
-    background-color: var(--color-surface);
-    color: var(--color-ink);
+    background-color: var(--bg);
+    color: var(--ink);
     overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-fg);
   }
 
   h1, h2, h3, h4 {
@@ -42,22 +104,30 @@
   }
 
   :focus-visible {
-    outline: 2px solid #1d1d1f;
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
     border-radius: 6px;
   }
 
-  /* Ensure anchored sections clear the fixed navbar */
   section[id] {
     scroll-margin-top: 72px;
   }
+}
+
+/* Smooth CSS fallback cross-fade when WebGL2 is unavailable */
+html.theme-fade,
+html.theme-fade * {
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease,
+    border-color 0.45s ease,
+    box-shadow 0.45s ease !important;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Hide scrollbars cleanly inside horizontal filter rails on mobile */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -66,7 +136,6 @@
   display: none;
 }
 
-/* Reduced motion safety */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
