@@ -433,7 +433,7 @@ function createEngine(root: HTMLDivElement, canvas: HTMLCanvasElement, initial: 
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;
-  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const aniso = renderer.capabilities.getMaxAnisotropy();
 
   const scene = new THREE.Scene();
   const buildEnv = () => {
@@ -518,8 +518,8 @@ function createEngine(root: HTMLDivElement, canvas: HTMLCanvasElement, initial: 
   const flapOutT = canvasTex(1024, FH);
   const flapInT = canvasTex(1024, FH);
   const sealBumpT = canvasTex(256, 256, false);
-  const LW = 1412;
-  const LH = 2000;
+  const LW = 1600;
+  const LH = 2265;
   const letterInT = canvasTex(LW, LH);
   const letterOutT = canvasTex(LW, LH);
   const allTex = [frontT, linerT, plainT, flapOutT, flapInT, sealBumpT, letterInT, letterOutT];
@@ -820,8 +820,16 @@ function createEngine(root: HTMLDivElement, canvas: HTMLCanvasElement, initial: 
 
     const img = P.resumeImageUrl ? imgCache.get(P.resumeImageUrl) : undefined;
     if (img) {
-      // Print the real A4 resume crisply edge-to-edge on the unfolding card.
-      const pad = 10;
+      // Disable fibre bump noise across the printed resume so small text stays crisp on mobile & desktop.
+      letterMat.bumpMap = null;
+      letterMat.bumpScale = 0;
+      letterMat.roughness = 0.96;
+      letterMat.needsUpdate = true;
+
+      // Print the real A4 resume 1:1 edge-to-edge on the unfolding card with high-quality resampling.
+      x.imageSmoothingEnabled = true;
+      x.imageSmoothingQuality = 'high';
+      const pad = 8;
       const maxW = LW - pad * 2;
       const maxH = LH - pad * 2;
       const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
@@ -829,13 +837,17 @@ function createEngine(root: HTMLDivElement, canvas: HTMLCanvasElement, initial: 
       const dh = img.naturalHeight * scale;
       x.drawImage(img, (LW - dw) / 2, (LH - dh) / 2, dw, dh);
       // Soft crease shadow across the horizontal center fold.
-      const cg = x.createLinearGradient(0, 775, 0, 825);
+      const cg = x.createLinearGradient(0, LH * 0.485, 0, LH * 0.515);
       cg.addColorStop(0, 'rgba(0,0,0,0)');
-      cg.addColorStop(0.5, 'rgba(0,0,0,0.06)');
+      cg.addColorStop(0.5, 'rgba(0,0,0,0.045)');
       cg.addColorStop(1, 'rgba(0,0,0,0)');
       x.fillStyle = cg;
-      x.fillRect(0, 775, LW, 50);
+      x.fillRect(0, LH * 0.485, LW, LH * 0.03);
     } else {
+      letterMat.bumpMap = fibreLetter;
+      letterMat.bumpScale = 0.25;
+      letterMat.roughness = 0.88;
+      letterMat.needsUpdate = true;
       x.fillStyle = pal.paper;
       x.fillRect(0, 0, LW, LH);
       grain(x, LW, LH, 0.05);
@@ -1128,7 +1140,7 @@ function createEngine(root: HTMLDivElement, canvas: HTMLCanvasElement, initial: 
 
   function applySize() {
     if (layoutW < 2 || layoutH < 2) return;
-    const dpr = light ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    const dpr = light ? 1 : Math.min(3, window.devicePixelRatio || 1);
     const budget = Math.sqrt(MAX_PIXELS / (layoutW * layoutH));
     const pr = Math.max(0.25, Math.min(dpr, budget));
     if (Math.abs(pr - appliedPR) < 1e-3 && layoutW === appliedW && layoutH === appliedH) return;

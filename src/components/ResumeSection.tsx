@@ -166,19 +166,22 @@ export function ResumeSection() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 12, scale: 0.96 }}
                   transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  style={{ touchAction: 'pan-x pan-y pinch-zoom' }}
                   className={
                     zoomed
-                      ? 'max-h-[calc(100svh-72px)] w-full overflow-auto rounded-lg'
+                      ? 'max-h-[78svh] w-full overflow-auto rounded-lg lg:max-h-[calc(100svh-72px)]'
                       : 'flex w-full items-center justify-center'
                   }
                 >
                   <img
                     src={active.thumbUrl}
+                    decoding="sync"
+                    fetchPriority="high"
                     alt={`Rudra Chaudhari ${active.label} Resume — original A4 format`}
                     className={
                       zoomed
-                        ? 'mx-auto block w-[140%] max-w-none rounded-lg border border-black/10 bg-white shadow-[0_24px_70px_rgba(0,0,0,0.28)]'
-                        : 'block h-auto max-h-[calc(100svh-72px)] w-auto max-w-full rounded-lg border border-black/10 bg-white object-contain shadow-[0_24px_70px_rgba(0,0,0,0.28)]'
+                        ? 'mx-auto block w-[220%] max-w-none rounded-lg border border-black/10 bg-white shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:w-[160%] lg:w-[140%]'
+                        : 'block h-auto max-h-[calc(100svh-72px)] w-full max-w-full rounded-lg border border-black/10 bg-white object-contain shadow-[0_24px_70px_rgba(0,0,0,0.28)] lg:w-auto'
                     }
                   />
                 </motion.div>
