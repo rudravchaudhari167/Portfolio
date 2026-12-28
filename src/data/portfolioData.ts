@@ -66,9 +66,9 @@ export const PROFILE = {
 };
 
 export const HERO_STATS = [
-  { value: '04', label: 'Projects' },
-  { value: '14', label: 'Certificates' },
-  { value: '45', label: 'LeetCode' },
+  { value: '+04', label: 'Projects' },
+  { value: '+14', label: 'Certificates' },
+  { value: '+45', label: 'LeetCode' },
   { value: 'Java 21', label: 'Core Stack' },
 ];
 
