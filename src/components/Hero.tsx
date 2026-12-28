@@ -15,13 +15,6 @@ export function Hero() {
           immediate
           className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mb-9"
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--rule)] bg-[var(--bg-elevated)] px-3 py-1.5 text-[12px] font-medium text-[var(--ink)]">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            {PROFILE.availability}
-          </span>
           <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)] sm:text-[11.5px]">
             B.Tech CSE · DYPIU Pune
           </span>
