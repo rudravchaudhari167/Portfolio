@@ -670,33 +670,30 @@ export function GardenScrollSidebar() {
   return (
     <aside
       aria-label="Scroll progress garden"
-      className="pointer-events-none fixed right-2 top-[56%] z-30 hidden -translate-y-1/2 flex-col items-end xl:flex"
-      style={{ width: 92 }}
+      className="pointer-events-none fixed right-0.5 top-[56%] z-30 flex w-[54px] -translate-y-1/2 flex-col items-end sm:right-1.5 sm:w-[70px] xl:right-2 xl:w-[92px]"
     >
       {/* Top tiny label aligned cleanly over the right-edge stem line */}
-      <span className="mb-2 pr-0.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)] opacity-80">
+      <span className="mb-1 rounded-full bg-[var(--bg)]/75 px-1 font-mono text-[7.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)] backdrop-blur-[2px] sm:text-[8.5px] xl:mb-2 xl:bg-transparent xl:px-0 xl:pr-0.5 xl:text-[9.5px] xl:tracking-[0.16em] xl:opacity-80 xl:backdrop-blur-none">
         Grow
       </span>
 
-      {/* Interactive Vertical Garden Track (click anywhere along it to scrub scroll!) */}
+      {/* Vertical Garden Track — interactive click-to-jump on desktop, non-blocking on touch */}
       <div
         onClick={handleTrackClick}
         title="Scroll progress — click to jump"
-        className="pointer-events-auto relative h-[480px] w-[92px] cursor-pointer"
+        className="pointer-events-none relative h-[250px] w-[54px] sm:h-[336px] sm:w-[70px] xl:pointer-events-auto xl:h-[480px] xl:w-[92px] xl:cursor-pointer"
       >
         <canvas
           ref={canvasRef}
           width={500}
           height={104}
+          className="block h-[52px] w-[250px] sm:h-[70px] sm:w-[336px] xl:h-[100px] xl:w-[480px]"
           style={{
             position: 'absolute',
             top: '50%',
             left: '50%',
-            width: 480,
-            height: 100,
             transform: 'translate(-50%, -50%) scaleX(-1) rotate(90deg)',
             transformOrigin: 'center center',
-            display: 'block',
           }}
         />
       </div>
@@ -704,7 +701,7 @@ export function GardenScrollSidebar() {
       {/* Bottom live percentage readout */}
       <span
         ref={pctRef}
-        className="mt-2 pr-0.5 font-mono text-[10.5px] font-medium text-[var(--ink-secondary)] tabular-nums"
+        className="mt-1 rounded-full bg-[var(--bg)]/80 px-1 font-mono text-[8.5px] font-medium text-[var(--ink-secondary)] tabular-nums backdrop-blur-[2px] sm:text-[9.5px] xl:mt-2 xl:bg-transparent xl:px-0 xl:pr-0.5 xl:text-[10.5px] xl:backdrop-blur-none"
       >
         0%
       </span>
