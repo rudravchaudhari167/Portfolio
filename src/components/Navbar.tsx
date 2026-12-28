@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { ArrowUpRight, Download, X } from 'lucide-react';
 import { NAV_LINKS, PROFILE, RESUMES } from '../data/portfolioData';
+import { ScribbleLoopNav } from './ScribbleLoopNav';
 
 function usePuneTime() {
   const [time, setTime] = useState('');
@@ -111,68 +112,71 @@ export function Navbar() {
         }`}
       >
         {/* Reserve right space so the hanging pull-cord switch never overlaps controls */}
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between pl-4 pr-14 sm:pl-6 sm:pr-20 lg:pl-10 lg:pr-24">
-          {/* Left: Location & Live Time (desktop) / Name (mobile) */}
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between pl-4 pr-14 sm:pl-6 sm:pr-20 lg:pl-10 lg:pr-24 overflow-visible">
+          {/* Left: Brand + Location/Time on lg+, Location/Time on sm..md, Brand on mobile */}
           <div className={`flex min-w-0 items-center gap-2.5 text-[13px] ${menuOpen ? 'text-white/70' : 'text-[var(--ink-secondary)]'}`}>
-            <span className="hidden sm:inline font-normal whitespace-nowrap">
-              {PROFILE.location}
-            </span>
-            {puneTime && (
-              <>
-                <span className={`hidden md:inline ${menuOpen ? 'text-white/25' : 'text-[var(--ink)]/20'}`} aria-hidden="true">
-                  /
-                </span>
-                <span className={`hidden md:inline font-mono text-[12px] tabular-nums whitespace-nowrap ${menuOpen ? 'text-white/60' : 'text-[var(--ink-muted)]'}`}>
-                  {puneTime} IST
-                </span>
-              </>
-            )}
             <a
               href="#top"
               onClick={(e) => {
                 e.preventDefault();
                 scrollToTop();
               }}
-              className={`sm:hidden font-sans text-[14px] font-medium tracking-[-0.02em] whitespace-nowrap transition-colors ${menuOpen ? 'text-white' : 'text-[var(--ink)]'}`}
+              className={`inline sm:hidden lg:inline font-sans text-[14px] lg:text-[14.5px] font-medium tracking-[-0.02em] whitespace-nowrap transition-opacity hover:opacity-65 ${menuOpen ? 'text-white' : 'text-[var(--ink)]'}`}
             >
               Rudra Chaudhari
             </a>
+            <span className={`hidden xl:inline ${menuOpen ? 'text-white/25' : 'text-[var(--ink)]/20'}`} aria-hidden="true">
+              /
+            </span>
+            <span className="hidden sm:inline lg:hidden xl:inline font-normal whitespace-nowrap">
+              {PROFILE.location}
+            </span>
+            {puneTime && (
+              <>
+                <span className={`hidden md:inline lg:hidden 2xl:inline ${menuOpen ? 'text-white/25' : 'text-[var(--ink)]/20'}`} aria-hidden="true">
+                  /
+                </span>
+                <span className={`hidden md:inline lg:hidden 2xl:inline font-mono text-[12px] tabular-nums whitespace-nowrap ${menuOpen ? 'text-white/60' : 'text-[var(--ink-muted)]'}`}>
+                  {puneTime} IST
+                </span>
+              </>
+            )}
           </div>
 
-          {/* Center: Wordmark (Desktop) */}
+          {/* Center: Wordmark (Tablet only; left-aligned on lg+ so ScribbleLoopNav has generous room) */}
           <button
             type="button"
             onClick={scrollToTop}
-            className={`hidden sm:block absolute left-1/2 -translate-x-1/2 font-sans text-[14.5px] font-medium tracking-[-0.02em] transition-opacity hover:opacity-65 cursor-pointer whitespace-nowrap ${menuOpen ? 'text-white' : 'text-[var(--ink)]'}`}
+            className={`hidden sm:block lg:hidden absolute left-1/2 -translate-x-1/2 font-sans text-[14.5px] font-medium tracking-[-0.02em] transition-opacity hover:opacity-65 cursor-pointer whitespace-nowrap ${menuOpen ? 'text-white' : 'text-[var(--ink)]'}`}
           >
             Rudra Chaudhari
           </button>
 
-          {/* Right: Minimal Desktop Nav + Star Menu Trigger */}
-          <div className="flex items-center gap-1 sm:gap-2">
-            <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-5 mr-2">
-              {NAV_LINKS.slice(0, 5).map((link) => {
-                const isActive = activeSection === link.href.slice(1);
-                return (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    className={`text-[13px] tracking-[-0.01em] transition-colors whitespace-nowrap ${
-                      isActive
-                        ? 'text-[var(--ink)] font-medium'
-                        : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {link.label}
-                  </a>
-                );
-              })}
-            </nav>
+          {/* Right: Originkit Scribble Loop Nav (desktop) + Contact/Menu trigger (mobile & tablet) */}
+          <div className="flex h-full items-center gap-1 sm:gap-2 overflow-visible">
+            <ScribbleLoopNav
+              items={NAV_LINKS.map(({ label, href }) => ({ label, href }))}
+              activeIndex={Math.max(
+                0,
+                NAV_LINKS.findIndex((l) => l.href.slice(1) === activeSection)
+              )}
+              size={14}
+              gap={49}
+              strokeColor="#EEC12A"
+              strokeWidth={3}
+              speed={32}
+              stretch={35}
+              wobble={50}
+              leave="return"
+              demo={false}
+              onNavigate={(item) => setActiveSection(item.href.slice(1))}
+              className="hidden lg:flex pr-3"
+            />
 
             <a
               href="#contact"
               onClick={() => setMenuOpen(false)}
-              className={`hidden sm:inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
+              className={`hidden sm:inline-flex lg:hidden items-center gap-1 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                 menuOpen
                   ? 'border-white/25 text-white hover:bg-white hover:text-[#1d1d1f]'
                   : 'border-[var(--rule-strong)] text-[var(--ink)] hover:bg-[var(--accent-btn-bg)] hover:text-[var(--accent-btn-fg)] hover:border-[var(--accent-btn-bg)]'
