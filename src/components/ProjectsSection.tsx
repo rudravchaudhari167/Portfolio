@@ -39,7 +39,14 @@ export function ProjectsSection() {
           {PROJECTS.map((project, idx) => {
             const reverseDesktop = idx % 2 === 1;
             const imageFromX = reverseDesktop ? 76 : -76;
-            const textFromX = reverseDesktop ? -32 : 32;
+            const textFromX = reverseDesktop ? 56 : -56;
+            const textEase = [0.16, 1, 0.3, 1] as const;
+            const slideProps = (delay: number) => ({
+              initial: { opacity: 0, x: textFromX },
+              whileInView: { opacity: 1, x: 0 },
+              viewport: { once: false, amount: 'some' as const },
+              transition: { duration: 0.72, delay, ease: textEase },
+            });
             return (
               <article
                 key={project.id}
@@ -50,7 +57,7 @@ export function ProjectsSection() {
                   initial={{ opacity: 0, x: imageFromX, scale: 0.96 }}
                   whileInView={{ opacity: 1, x: 0, scale: 1 }}
                   viewport={{ once: false, amount: 0.15 }}
-                  transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.85, ease: textEase }}
                   className={`lg:col-span-7 will-change-transform ${
                     reverseDesktop ? 'lg:order-2' : 'lg:order-1'
                   }`}
@@ -94,38 +101,49 @@ export function ProjectsSection() {
                   </button>
                 </motion.div>
 
-                {/* Metadata & Narrative */}
-                <motion.div
-                  initial={{ opacity: 0, x: textFromX }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: false, amount: 0.15 }}
-                  transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-                  className={`flex flex-col lg:col-span-5 will-change-transform ${
+                {/* Metadata & Narrative — slides in from the same side as its image */}
+                <div
+                  className={`flex flex-col lg:col-span-5 ${
                     reverseDesktop ? 'lg:order-1 lg:pr-4' : 'lg:order-2 lg:pl-4'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-4">
+                  <motion.div
+                    {...slideProps(0.04)}
+                    className="flex items-center justify-between gap-4 will-change-transform"
+                  >
                     <span className="font-mono text-[12px] font-medium text-[var(--ink)] tabular-nums">
                       {project.index}
                     </span>
                     <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                       {project.category} · {project.year}
                     </span>
-                  </div>
+                  </motion.div>
 
-                  <h3 className="mt-4 text-[clamp(1.85rem,3.6vw,2.85rem)] font-normal leading-[1.06] tracking-[-0.035em] text-[var(--ink)]">
+                  <motion.h3
+                    {...slideProps(0.09)}
+                    className="mt-4 text-[clamp(1.85rem,3.6vw,2.85rem)] font-normal leading-[1.06] tracking-[-0.035em] text-[var(--ink)] will-change-transform"
+                  >
                     <LineReveal delay={0.08}>{project.title}</LineReveal>
-                  </h3>
-                  <p className="mt-1.5 text-[14.5px] font-medium text-[var(--ink-secondary)]">
+                  </motion.h3>
+                  <motion.p
+                    {...slideProps(0.14)}
+                    className="mt-1.5 text-[14.5px] font-medium text-[var(--ink-secondary)] will-change-transform"
+                  >
                     {project.subtitle}
-                  </p>
+                  </motion.p>
 
-                  <p className="mt-5 text-[15px] leading-[1.68] text-[var(--ink-soft-body)]">
+                  <motion.p
+                    {...slideProps(0.19)}
+                    className="mt-5 text-[15px] leading-[1.68] text-[var(--ink-soft-body)] will-change-transform"
+                  >
                     {project.summary}
-                  </p>
+                  </motion.p>
 
                   {/* Metrics mini row */}
-                  <div className="mt-6 grid grid-cols-3 gap-3 border-y border-[var(--rule-subtle)] py-4">
+                  <motion.div
+                    {...slideProps(0.24)}
+                    className="mt-6 grid grid-cols-3 gap-3 border-y border-[var(--rule-subtle)] py-4 will-change-transform"
+                  >
                     {project.metrics.map((metric) => (
                       <div key={metric.label}>
                         <p className="text-[13.5px] font-medium tracking-[-0.02em] text-[var(--ink)] sm:text-[14.5px] tabular-nums">
@@ -136,10 +154,13 @@ export function ProjectsSection() {
                         </p>
                       </div>
                     ))}
-                  </div>
+                  </motion.div>
 
                   {/* Stack Pills */}
-                  <div className="mt-5 flex flex-wrap gap-1.5">
+                  <motion.div
+                    {...slideProps(0.29)}
+                    className="mt-5 flex flex-wrap gap-1.5 will-change-transform"
+                  >
                     {project.stack.slice(0, 6).map((tech) => (
                       <span
                         key={tech}
@@ -148,10 +169,13 @@ export function ProjectsSection() {
                         {tech}
                       </span>
                     ))}
-                  </div>
+                  </motion.div>
 
                   {/* Actions */}
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <motion.div
+                    {...slideProps(0.34)}
+                    className="mt-7 flex flex-wrap items-center gap-3 will-change-transform"
+                  >
                     <button
                       type="button"
                       onClick={() => setSelectedProject(project)}
@@ -169,8 +193,8 @@ export function ProjectsSection() {
                       <Github className="h-4 w-4" strokeWidth={1.75} />
                       GitHub
                     </a>
-                  </div>
-                </motion.div>
+                  </motion.div>
+                </div>
               </article>
             );
           })}
