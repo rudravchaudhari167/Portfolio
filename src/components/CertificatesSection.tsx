@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, BadgeCheck } from 'lucide-react';
 import { CERTIFICATES, type CertificateItem } from '../data/portfolioData';
 import { CertificateModal } from './CertificateModal';
 import { Spiral3DSlider, type SpiralSlide } from './Spiral3DSlider';
@@ -72,7 +71,7 @@ export function CertificatesSection() {
           </div>
 
           <p className="max-w-[420px] text-[14.5px] leading-[1.65] text-[#52525b] sm:text-[15.5px]">
-            Verified coursework across BITS Pilani, IBM, Microsoft, EY, UIUC, Board Infinity, and DYPIU. Drag the 3D spiral to explore, click the front card to open its PDF, or filter by domain below.
+            Verified coursework across BITS Pilani, IBM, Microsoft, EY, UIUC, Board Infinity, and DYPIU. Drag the 3D spiral to explore, click the front card to open its PDF, or filter by domain.
           </p>
         </motion.div>
 
@@ -156,69 +155,6 @@ export function CertificatesSection() {
             ariaLabel={`${activeFilter} certificates 3D spiral carousel`}
           />
         </motion.div>
-
-        {/* Complete Clean Editorial Index of Filtered Certificates */}
-        <div className="mt-10">
-          <div className="mb-3 flex items-center justify-between px-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#71717a]">
-            <span>All {activeFilter === 'All' ? 'Verified' : activeFilter} Credentials</span>
-            <span className="tabular-nums">{filteredCertificates.length} Total</span>
-          </div>
-
-          <div className="divide-y divide-black/10 border-y border-black/10">
-            {filteredCertificates.map((cert, idx) => (
-              <button
-                key={cert.id}
-                type="button"
-                onClick={() => setSelectedCert(cert)}
-                className="group grid w-full grid-cols-1 gap-3 px-2 py-4 text-left transition-colors hover:bg-white sm:grid-cols-12 sm:items-center sm:gap-4 sm:px-4 sm:py-5 cursor-pointer"
-              >
-                <div className="flex items-center gap-4 sm:col-span-6">
-                  <span className="w-6 shrink-0 font-mono text-[11.5px] text-[#71717a] tabular-nums">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <div className="hidden h-10 w-13 shrink-0 overflow-hidden rounded-md border border-black/10 bg-white sm:block">
-                    <img
-                      src={cert.thumbUrl}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="truncate text-[15px] font-medium tracking-[-0.015em] text-[#1d1d1f] sm:text-[15.5px]">
-                      {cert.title}
-                    </h3>
-                    <p className="truncate text-[12.5px] text-[#52525b]">
-                      {cert.subject}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between pl-10 text-[12.5px] text-[#52525b] sm:col-span-3 sm:justify-start sm:pl-0">
-                  <span className="truncate">{cert.issuer}</span>
-                  <span className="font-mono text-[11px] text-[#71717a] tabular-nums sm:hidden">
-                    {cert.date}
-                  </span>
-                </div>
-
-                <div className="hidden font-mono text-[11.5px] text-[#71717a] tabular-nums sm:col-span-2 sm:block">
-                  {cert.date}
-                </div>
-
-                <div className="hidden items-center justify-end gap-2 sm:col-span-1 sm:flex">
-                  {cert.verifyUrl && (
-                    <BadgeCheck className="h-4 w-4 text-emerald-600" aria-label="Verified" />
-                  )}
-                  <ArrowUpRight
-                    className="h-4 w-4 text-[#71717a] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1d1d1f]"
-                    strokeWidth={1.75}
-                  />
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
       <CertificateModal certificate={selectedCert} onClose={() => setSelectedCert(null)} />
