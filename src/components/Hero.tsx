@@ -75,9 +75,9 @@ export function Hero() {
               textColor={isDark ? '#FFFFFF' : '#141418'}
               shade={isDark ? '#C8C8D2' : '#52525B'}
               accent={isDark ? 'rgba(255,255,255,0.48)' : 'rgba(29,29,31,0.42)'}
-              reach={340}
-              speed={30}
-              damping={44}
+              reach={260}
+              speed={46}
+              damping={58}
               spread={26}
               showLabels
               className="h-[150px] sm:h-[220px] lg:h-[280px]"

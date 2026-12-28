@@ -6,14 +6,16 @@ const MAX_TEX = 4096;
 
 const HANDLES = 3;
 const CELL_ASPECT = 0.6;
-const DRIFT_X = 0.065;
-const DRIFT_Y = 0.035;
-const DRIFT_RATE = 0.72;
-const DRIFT_RATE_Y = 0.72 * 1.18;
-const SWEEP_BAND = 0.48;
-const RESNAP = 0.55;
+const DRIFT_X = 0.08;
+const DRIFT_Y = 0.04;
+const DRIFT_RATE = 1.3;
+const DRIFT_RATE_Y = 1.3 * 1.3;
+const SWEEP_RATE = 0.42;
+const SWEEP_BAND = 0.46;
+const RESNAP = 0.28;
+const DAMP_REF = 18;
 const SPEED_REF = 50;
-const LABEL_MAX = 0.62;
+const LABEL_MAX = 0.65;
 const DOT_DIAMETER = 4 / 440;
 const DOT_PITCH = 12 / 440;
 
@@ -157,8 +159,7 @@ void main() {
     vec2 sharpDots = blurRG(safeUv, 0.00045);
 
     float d = length((vUv - uPtr) / vec2(1.0, aspect));
-    float s = smoothstep(0.0, max(uReach, 1e-4), d);
-    float k = (1.0 - s) * (1.0 - s);
+    float k = 1.0 - pow(smoothstep(0.0, max(uReach, 1e-4), d), 3.0);
 
     float mask = mix(solid.r, max(solid.g, sharpDots.g), k) * inside;
     vec3 fill = mix(uShade, uText, smoothstep(0.0, 1.0, E.y));
@@ -471,19 +472,15 @@ export function VectorWordmark({
       }
     }
 
-    const target = { x: 0.5, y: 0.5 };
-    const eased = { x: 0.5, y: 0.5 };
+    const target = { x: 0.15, y: 0.5 };
+    const eased = { x: 0.15, y: 0.5 };
     const cells: { x: number; y: number }[] = [];
     const verts: { x: number; y: number }[] = [];
-    const easedVerts: { x: number; y: number }[] = [];
     for (let i = 0; i < HANDLES; i += 1) {
-      const initX = 0.35 + i * 0.42;
-      cells.push({ x: initX, y: 0.5 });
-      verts.push({ x: initX, y: 0.5 });
-      easedVerts.push({ x: initX, y: 0.5 });
+      cells.push({ x: 0.2 + i * 0.25, y: 0.5 });
+      verts.push({ x: 0.2 + i * 0.25, y: 0.5 });
     }
     let hasPointer = false;
-    let sweepPhase = 0;
     let sweepClock = 0;
     let driftT = 0;
 
@@ -514,9 +511,6 @@ export function VectorWordmark({
     };
     const onLeave = () => {
       hasPointer = false;
-      // Align idle sine wave to current position so leaving never jumps
-      const norm = clamp((target.x - 0.5) / 0.54, -1, 1);
-      sweepPhase = Math.asin(norm);
     };
     host.addEventListener('pointermove', onMove);
     host.addEventListener('pointerleave', onLeave);
@@ -555,11 +549,13 @@ export function VectorWordmark({
       const aspect = boxW / boxH;
 
       if (!hasPointer) {
-        // Endless liquid cosine wave — zero wrap-around jump
         const band = (atlasRatioH * Math.max(8, drawFontPx())) / boxH;
-        sweepPhase += dt * 0.62 * rate;
-        target.x = 0.5 + Math.sin(sweepPhase) * 0.54;
-        target.y = (1 - band) / 2 + SWEEP_BAND * band + Math.cos(sweepPhase * 2) * 0.04;
+        target.x += dt * SWEEP_RATE * rate;
+        target.y = (1 - band) / 2 + SWEEP_BAND * band;
+        if (target.x > 1.35) {
+          target.x = -0.35;
+          eased.x = -0.35;
+        }
         sweepClock += dt;
         if (sweepClock >= RESNAP) {
           sweepClock = 0;
@@ -569,13 +565,10 @@ export function VectorWordmark({
         snap(target.x * aspect, target.y, cw, ch);
       }
 
-      // Frame-rate-independent exponential smoothing (silky on 60Hz, 90Hz, 120Hz)
-      const dampScale = clamp(L.damping / 55, 0.25, 2.2);
-      const ptrFollow = 1 - Math.exp(-5.0 * dampScale * dt);
-      eased.x += (target.x - eased.x) * ptrFollow;
-      eased.y += (target.y - eased.y) * ptrFollow;
+      const damp = clamp((L.damping / 100) * DAMP_REF * dt, 0, 1);
+      eased.x += (target.x - eased.x) * damp;
+      eased.y += (target.y - eased.y) * damp;
 
-      const handleFollow = 1 - Math.exp(-3.6 * dampScale * dt);
       driftT += dt * rate;
       for (let i = 0; i < HANDLES; i += 1) {
         const c = cells[i];
@@ -583,12 +576,8 @@ export function VectorWordmark({
         const sy = Math.round(c.y / ch - 0.5);
         const h1 = fract(Math.sin(sx * 127.1 + sy * 311.7) * 43758.5453);
         const h2 = fract(Math.sin(sx * 269.5 + sy * 183.3) * 43758.5453);
-        const goalX = c.x + DRIFT_X * cw * Math.sin(driftT * DRIFT_RATE + h1 * Math.PI * 2);
-        const goalY = c.y + DRIFT_Y * ch * Math.sin(driftT * DRIFT_RATE_Y + h2 * Math.PI * 2);
-        easedVerts[i].x += (goalX - easedVerts[i].x) * handleFollow;
-        easedVerts[i].y += (goalY - easedVerts[i].y) * handleFollow;
-        verts[i].x = easedVerts[i].x;
-        verts[i].y = easedVerts[i].y;
+        verts[i].x = c.x + DRIFT_X * cw * Math.sin(driftT * DRIFT_RATE + h1 * Math.PI * 2);
+        verts[i].y = c.y + DRIFT_Y * ch * Math.sin(driftT * DRIFT_RATE_Y + h2 * Math.PI * 2);
       }
     }
 
@@ -602,11 +591,7 @@ export function VectorWordmark({
         const by = verts[i].y;
         const gx = Math.round(clamp(bx * 100, 0, 100));
         const gy = Math.round(clamp(by * 100, 0, 100));
-        el.style.transform = `translate3d(${(bx * boxW - half + 4).toFixed(2)}px, ${(
-          (1 - by) * boxH -
-          half +
-          3
-        ).toFixed(2)}px, 0)`;
+        el.style.transform = `translate(${bx * boxW - half + 4}px, ${(1 - by) * boxH - half + 3}px)`;
         el.style.opacity = String(LABEL_MAX);
         el.textContent = `${gx}, ${gy}`;
       }
@@ -723,7 +708,6 @@ export function VectorWordmark({
                 fontSize: 10,
                 letterSpacing: '0.08em',
                 color: labelColor,
-                willChange: 'transform',
               }}
             />
           ))
