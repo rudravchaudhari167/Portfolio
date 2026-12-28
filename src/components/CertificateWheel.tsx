@@ -3,8 +3,8 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react
 import type { CertificateItem } from '../data/portfolioData';
 
 const CARD_COUNT = 34;
-const CARD_W = 126;
-const CARD_H = 224; // 9:16 vertical deck cards
+const CARD_W = 144;
+const CARD_H = 111; // Exact ~1.297 landscape ratio matching the real certificates (no extra padding/bars)
 const PIVOT_DEAL = 500;
 const PIVOT_LIFT = 814;
 const RADIUS_DEAL = 580;
@@ -320,9 +320,8 @@ export function CertificateWheel({
 
     const measureFit = () => {
       const h = stage.clientHeight || 560;
-      // Size to frame height so the lifted wheel always clears the top edge
-      // while cards stay bold & legible on narrow mobile viewports.
-      s.fitScale = Math.min(1, h / 860);
+      // Scale cleanly to stage height so the certificate arc sits prominently with sky above & clouds below.
+      s.fitScale = Math.min(1, h / 720);
     };
     measureFit();
     const ro = new ResizeObserver(measureFit);
@@ -650,45 +649,27 @@ export function CertificateWheel({
                   willChange: 'transform',
                 }}
               >
-                {/* Front Face: Real Certificate Preview */}
+                {/* Front Face: Pure certificate only — zero extra padding, bars, or text strip */}
                 <div
-                  className="absolute inset-0 flex flex-col overflow-hidden rounded-[12px] border p-1 shadow-[0_14px_32px_rgba(0,0,0,0.22)] transition-colors"
+                  className="absolute inset-0 overflow-hidden rounded-[6px] bg-white shadow-[0_12px_28px_rgba(0,0,0,0.28)] ring-1 ring-black/10"
                   style={{
                     backfaceVisibility: 'hidden',
                     WebkitBackfaceVisibility: 'hidden',
-                    backgroundColor: 'var(--wheel-card-bg)',
-                    borderColor: 'var(--wheel-card-border)',
                   }}
                 >
-                  <div className="flex flex-1 items-center justify-center overflow-hidden rounded-[8px] bg-white p-1">
-                    <img
-                      src={slot.cert.thumbUrl}
-                      alt=""
-                      draggable={false}
-                      decoding="async"
-                      className="max-h-full max-w-full object-contain"
-                    />
-                  </div>
-                  <div className="mt-1.5 shrink-0 px-0.5 pb-0.5">
-                    <p
-                      className="line-clamp-2 text-[9px] font-semibold leading-[1.18] tracking-[-0.01em]"
-                      style={{ color: 'var(--ink)' }}
-                    >
-                      {slot.cert.title}
-                    </p>
-                    <p
-                      className="mt-0.5 truncate font-mono text-[6.5px] uppercase tracking-[0.06em]"
-                      style={{ color: 'var(--ink-muted)' }}
-                    >
-                      {slot.cert.issuer}
-                    </p>
-                  </div>
+                  <img
+                    src={slot.cert.thumbUrl}
+                    alt=""
+                    draggable={false}
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
                 </div>
 
                 {/* Back Face: Deep Ink Panel with Serif Monogram (visible during flip!) */}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 flex flex-col items-center justify-between rounded-[12px] border p-3 shadow-[0_14px_32px_rgba(0,0,0,0.3)]"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-[6px] border shadow-[0_12px_28px_rgba(0,0,0,0.32)]"
                   style={{
                     transform: 'rotateY(180deg)',
                     backfaceVisibility: 'hidden',
@@ -697,13 +678,10 @@ export function CertificateWheel({
                     borderColor: 'rgba(255,255,255,0.16)',
                   }}
                 >
-                  <span className="font-mono text-[6.5px] uppercase tracking-[0.22em] text-white/40">
-                    Verified
-                  </span>
-                  <span className="font-serif italic text-[36px] leading-none tracking-[-0.03em] text-white/90">
+                  <span className="font-serif italic text-[32px] leading-none tracking-[-0.03em] text-white/90">
                     RC
                   </span>
-                  <span className="font-mono text-[6.5px] uppercase tracking-[0.16em] text-white/35">
+                  <span className="font-mono text-[6px] uppercase tracking-[0.2em] text-white/40">
                     {String((i % certificates.length) + 1).padStart(2, '0')}
                   </span>
                 </div>
