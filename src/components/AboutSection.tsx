@@ -53,7 +53,7 @@ export function AboutSection() {
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 'some' }}
+                viewport={{ once: false, amount: 'some' }}
                 transition={{ duration: 0.55, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
                 className="flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--bg-card)] p-6 sm:p-7"
               >
@@ -86,7 +86,7 @@ export function AboutSection() {
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 'some' }}
+                viewport={{ once: false, amount: 'some' }}
                 transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
                 className="flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--bg-card)] p-6 sm:p-7"
               >

@@ -121,7 +121,7 @@ export function CertificatesSection() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 'some' }}
+          viewport={{ once: false, amount: 'some' }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           className="mt-8 overflow-hidden rounded-3xl border border-[var(--rule)] bg-[var(--bg-card)] p-3 sm:p-6"
           style={{ boxShadow: 'var(--shadow-card)' }}

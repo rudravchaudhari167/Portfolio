@@ -43,7 +43,8 @@ export function Hero() {
         {/* Sub-copy + Actions */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 'some' }}
           transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           className="mt-6 grid grid-cols-1 gap-6 border-t border-[var(--rule)] pt-6 sm:mt-12 sm:gap-8 sm:pt-8 lg:grid-cols-12 lg:items-end"
         >
@@ -80,7 +81,8 @@ export function Hero() {
       {/* Bottom Hairline Stats Strip */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 'some' }}
         transition={{ duration: 0.45, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
         className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[var(--rule)] pt-5 sm:grid-cols-4 sm:gap-y-5 sm:pt-6"
       >

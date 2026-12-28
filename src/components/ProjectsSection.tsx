@@ -40,7 +40,7 @@ export function ProjectsSection() {
                 key={project.id}
                 initial={{ opacity: 0, y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 'some' }}
+                viewport={{ once: false, amount: 'some' }}
                 transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
                 className="grid grid-cols-1 gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20"
               >
