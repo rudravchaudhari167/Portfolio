@@ -156,7 +156,7 @@ export function ButtonRipple() {
         const timer = window.setTimeout(() => {
           el.classList.remove('is-rippled');
           touchTimers.delete(el);
-        }, 420);
+        }, 760);
         touchTimers.set(el, timer);
       }
     };

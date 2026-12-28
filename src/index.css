@@ -129,6 +129,9 @@ html.theme-fade * {
   overflow: hidden;
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.48s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .bw-ripple::before {
@@ -140,15 +143,16 @@ html.theme-fade * {
   height: var(--rd, 240%);
   border-radius: 9999px;
   background-color: var(--ripple-bg, #000000);
-  transform: translate(-50%, -50%) scale(0);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(-50%, -50%, 0) scale(0);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
   z-index: -1;
   will-change: transform;
 }
 
 .bw-ripple.is-rippled::before {
-  transform: translate(-50%, -50%) scale(1);
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  transition: transform 0.88s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .bw-ripple.is-rippled {
