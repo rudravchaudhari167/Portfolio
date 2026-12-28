@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!assets/|projects/|certificates/|resume/|favicon\\.svg).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
