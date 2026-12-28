@@ -4,52 +4,6 @@ import { ArrowDownRight, Download } from 'lucide-react';
 import { HERO_STATS, PROFILE, RESUMES } from '../data/portfolioData';
 import { CountUpNumber } from './CountUpNumber';
 
-/**
- * Split architectural display word with progressive depth-of-field edge blur
- * (crisp sharp layer + soft blurred layer blended seamlessly via linear mask).
- */
-function DepthBlurWord({
-  text,
-  fadeSide,
-  className = '',
-}: {
-  text: string;
-  fadeSide: 'left' | 'right';
-  className?: string;
-}) {
-  const sharpMask =
-    fadeSide === 'left'
-      ? 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.22) 26%, rgba(0,0,0,1) 62%, rgba(0,0,0,1) 100%)'
-      : 'linear-gradient(to left, transparent 0%, rgba(0,0,0,0.22) 26%, rgba(0,0,0,1) 62%, rgba(0,0,0,1) 100%)';
-
-  const blurMask =
-    fadeSide === 'left'
-      ? 'linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 34%, transparent 72%)'
-      : 'linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 34%, transparent 72%)';
-
-  return (
-    <span className={`relative inline-block select-none leading-[0.86] ${className}`}>
-      {/* Razor-sharp focal core */}
-      <span
-        aria-hidden="true"
-        className="block"
-        style={{ WebkitMaskImage: sharpMask, maskImage: sharpMask }}
-      >
-        {text}
-      </span>
-      {/* Soft optical blur wing with generous padding so Gaussian halo never clips into a box */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-10 -inset-y-8 flex items-center justify-center blur-[7px] sm:blur-[10px] lg:blur-[12px]"
-        style={{ WebkitMaskImage: blurMask, maskImage: blurMask }}
-      >
-        {text}
-      </span>
-      <span className="sr-only">{text}</span>
-    </span>
-  );
-}
-
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
@@ -59,15 +13,10 @@ export function Hero() {
     offset: ['start start', 'end start'],
   });
 
-  // Live scroll-driven split parting + optical defocus (reverses smoothly on scroll up)
+  // Live scroll-driven split parting (sharp text at all times, reverses smoothly on scroll up)
   const topWordX = useTransform(scrollYProgress, [0, 0.85], reduced ? ['0%', '0%'] : ['0%', '-22%']);
   const bottomWordX = useTransform(scrollYProgress, [0, 0.85], reduced ? ['0%', '0%'] : ['0%', '22%']);
   const wordOpacity = useTransform(scrollYProgress, [0, 0.72], reduced ? [1, 1] : [1, 0]);
-  const wordFilter = useTransform(
-    scrollYProgress,
-    [0, 0.75],
-    reduced ? ['blur(0px)', 'blur(0px)'] : ['blur(0px)', 'blur(14px)']
-  );
   const cardY = useTransform(scrollYProgress, [0, 0.8], reduced ? [0, 0] : [0, -48]);
   const cardScale = useTransform(scrollYProgress, [0, 0.8], reduced ? [1, 1] : [1, 0.92]);
   const metaOpacity = useTransform(scrollYProgress, [0, 0.55], reduced ? [1, 1] : [1, 0]);
@@ -135,7 +84,7 @@ export function Hero() {
             </motion.span>
           </motion.div>
 
-          {/* Giant Split Depth-of-Field Display Typography */}
+          {/* Giant Split Display Typography (razor-sharp, zero blur) */}
           <div className="flex w-full flex-col items-center justify-center font-sans font-normal uppercase tracking-[-0.045em] text-[var(--ink)]">
             <motion.div
               initial={{ opacity: 0, x: -48 }}
@@ -144,10 +93,10 @@ export function Hero() {
               className="w-full text-center"
             >
               <motion.div
-                style={{ x: topWordX, opacity: wordOpacity, filter: wordFilter }}
-                className="inline-block pr-[14vw] text-[clamp(3.15rem,11.8vw,9rem)] will-change-transform sm:pr-[16vw]"
+                style={{ x: topWordX, opacity: wordOpacity }}
+                className="inline-block select-none pr-[14vw] text-[clamp(3.15rem,11.8vw,9rem)] leading-[0.86] will-change-transform sm:pr-[16vw]"
               >
-                <DepthBlurWord text="DEVEL" fadeSide="left" />
+                DEVEL
               </motion.div>
             </motion.div>
 
@@ -158,10 +107,10 @@ export function Hero() {
               className="-mt-[0.06em] w-full text-center"
             >
               <motion.div
-                style={{ x: bottomWordX, opacity: wordOpacity, filter: wordFilter }}
-                className="inline-block pl-[18vw] text-[clamp(3.15rem,11.8vw,9rem)] will-change-transform sm:pl-[22vw]"
+                style={{ x: bottomWordX, opacity: wordOpacity }}
+                className="inline-block select-none pl-[18vw] text-[clamp(3.15rem,11.8vw,9rem)] leading-[0.86] will-change-transform sm:pl-[22vw]"
               >
-                <DepthBlurWord text="OPER" fadeSide="right" />
+                OPER
               </motion.div>
             </motion.div>
           </div>
