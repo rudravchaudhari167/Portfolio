@@ -728,7 +728,7 @@ export function CertificateWheel({
         {/* Loader Counter + Skip Button during Deal/Lift */}
         {isAnimating && (
           <div className="absolute inset-x-0 top-4 z-30 flex items-center justify-between px-4 sm:px-6">
-            <span className="rounded-full border border-[var(--rule)] bg-[var(--bg-card)]/90 px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-secondary)] backdrop-blur-sm tabular-nums">
+            <span className="rounded-full border border-[var(--rule)] bg-[var(--bg-card)]/96 px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-secondary)] tabular-nums">
               {phase === 'loading'
                 ? `Loading ${loadProgress}%`
                 : phase === 'deal'
@@ -738,7 +738,7 @@ export function CertificateWheel({
             <button
               type="button"
               onClick={finishEntrance}
-              className="inline-flex min-h-[34px] items-center rounded-full border border-[var(--rule-strong)] bg-[var(--bg-card)]/95 px-3.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--ink)] backdrop-blur-sm cursor-pointer"
+              className="inline-flex min-h-[34px] items-center rounded-full border border-[var(--rule-strong)] bg-[var(--bg-card)]/96 px-3.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--ink)] cursor-pointer"
             >
               Skip
             </button>
@@ -763,7 +763,7 @@ export function CertificateWheel({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <div className="inline-flex items-center rounded-full border border-[var(--rule)] bg-[var(--bg-card)]/95 p-0.5 backdrop-blur-sm">
+            <div className="inline-flex items-center rounded-full border border-[var(--rule)] bg-[var(--bg-card)]/96 p-0.5">
               <button
                 type="button"
                 onClick={() => stepBy(-1)}
@@ -787,7 +787,7 @@ export function CertificateWheel({
                 type="button"
                 onClick={replayEntrance}
                 aria-label="Replay wheel deal animation"
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-card)]/95 px-2.5 sm:px-3.5 py-1.5 text-[12px] font-medium text-[var(--ink)] backdrop-blur-sm cursor-pointer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-card)]/96 px-2.5 sm:px-3.5 py-1.5 text-[12px] font-medium text-[var(--ink)] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span className="hidden sm:inline">Replay</span>

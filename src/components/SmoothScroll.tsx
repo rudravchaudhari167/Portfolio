@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 
-const WHEEL_DAMPING = 6.8; // velvety glide for discrete mouse wheel ticks
-const TRACKPAD_DAMPING = 13.5; // crisp, zero-double-inertia silk for Mac trackpads
-const PROGRAMMATIC_DAMPING = 6.4; // luxury calm glide for nav/button jumps
+const WHEEL_DAMPING = 6.0; // ultra-silky luxury glide for discrete mouse wheel ticks
+const TRACKPAD_DAMPING = 10.5; // velvety, zero-stutter glide for Mac trackpads
+const PROGRAMMATIC_DAMPING = 5.8; // calm cinematic glide for nav/button jumps
 const WHEEL_MULTIPLIER = 1.0;
-const STOP_THRESHOLD = 0.1;
+const STOP_THRESHOLD = 0.08;
 
 /** Routes programmatic scrolls through the unified inertia engine when active. */
 export function smoothScrollTo(top: number) {
@@ -94,7 +94,7 @@ export function SmoothScroll() {
       if (Math.abs(diff) <= STOP_THRESHOLD) {
         current = target;
         isProgrammatic = true;
-        window.scrollTo(0, current);
+        window.scrollTo({ top: current, behavior: 'instant' as ScrollBehavior });
         isProgrammatic = false;
         isAnimating = false;
         raf = 0;
@@ -106,7 +106,7 @@ export function SmoothScroll() {
       current += diff * factor;
 
       isProgrammatic = true;
-      window.scrollTo(0, current);
+      window.scrollTo({ top: current, behavior: 'instant' as ScrollBehavior });
       isProgrammatic = false;
 
       raf = requestAnimationFrame(tick);
@@ -125,6 +125,9 @@ export function SmoothScroll() {
       let delta = e.deltaY;
       if (e.deltaMode === 1) delta *= 32;
       else if (e.deltaMode === 2) delta *= window.innerHeight * 0.85;
+
+      // Preserve full scroll distance (only guard extreme bogus events)
+      delta = Math.max(-1200, Math.min(1200, delta));
 
       // Detect fine continuous trackpad deltas vs discrete mouse wheel clicks
       const isTrackpad = e.deltaMode === 0 && Math.abs(delta) < 42;

@@ -38,14 +38,14 @@ export function ProjectsSection() {
         <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
           {PROJECTS.map((project, idx) => {
             const reverseDesktop = idx % 2 === 1;
-            const imageFromX = reverseDesktop ? 76 : -76;
-            const textFromX = reverseDesktop ? 56 : -56;
+            const imageFromX = reverseDesktop ? 52 : -52;
+            const textFromX = reverseDesktop ? 38 : -38;
             const textEase = [0.16, 1, 0.3, 1] as const;
             const slideProps = (delay: number) => ({
               initial: { opacity: 0, x: textFromX },
               whileInView: { opacity: 1, x: 0 },
               viewport: { once: false, amount: 'some' as const },
-              transition: { duration: 0.78, delay, ease: textEase },
+              transition: { duration: 0.74, delay, ease: textEase },
             });
             return (
               <article
@@ -54,10 +54,10 @@ export function ProjectsSection() {
               >
                 {/* Preview Image — glides in from left or right on every scroll */}
                 <motion.div
-                  initial={{ opacity: 0, x: imageFromX, scale: 0.965 }}
+                  initial={{ opacity: 0, x: imageFromX, scale: 0.97 }}
                   whileInView={{ opacity: 1, x: 0, scale: 1 }}
                   viewport={{ once: false, amount: 0.15 }}
-                  transition={{ duration: 1.05, ease: textEase }}
+                  transition={{ duration: 0.85, ease: textEase }}
                   className={`lg:col-span-7 will-change-transform ${
                     reverseDesktop ? 'lg:order-2' : 'lg:order-1'
                   }`}

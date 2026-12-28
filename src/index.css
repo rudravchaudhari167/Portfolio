@@ -214,14 +214,14 @@ html.theme-fade * {
 }
 
 .marquee-left {
-  animation: marquee-left 60s linear infinite;
+  animation: marquee-left 64s linear infinite;
   will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
 .marquee-right {
-  animation: marquee-right 68s linear infinite;
+  animation: marquee-right 72s linear infinite;
   will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;

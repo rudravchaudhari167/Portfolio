@@ -19,10 +19,10 @@ export function LineReveal({ children, delay = 0, className = '' }: RevealProps)
     <span className={`block overflow-hidden pb-[0.12em] -mb-[0.12em] ${className}`}>
       <motion.span
         className="block will-change-transform"
-        initial={{ y: '108%', opacity: 0 }}
+        initial={{ y: '88%', opacity: 0 }}
         whileInView={{ y: '0%', opacity: 1 }}
         viewport={{ once: false, amount: 'some' }}
-        transition={{ duration: 0.88, delay, ease: SILK_EASE }}
+        transition={{ duration: 0.72, delay, ease: SILK_EASE }}
       >
         {children}
       </motion.span>
@@ -38,10 +38,10 @@ export function FadeUp({ children, delay = 0, className = '' }: RevealProps) {
   return (
     <motion.div
       className={className}
-      initial={{ y: 18, opacity: 0 }}
+      initial={{ y: 12, opacity: 0 }}
       whileInView={{ y: 0, opacity: 1 }}
       viewport={{ once: false, amount: 'some' }}
-      transition={{ duration: 0.78, delay, ease: SILK_EASE }}
+      transition={{ duration: 0.68, delay, ease: SILK_EASE }}
     >
       {children}
     </motion.div>

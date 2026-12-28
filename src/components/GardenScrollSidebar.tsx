@@ -469,11 +469,22 @@ export function GardenScrollSidebar() {
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
-      const dt = last < 0 ? 0.016 : Math.min((now - last) / 1000, 1 / 20);
+      const rawDt = last < 0 ? 0.016 : (now - last) / 1000;
+      const target = getScrollProgress();
+      const scrollActive =
+        Math.abs(target - shown) > 0.0008 ||
+        Math.abs(beeV) > 0.2 ||
+        petals.length > 0 ||
+        first;
+
+      // Throttle idle flower sway to ~30fps so scrolling & animations elsewhere get full 60/120fps headroom
+      if (!scrollActive && !reduced && rawDt < 0.032) {
+        return;
+      }
+      const dt = Math.min(rawDt, 1 / 20);
       last = now;
       clock += dt;
 
-      const target = getScrollProgress();
       shown += (target - shown) * (reduced ? 1 : 1 - Math.exp(-5.8 * dt));
       const v = shown;
 
@@ -679,7 +690,7 @@ export function GardenScrollSidebar() {
       className="pointer-events-none fixed right-0.5 top-[56%] z-30 flex w-[54px] -translate-y-1/2 flex-col items-end sm:right-1.5 sm:w-[70px] xl:right-2 xl:w-[92px]"
     >
       {/* Top tiny label aligned cleanly over the right-edge stem line */}
-      <span className="mb-1 rounded-full bg-[var(--bg)]/75 px-1 font-mono text-[7.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)] backdrop-blur-[2px] sm:text-[8.5px] xl:mb-2 xl:bg-transparent xl:px-0 xl:pr-0.5 xl:text-[9.5px] xl:tracking-[0.16em] xl:opacity-80 xl:backdrop-blur-none">
+      <span className="mb-1 rounded-full bg-[var(--bg)]/90 px-1 font-mono text-[7.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)] sm:text-[8.5px] xl:mb-2 xl:bg-transparent xl:px-0 xl:pr-0.5 xl:text-[9.5px] xl:tracking-[0.16em] xl:opacity-80">
         Grow
       </span>
 
@@ -707,7 +718,7 @@ export function GardenScrollSidebar() {
       {/* Bottom live percentage readout */}
       <span
         ref={pctRef}
-        className="mt-1 rounded-full bg-[var(--bg)]/80 px-1 font-mono text-[8.5px] font-medium text-[var(--ink-secondary)] tabular-nums backdrop-blur-[2px] sm:text-[9.5px] xl:mt-2 xl:bg-transparent xl:px-0 xl:pr-0.5 xl:text-[10.5px] xl:backdrop-blur-none"
+        className="mt-1 rounded-full bg-[var(--bg)]/90 px-1 font-mono text-[8.5px] font-medium text-[var(--ink-secondary)] tabular-nums sm:text-[9.5px] xl:mt-2 xl:bg-transparent xl:px-0 xl:pr-0.5 xl:text-[10.5px]"
       >
         0%
       </span>
