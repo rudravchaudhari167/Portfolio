@@ -3,7 +3,7 @@ import { SKILL_GROUPS } from '../data/portfolioData';
 
 export function SkillsSection() {
   return (
-    <section id="skills" className="bg-[var(--bg)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32">
+    <section id="skills" className="bg-[var(--bg)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32 xl:pl-[136px]">
       <div className="mx-auto max-w-[1440px]">
         <motion.div
           initial={{ opacity: 0, y: 18 }}

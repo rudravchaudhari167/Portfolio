@@ -6,7 +6,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[100svh] flex-col justify-between bg-[var(--bg)] px-4 pb-6 pt-20 sm:px-6 sm:pb-12 sm:pt-28 lg:px-10"
+      className="relative flex min-h-[100svh] flex-col justify-between bg-[var(--bg)] px-4 pb-6 pt-20 sm:px-6 sm:pb-12 sm:pt-28 lg:px-10 xl:pl-[136px]"
     >
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center py-4 sm:py-12">
         {/* Eyebrow row */}

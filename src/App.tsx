@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { PullCordSwitch } from './components/PullCordSwitch';
 import { Preloader } from './components/Preloader';
+import { GardenScrollSidebar } from './components/GardenScrollSidebar';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -35,6 +36,7 @@ export default function App() {
           </a>
           <Preloader />
           <PullCordSwitch />
+          <GardenScrollSidebar />
           <Navbar />
           <main>
             <Hero />

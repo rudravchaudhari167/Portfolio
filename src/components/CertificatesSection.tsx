@@ -46,7 +46,7 @@ export function CertificatesSection() {
   return (
     <section
       id="certificates"
-      className="bg-[var(--bg-alt)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32"
+      className="bg-[var(--bg-alt)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32 xl:pl-[136px]"
     >
       <div className="mx-auto max-w-[1440px]">
         <motion.div
