@@ -18,7 +18,6 @@ export function Hero() {
   const bottomWordX = useTransform(scrollYProgress, [0, 0.85], reduced ? ['0%', '0%'] : ['0%', '22%']);
   const wordOpacity = useTransform(scrollYProgress, [0, 0.72], reduced ? [1, 1] : [1, 0]);
   const cardY = useTransform(scrollYProgress, [0, 0.8], reduced ? [0, 0] : [0, -48]);
-  const cardScale = useTransform(scrollYProgress, [0, 0.8], reduced ? [1, 1] : [1, 0.92]);
   const metaOpacity = useTransform(scrollYProgress, [0, 0.55], reduced ? [1, 1] : [1, 0]);
 
   return (
@@ -32,52 +31,25 @@ export function Hero() {
         <h1 className="sr-only">Rudra Chaudhari — Developer</h1>
 
         <div className="relative flex w-full flex-col items-center justify-center">
-          {/* Upper row: Flanking label + Monochrome RC Architectural Plate + Name */}
+          {/* Upper row: Flanking label + Name */}
           <motion.div
             style={{ opacity: metaOpacity, y: cardY }}
-            className="mb-2 flex items-center justify-center gap-3 sm:mb-3 sm:gap-5 lg:gap-7"
+            className="mb-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:mb-5 sm:gap-x-4"
           >
             <motion.span
               initial={{ opacity: 0, x: -16 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--ink-secondary)] sm:text-[11.5px] lg:text-[12.5px]"
+              className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--ink-secondary)] sm:text-[11.5px] lg:text-[12.5px]"
             >
               I&apos;m a
             </motion.span>
-
-            {/* Minimal monochrome geometric emblem plate (replaces reference portrait photo) */}
-            <motion.div
-              style={{ scale: cardScale }}
-              initial={{ opacity: 0, y: 18, scale: 0.92 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              aria-hidden="true"
-              className="relative flex h-[72px] w-[54px] shrink-0 items-center justify-center overflow-hidden border border-[var(--rule-strong)] bg-[var(--bg-soft)] shadow-[0_14px_40px_rgba(0,0,0,0.14)] sm:h-[104px] sm:w-[78px] lg:h-[122px] lg:w-[90px]"
-            >
-              {/* Subtle architectural window-light stripes */}
-              <div
-                className="pointer-events-none absolute inset-0 opacity-45"
-                style={{
-                  backgroundImage:
-                    'repeating-linear-gradient(-55deg, var(--rule) 0px, var(--rule) 6px, transparent 6px, transparent 18px)',
-                }}
-              />
-              <div className="relative flex flex-col items-center justify-center gap-1">
-                <span className="font-serif italic text-[24px] leading-none tracking-[-0.04em] text-[var(--ink)] sm:text-[36px] lg:text-[44px]">
-                  RC
-                </span>
-                <span className="font-mono text-[6.5px] uppercase tracking-[0.2em] text-[var(--ink-muted)] sm:text-[7.5px]">
-                  2026
-                </span>
-              </div>
-            </motion.div>
-
+            <span aria-hidden="true" className="h-px w-6 bg-[var(--rule-strong)] sm:w-8" />
             <motion.span
               initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-              className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink)] sm:text-[11.5px] lg:text-[12.5px]"
+              className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--ink)] sm:text-[11.5px] lg:text-[12.5px]"
             >
               Rudra Chaudhari{' '}
               <span className="hidden text-[var(--ink-muted)] sm:inline">// DYPIU</span>
