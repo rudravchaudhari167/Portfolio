@@ -74,7 +74,7 @@ export function ResumeSection() {
                       key={code}
                       type="button"
                       onClick={() => setLang(code)}
-                      className={`min-h-[40px] rounded-full px-4 py-2 text-[13px] font-medium transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer ${
+                      className={`min-h-[40px] rounded-full px-4 py-2 text-[13px] font-medium transition-[color,background-color,box-shadow] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer ${
                         isSelected
                           ? 'bg-[var(--bg-card)] text-[var(--ink)] shadow-sm'
                           : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'

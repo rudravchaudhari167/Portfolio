@@ -51,7 +51,7 @@ export function ProjectsSection() {
               initial: { opacity: 0, x: textFromX },
               whileInView: { opacity: 1, x: 0 },
               viewport: { once: false, amount: 'some' as const },
-              transition: { duration: 0.92, delay, ease: textEase },
+              transition: { duration: 0.78, delay, ease: textEase },
             });
             return (
               <article
@@ -126,10 +126,10 @@ export function ProjectsSection() {
                   </motion.div>
 
                   <motion.h3
-                    {...slideProps(0.09)}
+                    {...slideProps(0.08)}
                     className="mt-4 text-[clamp(1.85rem,3.6vw,2.85rem)] font-normal leading-[1.06] tracking-[-0.035em] text-[var(--ink)] will-change-transform"
                   >
-                    <LineReveal delay={0.08}>{project.title}</LineReveal>
+                    {project.title}
                   </motion.h3>
                   <motion.p
                     {...slideProps(0.14)}

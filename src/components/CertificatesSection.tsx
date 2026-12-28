@@ -75,7 +75,7 @@ export function CertificatesSection() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveFilter(category)}
-                  className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-medium transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-medium transition-[color,background-color,border-color] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'border-[var(--accent-btn-bg)] bg-[var(--accent-btn-bg)] text-[var(--accent-btn-fg)]'
                       : 'border-[var(--rule)] bg-[var(--bg-card)] text-[var(--ink-soft-body)] hover:border-[var(--rule-strong)] hover:text-[var(--ink)]'

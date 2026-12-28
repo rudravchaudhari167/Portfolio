@@ -142,7 +142,7 @@ export function Navbar() {
       />
 
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${menuOpen
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${menuOpen
           ? 'bg-[#0f0f10] text-white border-b border-white/10'
           : scrolled
             ? 'bg-[var(--bg-header-scrolled)] backdrop-blur-md border-b border-[var(--rule)]'

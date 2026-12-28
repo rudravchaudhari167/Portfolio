@@ -427,6 +427,7 @@ export function GardenScrollSidebar() {
     let clock = 0;
     let last = -1;
     let raf = 0;
+    let lastPct = '';
 
     // Logical canvas dimensions (horizontal layout, rotated 90° onto the left sidebar edge!)
     // Track runs left->right (becomes top->bottom), stems grow upward (-y) (becomes rightward into page!)
@@ -473,11 +474,15 @@ export function GardenScrollSidebar() {
       clock += dt;
 
       const target = getScrollProgress();
-      shown += (target - shown) * (reduced ? 1 : 1 - Math.exp(-5.2 * dt));
+      shown += (target - shown) * (reduced ? 1 : 1 - Math.exp(-5.8 * dt));
       const v = shown;
 
       if (pctRef.current) {
-        pctRef.current.textContent = `${Math.round(v * 100)}%`;
+        const nextPct = `${Math.round(v * 100)}%`;
+        if (nextPct !== lastPct) {
+          lastPct = nextPct;
+          pctRef.current.textContent = nextPct;
+        }
       }
 
       const isLight = themeRef.current !== 'dark';

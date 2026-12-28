@@ -37,7 +37,7 @@ export function LineReveal({ children, delay = 0, className = '' }: RevealProps)
 export function FadeUp({ children, delay = 0, className = '' }: RevealProps) {
   return (
     <motion.div
-      className={`will-change-transform ${className}`}
+      className={className}
       initial={{ y: 18, opacity: 0 }}
       whileInView={{ y: 0, opacity: 1 }}
       viewport={{ once: false, amount: 'some' }}

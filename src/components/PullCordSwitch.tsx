@@ -81,6 +81,7 @@ export function PullCordSwitch() {
   const nodesRef = useRef<NodePoint[]>([]);
   const smoothAngleRef = useRef(0);
   const activeSegLenRef = useRef(segLen);
+  const wakeRef = useRef<(() => void) | null>(null);
   const targetRef = useRef({ x: anchorX, y: restLength });
   const dragRef = useRef<{
     active: boolean;
@@ -137,6 +138,7 @@ export function PullCordSwitch() {
     tip.oy -= vy;
     mid.ox -= vx * 0.5;
     mid.oy -= vy * 0.5;
+    wakeRef.current?.();
   };
 
   useEffect(() => {
@@ -149,6 +151,10 @@ export function PullCordSwitch() {
     let raf = 0;
     let lastNow = performance.now();
     let accumulator = 0;
+    let sleeping = false;
+    let stillFrames = 0;
+    let lastPathD = '';
+    let lastBtnTransform = '';
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const buildPath = (pts: NodePoint[]) => {
@@ -242,9 +248,12 @@ export function PullCordSwitch() {
       if (pts.length === 0) return;
 
       const pathD = buildPath(pts);
-      cordShadowRef.current?.setAttribute('d', pathD);
-      cordBaseRef.current?.setAttribute('d', pathD);
-      cordBraidRef.current?.setAttribute('d', pathD);
+      if (pathD !== lastPathD) {
+        lastPathD = pathD;
+        cordShadowRef.current?.setAttribute('d', pathD);
+        cordBaseRef.current?.setAttribute('d', pathD);
+        cordBraidRef.current?.setAttribute('d', pathD);
+      }
 
       const prev = pts[pts.length - 2]!;
       const tip = pts[pts.length - 1]!;
@@ -259,8 +268,25 @@ export function PullCordSwitch() {
       );
 
       if (hitBtnRef.current) {
-        hitBtnRef.current.style.transform = `translate3d(${(tip.x - 28).toFixed(1)}px, ${(tip.y - 6).toFixed(1)}px, 0)`;
+        const bt = `translate3d(${(tip.x - 28).toFixed(1)}px, ${(tip.y - 6).toFixed(1)}px, 0)`;
+        if (bt !== lastBtnTransform) {
+          lastBtnTransform = bt;
+          hitBtnRef.current.style.transform = bt;
+        }
       }
+      return Math.abs(targetAngle - smoothAngleRef.current);
+    };
+
+    const isRopeQuiet = (angleErr: number) => {
+      if (dragRef.current.active) return false;
+      if (angleErr > 0.05) return false;
+      if (Math.abs(activeSegLenRef.current - segLen) > 0.01) return false;
+      const pts = nodesRef.current;
+      for (let i = 1; i < pts.length; i++) {
+        const p = pts[i]!;
+        if (Math.abs(p.x - p.ox) > 0.012 || Math.abs(p.y - p.oy) > 0.012) return false;
+      }
+      return true;
     };
 
     const tick = (now: number) => {
@@ -277,12 +303,38 @@ export function PullCordSwitch() {
         }
       }
 
-      renderDom();
+      const angleErr = renderDom() ?? 0;
+
+      if (reduced || isRopeQuiet(angleErr)) {
+        stillFrames += 1;
+        if (stillFrames >= 12) {
+          sleeping = true;
+          raf = 0;
+          return;
+        }
+      } else {
+        stillFrames = 0;
+      }
+
       raf = requestAnimationFrame(tick);
     };
 
+    const wake = () => {
+      stillFrames = 0;
+      if (sleeping || !raf) {
+        sleeping = false;
+        lastNow = performance.now();
+        accumulator = 0;
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    wakeRef.current = wake;
+
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      wakeRef.current = null;
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [segLen]);
 
   const fireToggleFromTip = (releaseVx = 0) => {
@@ -331,6 +383,7 @@ export function PullCordSwitch() {
       vy: 0,
       lastTime: performance.now(),
     };
+    wakeRef.current?.();
     setDragging(true);
   };
 

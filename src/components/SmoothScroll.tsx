@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 
-const DAMPING = 5.2; // velvety, Lenis-like luxury inertia across 60Hz/90Hz/120Hz
-const WHEEL_MULTIPLIER = 1.05;
-const STOP_THRESHOLD = 0.12;
+const WHEEL_DAMPING = 6.8; // velvety glide for discrete mouse wheel ticks
+const TRACKPAD_DAMPING = 13.5; // crisp, zero-double-inertia silk for Mac trackpads
+const PROGRAMMATIC_DAMPING = 6.4; // luxury calm glide for nav/button jumps
+const WHEEL_MULTIPLIER = 1.0;
+const STOP_THRESHOLD = 0.1;
 
 /** Routes programmatic scrolls through the unified inertia engine when active. */
 export function smoothScrollTo(top: number) {
@@ -66,6 +68,7 @@ export function SmoothScroll() {
 
     let current = window.scrollY;
     let target = window.scrollY;
+    let activeDamping = WHEEL_DAMPING;
     let raf = 0;
     let lastNow = performance.now();
     let isAnimating = false;
@@ -99,7 +102,7 @@ export function SmoothScroll() {
       }
 
       // Exponential frame-rate-independent smoothing (identical feel on 60Hz/90Hz/120Hz)
-      const factor = 1 - Math.exp(-DAMPING * dt);
+      const factor = 1 - Math.exp(-activeDamping * dt);
       current += diff * factor;
 
       isProgrammatic = true;
@@ -122,6 +125,10 @@ export function SmoothScroll() {
       let delta = e.deltaY;
       if (e.deltaMode === 1) delta *= 32;
       else if (e.deltaMode === 2) delta *= window.innerHeight * 0.85;
+
+      // Detect fine continuous trackpad deltas vs discrete mouse wheel clicks
+      const isTrackpad = e.deltaMode === 0 && Math.abs(delta) < 42;
+      activeDamping = isTrackpad ? TRACKPAD_DAMPING : WHEEL_DAMPING;
 
       // Keep target anchored if the user jumped before scrolling again
       if (!isAnimating) {
@@ -156,6 +163,7 @@ export function SmoothScroll() {
       const top = dest
         ? clamp(dest.getBoundingClientRect().top + window.scrollY - 56)
         : 0;
+      activeDamping = PROGRAMMATIC_DAMPING;
       target = top;
       history.replaceState(null, '', href);
       startLoop();
@@ -165,6 +173,7 @@ export function SmoothScroll() {
       const detail = (e as CustomEvent<{ top?: number }>).detail;
       if (typeof detail?.top !== 'number' || !Number.isFinite(detail.top)) return;
       if (!isAnimating) current = window.scrollY;
+      activeDamping = PROGRAMMATIC_DAMPING;
       target = clamp(detail.top);
       startLoop();
     };

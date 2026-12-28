@@ -518,6 +518,9 @@ export function VectorWordmark({
     let raf = 0;
     let last = 0;
     let running = true;
+    let inView = true;
+    const lastLabelText = ['', '', ''];
+    const lastLabelTransform = ['', '', ''];
 
     function sync() {
       const L = live.current;
@@ -591,9 +594,16 @@ export function VectorWordmark({
         const by = verts[i].y;
         const gx = Math.round(clamp(bx * 100, 0, 100));
         const gy = Math.round(clamp(by * 100, 0, 100));
-        el.style.transform = `translate(${bx * boxW - half + 4}px, ${(1 - by) * boxH - half + 3}px)`;
-        el.style.opacity = String(LABEL_MAX);
-        el.textContent = `${gx}, ${gy}`;
+        const xform = `translate3d(${(bx * boxW - half + 4).toFixed(1)}px, ${((1 - by) * boxH - half + 3).toFixed(1)}px, 0)`;
+        if (lastLabelTransform[i] !== xform) {
+          lastLabelTransform[i] = xform;
+          el.style.transform = xform;
+        }
+        const txt = `${gx}, ${gy}`;
+        if (lastLabelText[i] !== txt) {
+          lastLabelText[i] = txt;
+          el.textContent = txt;
+        }
       }
     }
 
@@ -634,7 +644,7 @@ export function VectorWordmark({
     };
 
     const gate = () => {
-      if (running && !document.hidden) {
+      if (running && inView && !document.hidden) {
         if (!raf) {
           last = 0;
           raf = requestAnimationFrame(frame);
@@ -644,6 +654,15 @@ export function VectorWordmark({
         raf = 0;
       }
     };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        gate();
+      },
+      { threshold: 0, rootMargin: '120px 0px' }
+    );
+    io.observe(host);
 
     const ro = new ResizeObserver(() => {
       boxDirty = true;
@@ -666,6 +685,7 @@ export function VectorWordmark({
       alive = false;
       running = false;
       if (raf) cancelAnimationFrame(raf);
+      io.disconnect();
       ro.disconnect();
       host.removeEventListener('pointermove', onMove);
       host.removeEventListener('pointerleave', onLeave);
