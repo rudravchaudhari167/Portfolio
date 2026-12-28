@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, BadgeCheck } from 'lucide-react';
 import { CERTIFICATES, type CertificateItem } from '../data/portfolioData';
 import { CertificateModal } from './CertificateModal';
-import { LayeredStack, type LayeredStackCard } from './LayeredStack';
+import { Spiral3DSlider, type SpiralSlide } from './Spiral3DSlider';
 
 type FilterCategory = 'All' | CertificateItem['category'];
 
@@ -16,15 +16,6 @@ const FILTER_OPTIONS: FilterCategory[] = [
   'Community',
 ];
 
-// Curated 5-card flagship pile shown when "All" is selected
-const FEATURED_STACK_IDS = [
-  'dsa-bits-pilani',
-  'java-ibm',
-  'ai-skills-passport',
-  'rdbms-dypiu',
-  'github-copilot-microsoft',
-];
-
 export function CertificatesSection() {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>('All');
   const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
@@ -34,18 +25,9 @@ export function CertificatesSection() {
     return CERTIFICATES.filter((c) => c.category === activeFilter);
   }, [activeFilter]);
 
-  const stackCertificates = useMemo(() => {
-    if (activeFilter === 'All') {
-      return FEATURED_STACK_IDS.map((id) =>
-        CERTIFICATES.find((c) => c.id === id)
-      ).filter((c): c is CertificateItem => Boolean(c));
-    }
-    return filteredCertificates.slice(0, 5);
-  }, [activeFilter, filteredCertificates]);
-
-  const stackItems: LayeredStackCard[] = useMemo(
+  const spiralSlides: SpiralSlide[] = useMemo(
     () =>
-      stackCertificates.map((cert) => ({
+      filteredCertificates.map((cert) => ({
         id: cert.id,
         image: cert.thumbUrl,
         alt: `${cert.title} certificate by ${cert.issuer}`,
@@ -54,11 +36,11 @@ export function CertificatesSection() {
         date: cert.date,
         offsetY: 0,
       })),
-    [stackCertificates]
+    [filteredCertificates]
   );
 
-  const handleStackCardClick = (card: LayeredStackCard) => {
-    const found = CERTIFICATES.find((c) => c.id === card.id);
+  const handleSlideClick = (slide: SpiralSlide) => {
+    const found = CERTIFICATES.find((c) => c.id === slide.id);
     if (found) setSelectedCert(found);
   };
 
@@ -90,7 +72,7 @@ export function CertificatesSection() {
           </div>
 
           <p className="max-w-[420px] text-[14.5px] leading-[1.65] text-[#52525b] sm:text-[15.5px]">
-            Verified coursework across BITS Pilani, IBM, Microsoft, EY, UIUC, Board Infinity, and DYPIU. Hover or tap the stack to fan out, or browse the complete index below.
+            Verified coursework across BITS Pilani, IBM, Microsoft, EY, UIUC, Board Infinity, and DYPIU. Drag the 3D spiral to explore, click the front card to open its PDF, or filter by domain below.
           </p>
         </motion.div>
 
@@ -138,36 +120,40 @@ export function CertificatesSection() {
           />
         </div>
 
-        {/* Interactive Layered Stack Showcase */}
+        {/* Interactive Spiral 3D Slider Showcase */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8 overflow-hidden rounded-3xl border border-black/[0.08] bg-white px-3 pb-6 pt-5 shadow-[0_12px_40px_rgba(0,0,0,0.03)] sm:px-6 sm:pb-8 sm:pt-7"
+          className="mt-8 overflow-hidden rounded-3xl border border-black/[0.08] bg-white p-3 shadow-[0_12px_40px_rgba(0,0,0,0.03)] sm:p-6"
         >
-          <div className="mb-1 flex items-center justify-between px-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#71717a] sm:px-3">
+          <div className="mb-2 flex items-center justify-between px-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#71717a] sm:px-3">
             <span>
               {activeFilter === 'All'
-                ? 'Featured Stack · 05 of 14'
-                : `${activeFilter} Stack`}
+                ? '3D Credential Helix · All 14'
+                : `${activeFilter} Helix · ${filteredCertificates.length}`}
             </span>
-            <span className="hidden sm:inline">Interactive Deck</span>
+            <span className="hidden sm:inline">Drag · Arrows · Click front</span>
+            <span className="sm:hidden">Drag · Tap</span>
           </div>
 
-          <LayeredStack
-            items={stackItems}
-            scale={130}
-            cardWidth={270}
-            cardHeight={208}
-            gap={18}
-            tilt={10}
-            radius={14}
-            inset={32}
+          <Spiral3DSlider
+            items={spiralSlides}
+            radius={199}
+            verticalGap={128}
+            cardWidth={239}
+            cardHeight={184}
+            autoRotate
+            autoSpeed={0.13}
+            smoothing={0.065}
+            blur={1.65}
+            fov={44}
+            cornerRadius={19}
             background="transparent"
-            onCardClick={handleStackCardClick}
-            className="h-[220px] sm:h-[320px] lg:h-[390px]"
-            ariaLabel={`${activeFilter} certificates layered photo stack`}
+            onCardClick={handleSlideClick}
+            className="h-[340px] sm:h-[430px] lg:h-[480px]"
+            ariaLabel={`${activeFilter} certificates 3D spiral carousel`}
           />
         </motion.div>
 
