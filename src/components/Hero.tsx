@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { ArrowDownRight, Download } from 'lucide-react';
 import { HERO_STATS, PROFILE, RESUMES } from '../data/portfolioData';
 import { FadeUp, LineReveal } from './TextReveal';
+import { CountUpNumber } from './CountUpNumber';
 
 export function Hero() {
   return (
@@ -79,11 +80,14 @@ export function Hero() {
         transition={{ duration: 0.45, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
         className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[var(--rule)] pt-5 sm:grid-cols-4 sm:gap-y-5 sm:pt-6"
       >
-        {HERO_STATS.map((stat) => (
+        {HERO_STATS.map((stat, idx) => (
           <div key={stat.label} className="flex flex-col items-center gap-1 text-center">
-            <span className="font-sans text-[clamp(1.25rem,2.4vw,1.65rem)] font-medium tracking-[-0.03em] text-[var(--ink)] tabular-nums">
-              {stat.value}
-            </span>
+            <CountUpNumber
+              value={stat.value}
+              duration={1250 + idx * 140}
+              delay={180 + idx * 70}
+              className="font-sans text-[clamp(1.25rem,2.4vw,1.65rem)] font-medium tracking-[-0.03em] text-[var(--ink)]"
+            />
             <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
               {stat.label}
             </span>
