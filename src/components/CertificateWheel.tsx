@@ -3,12 +3,12 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react
 import type { CertificateItem } from '../data/portfolioData';
 
 const CARD_COUNT = 34;
-const CARD_W = 152;
-const CARD_H = 216; // Larger editorial proportion so landscape certificates read clearly
-const PIVOT_DEAL = 540;
-const PIVOT_LIFT = 924;
-const RADIUS_DEAL = 620;
-const RADIUS_LIFT = 1120; // 2*pi*1120/34 = 207px spacing vs 205px card width at 1.35x lift
+const CARD_W = 126;
+const CARD_H = 224; // 9:16 vertical deck cards
+const PIVOT_DEAL = 500;
+const PIVOT_LIFT = 814;
+const RADIUS_DEAL = 580;
+const RADIUS_LIFT = 1010;
 const DEAL_DURATION_MS = 3600;
 const LIFT_DURATION_MS = 2600;
 const DRIFT_DEG_PER_SEC = -4.5; // gentle calm rotation matching -28deg opening turn
@@ -320,8 +320,9 @@ export function CertificateWheel({
 
     const measureFit = () => {
       const h = stage.clientHeight || 560;
-      // Size to frame height so the bigger lifted cards clear the top edge cleanly.
-      s.fitScale = Math.min(1, h / 820);
+      // Size to frame height so the lifted wheel always clears the top edge
+      // while cards stay bold & legible on narrow mobile viewports.
+      s.fitScale = Math.min(1, h / 860);
     };
     measureFit();
     const ro = new ResizeObserver(measureFit);
@@ -651,7 +652,7 @@ export function CertificateWheel({
               >
                 {/* Front Face: Real Certificate Preview */}
                 <div
-                  className="absolute inset-0 flex flex-col overflow-hidden rounded-[12px] border p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.22)] transition-colors"
+                  className="absolute inset-0 flex flex-col overflow-hidden rounded-[12px] border p-1 shadow-[0_14px_32px_rgba(0,0,0,0.22)] transition-colors"
                   style={{
                     backfaceVisibility: 'hidden',
                     WebkitBackfaceVisibility: 'hidden',
@@ -659,24 +660,24 @@ export function CertificateWheel({
                     borderColor: 'var(--wheel-card-border)',
                   }}
                 >
-                  <div className="flex w-full aspect-[4/3] shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-white p-0.5">
+                  <div className="flex flex-1 items-center justify-center overflow-hidden rounded-[8px] bg-white p-1">
                     <img
                       src={slot.cert.thumbUrl}
                       alt=""
                       draggable={false}
                       decoding="async"
-                      className="h-full w-full object-contain"
+                      className="max-h-full max-w-full object-contain"
                     />
                   </div>
-                  <div className="mt-2.5 flex flex-1 flex-col justify-between px-0.5 pb-0.5">
+                  <div className="mt-1.5 shrink-0 px-0.5 pb-0.5">
                     <p
-                      className="line-clamp-3 text-[10.5px] font-semibold leading-[1.22] tracking-[-0.015em]"
+                      className="line-clamp-2 text-[9px] font-semibold leading-[1.18] tracking-[-0.01em]"
                       style={{ color: 'var(--ink)' }}
                     >
                       {slot.cert.title}
                     </p>
                     <p
-                      className="mt-1 truncate font-mono text-[7px] uppercase tracking-[0.08em]"
+                      className="mt-0.5 truncate font-mono text-[6.5px] uppercase tracking-[0.06em]"
                       style={{ color: 'var(--ink-muted)' }}
                     >
                       {slot.cert.issuer}
