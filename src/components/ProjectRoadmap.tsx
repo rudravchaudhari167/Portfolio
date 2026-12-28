@@ -4,8 +4,8 @@ import { useReducedMotion } from 'framer-motion';
 interface Waypoint {
   x: number;
   y: number;
-  bottomY: number;
   topY: number;
+  bottomY: number;
   label: string;
 }
 
@@ -16,10 +16,9 @@ interface ProjectRoadmapProps {
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /**
- * Minimal, scroll-drawn monochrome roadmap starting cleanly at waypoint 01
- * and weaving through the open gutter (never behind project cards) all the
- * way to project 04, tracking viewport center so the white line visibly
- * travels with your scroll until the final project is finished.
+ * Minimal, scroll-drawn monochrome zigzag roadmap starting directly at waypoint 01
+ * and weaving cleanly along the open side gutter of every project (never behind or
+ * under any image) all the way to waypoint 04, tracking eye-level scroll progress.
  */
 export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
   const reduced = useReducedMotion();
@@ -38,7 +37,6 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
   const lengthRef = useRef(0);
   const nodeFractionsRef = useRef<number[]>([]);
 
-  // Measure real card/text gutters so the line never ducks behind any card
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -55,26 +53,35 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
       const parentRect = el.getBoundingClientRect();
 
       if (!isDesktop) {
-        const x = -9;
+        // Gentle minimal zigzag tucked strictly inside the left margin (never under images/text)
+        const xA = -11;
+        const xB = -5;
         const points: Waypoint[] = articles.map((a, i) => {
           const r = a.getBoundingClientRect();
           const topY = r.top - parentRect.top + 52;
           const bottomY = r.bottom - parentRect.top - 48;
           return {
-            x,
+            x: i % 2 === 0 ? xA : xB,
             y: topY,
             topY,
             bottomY,
             label: String(i + 1).padStart(2, '0'),
           };
         });
-        const firstY = points[0].y;
-        const lastY = points[points.length - 1].y;
-        const d = `M ${x} ${firstY.toFixed(1)} L ${x} ${lastY.toFixed(1)}`;
+        let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+        for (let i = 0; i < points.length - 1; i++) {
+          const a = points[i];
+          const b = points[i + 1];
+          const midY = (a.y + b.y) * 0.5;
+          d += ` Q ${a.x.toFixed(1)} ${midY.toFixed(1)}, ${((a.x + b.x) * 0.5).toFixed(1)} ${midY.toFixed(1)}`;
+          d += ` T ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+        }
         setGeom({ w, h, d, points, isDesktop: false });
         return;
       }
 
+      // Desktop: calculate exact open side gutter between each image card and its text column
+      // and build a gentle, rounded diagonal zigzag strictly in open whitespace.
       const pts: Waypoint[] = articles.map((a, i) => {
         const ar = a.getBoundingClientRect();
         const imgCol = a.children[0] as HTMLElement | undefined;
@@ -100,29 +107,56 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
 
         return {
           x,
-          y: i === 0 ? cardTop + (cardBot - cardTop) * 0.36 : (cardTop + cardBot) * 0.5,
-          topY: cardTop - 16,
-          bottomY: cardBot + 16,
+          y: i === 0 ? cardTop + (cardBot - cardTop) * 0.3 : (cardTop + cardBot) * 0.5,
+          topY: Math.max(topEdge + 10, cardTop - 22),
+          bottomY: Math.min(bottomEdge - 10, cardBot + 22),
           label: String(i + 1).padStart(2, '0'),
         };
       });
 
-      // Route starts EXACTLY at 01 and ends EXACTLY at 04:
-      // straight down each open gutter, smooth S-bend strictly in the empty gap between rows
-      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      // Gentle zigzag with softly rounded transitions:
+      // - Stays completely vertical along each project's open side gutter (so it NEVER passes under any image)
+      // - Uses a soft diagonal zigzag across the empty horizontal divider gap between rows
+      const corner = 26;
+      const nodes: { x: number; y: number }[] = [{ x: pts[0].x, y: pts[0].y }];
       for (let i = 0; i < pts.length - 1; i++) {
         const cur = pts[i];
         const next = pts[i + 1];
         const exitY = cur.bottomY;
         const enterY = next.topY;
-        const midY = (exitY + enterY) * 0.5;
+        const gapMidY = (exitY + enterY) * 0.5;
 
-        d += ` L ${cur.x.toFixed(1)} ${exitY.toFixed(1)}`;
-        d += ` C ${cur.x.toFixed(1)} ${midY.toFixed(1)}, ${next.x.toFixed(1)} ${midY.toFixed(
-          1
-        )}, ${next.x.toFixed(1)} ${enterY.toFixed(1)}`;
-        d += ` L ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
+        nodes.push({ x: cur.x, y: exitY });
+        nodes.push({ x: (cur.x + next.x) * 0.5, y: gapMidY });
+        nodes.push({ x: next.x, y: enterY });
+        nodes.push({ x: next.x, y: next.y });
       }
+
+      // Smoothly round every vertex of the polyline with quadratic Beziers for a refined minimal zigzag
+      let d = `M ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}`;
+      for (let i = 1; i < nodes.length - 1; i++) {
+        const prev = nodes[i - 1];
+        const cur = nodes[i];
+        const next = nodes[i + 1];
+
+        const v1x = cur.x - prev.x;
+        const v1y = cur.y - prev.y;
+        const l1 = Math.hypot(v1x, v1y) || 1;
+        const v2x = next.x - cur.x;
+        const v2y = next.y - cur.y;
+        const l2 = Math.hypot(v2x, v2y) || 1;
+
+        const r = Math.min(corner, l1 * 0.35, l2 * 0.35);
+        const sx = cur.x - (v1x / l1) * r;
+        const sy = cur.y - (v1y / l1) * r;
+        const ex = cur.x + (v2x / l2) * r;
+        const ey = cur.y + (v2y / l2) * r;
+
+        d += ` L ${sx.toFixed(1)} ${sy.toFixed(1)}`;
+        d += ` Q ${cur.x.toFixed(1)} ${cur.y.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+      }
+      const last = nodes[nodes.length - 1];
+      d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
 
       setGeom({ w, h, d, points: pts, isDesktop: true });
     };
@@ -152,8 +186,7 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
     lengthRef.current = total;
     if (total <= 0) return;
 
-    // Sample path to find exact arc fraction where the curve hits each waypoint y
-    const samples = 180;
+    const samples = 200;
     const fracs = geom.points.map((wp, idx) => {
       if (idx === 0) return 0;
       if (idx === geom.points.length - 1) return 1;
@@ -178,7 +211,7 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
     }
   }, [geom, reduced]);
 
-  // Directly track viewport center against waypoint 01 -> 04 (silky & rock-solid)
+  // Direct eye-level viewport tracking from waypoint 01 all the way to waypoint 04
   useEffect(() => {
     const el = containerRef.current;
     if (!el || !geom) return;
@@ -195,7 +228,6 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
     const computeTarget = () => {
       if (reduced) return 1;
       const rect = el.getBoundingClientRect();
-      // Exact eye-level reference line (slightly below middle of viewport)
       const eyeY = window.innerHeight * 0.56;
       const firstScreenY = rect.top + firstYOffset;
       return clamp01((eyeY - firstScreenY) / span);
@@ -258,7 +290,6 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
       }
     };
 
-    // Initial sync immediately
     shown = computeTarget();
     target = shown;
     paint(shown);
@@ -282,7 +313,7 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
       viewBox={`0 0 ${geom.w} ${geom.h}`}
       className="pointer-events-none absolute inset-0 z-20 overflow-visible"
     >
-      {/* Subtle dashed guide strictly from 01 -> 04 */}
+      {/* Subtle dashed zigzag route strictly from 01 -> 04 */}
       <path
         ref={basePathRef}
         d={geom.d}
@@ -291,10 +322,11 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
         strokeWidth={geom.isDesktop ? 1.25 : 1}
         strokeDasharray={geom.isDesktop ? '3 6' : '2 5'}
         strokeLinecap="round"
+        strokeLinejoin="round"
         opacity={0.65}
       />
 
-      {/* Scroll-drawn crisp solid white/ink line starting strictly at 01 */}
+      {/* Scroll-drawn crisp solid active line starting directly at 01 */}
       <path
         ref={activePathRef}
         d={geom.d}
@@ -302,6 +334,7 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
         stroke="var(--ink)"
         strokeWidth={geom.isDesktop ? 1.75 : 1.25}
         strokeLinecap="round"
+        strokeLinejoin="round"
         opacity={0.95}
       />
 
@@ -336,7 +369,7 @@ export function ProjectRoadmap({ containerRef }: ProjectRoadmapProps) {
         </g>
       ))}
 
-      {/* Leading traveler dot riding the white line continuously from 01 -> 04 */}
+      {/* Leading traveler dot riding continuously from 01 -> 04 */}
       <g ref={dotRef} style={{ opacity: 0, transition: 'opacity 0.2s ease' }}>
         <circle r={geom.isDesktop ? 9 : 5.5} fill="var(--ink)" opacity={0.18} />
         <circle r={geom.isDesktop ? 3.5 : 2.5} fill="var(--ink)" />
