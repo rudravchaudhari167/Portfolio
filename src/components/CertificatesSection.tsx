@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowUpRight, BadgeCheck } from 'lucide-react';
 import { CERTIFICATES, type CertificateItem } from '../data/portfolioData';
 import { CertificateModal } from './CertificateModal';
+import { LayeredStack, type LayeredStackCard } from './LayeredStack';
 
 type FilterCategory = 'All' | CertificateItem['category'];
 
@@ -15,6 +16,15 @@ const FILTER_OPTIONS: FilterCategory[] = [
   'Community',
 ];
 
+// Curated 5-card flagship pile shown when "All" is selected
+const FEATURED_STACK_IDS = [
+  'dsa-bits-pilani',
+  'java-ibm',
+  'ai-skills-passport',
+  'rdbms-dypiu',
+  'github-copilot-microsoft',
+];
+
 export function CertificatesSection() {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>('All');
   const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
@@ -23,6 +33,34 @@ export function CertificatesSection() {
     if (activeFilter === 'All') return CERTIFICATES;
     return CERTIFICATES.filter((c) => c.category === activeFilter);
   }, [activeFilter]);
+
+  const stackCertificates = useMemo(() => {
+    if (activeFilter === 'All') {
+      return FEATURED_STACK_IDS.map((id) =>
+        CERTIFICATES.find((c) => c.id === id)
+      ).filter((c): c is CertificateItem => Boolean(c));
+    }
+    return filteredCertificates.slice(0, 5);
+  }, [activeFilter, filteredCertificates]);
+
+  const stackItems: LayeredStackCard[] = useMemo(
+    () =>
+      stackCertificates.map((cert) => ({
+        id: cert.id,
+        image: cert.thumbUrl,
+        alt: `${cert.title} certificate by ${cert.issuer}`,
+        title: cert.title,
+        issuer: cert.issuer,
+        date: cert.date,
+        offsetY: 0,
+      })),
+    [stackCertificates]
+  );
+
+  const handleStackCardClick = (card: LayeredStackCard) => {
+    const found = CERTIFICATES.find((c) => c.id === card.id);
+    if (found) setSelectedCert(found);
+  };
 
   return (
     <section
@@ -52,7 +90,7 @@ export function CertificatesSection() {
           </div>
 
           <p className="max-w-[420px] text-[14.5px] leading-[1.65] text-[#52525b] sm:text-[15.5px]">
-            Verified coursework across BITS Pilani, IBM, Microsoft, EY, UIUC, Board Infinity, and DYPIU. Click any credential to inspect the full PDF or verify online.
+            Verified coursework across BITS Pilani, IBM, Microsoft, EY, UIUC, Board Infinity, and DYPIU. Hover or tap the stack to fan out, or browse the complete index below.
           </p>
         </motion.div>
 
@@ -100,69 +138,101 @@ export function CertificatesSection() {
           />
         </div>
 
-        {/* Certificate Grid */}
+        {/* Interactive Layered Stack Showcase */}
         <motion.div
-          layout
-          className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-8 overflow-hidden rounded-3xl border border-black/[0.08] bg-white px-3 pb-6 pt-5 shadow-[0_12px_40px_rgba(0,0,0,0.03)] sm:px-6 sm:pb-8 sm:pt-7"
         >
-          <AnimatePresence mode="popLayout">
-            {filteredCertificates.map((cert) => (
-              <motion.button
+          <div className="mb-1 flex items-center justify-between px-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#71717a] sm:px-3">
+            <span>
+              {activeFilter === 'All'
+                ? 'Featured Stack · 05 of 14'
+                : `${activeFilter} Stack`}
+            </span>
+            <span className="hidden sm:inline">Interactive Deck</span>
+          </div>
+
+          <LayeredStack
+            items={stackItems}
+            scale={130}
+            cardWidth={270}
+            cardHeight={208}
+            gap={18}
+            tilt={10}
+            radius={14}
+            inset={32}
+            background="transparent"
+            onCardClick={handleStackCardClick}
+            className="h-[220px] sm:h-[320px] lg:h-[390px]"
+            ariaLabel={`${activeFilter} certificates layered photo stack`}
+          />
+        </motion.div>
+
+        {/* Complete Clean Editorial Index of Filtered Certificates */}
+        <div className="mt-10">
+          <div className="mb-3 flex items-center justify-between px-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#71717a]">
+            <span>All {activeFilter === 'All' ? 'Verified' : activeFilter} Credentials</span>
+            <span className="tabular-nums">{filteredCertificates.length} Total</span>
+          </div>
+
+          <div className="divide-y divide-black/10 border-y border-black/10">
+            {filteredCertificates.map((cert, idx) => (
+              <button
                 key={cert.id}
-                layout
                 type="button"
                 onClick={() => setSelectedCert(cert)}
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-black/[0.08] bg-white p-3 text-left transition-all duration-300 hover:border-black/20 hover:shadow-[0_12px_36px_rgba(0,0,0,0.06)] cursor-pointer"
+                className="group grid w-full grid-cols-1 gap-3 px-2 py-4 text-left transition-colors hover:bg-white sm:grid-cols-12 sm:items-center sm:gap-4 sm:px-4 sm:py-5 cursor-pointer"
               >
-                <div className="overflow-hidden rounded-xl border border-black/[0.06] bg-[#fafafa]">
-                  <img
-                    src={cert.thumbUrl}
-                    alt={`${cert.title} certificate by ${cert.issuer}`}
-                    loading="lazy"
-                    decoding="async"
-                    className={`${cert.aspectClass} w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]`}
-                  />
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between px-1.5 pb-1.5 pt-4">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#71717a]">
-                      <span className="truncate">{cert.issuer}</span>
-                      <span className="shrink-0 tabular-nums">{cert.date}</span>
-                    </div>
-                    <h3 className="mt-2 text-[15.5px] font-medium leading-[1.32] tracking-[-0.015em] text-[#1d1d1f]">
+                <div className="flex items-center gap-4 sm:col-span-6">
+                  <span className="w-6 shrink-0 font-mono text-[11.5px] text-[#71717a] tabular-nums">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <div className="hidden h-10 w-13 shrink-0 overflow-hidden rounded-md border border-black/10 bg-white sm:block">
+                    <img
+                      src={cert.thumbUrl}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="truncate text-[15px] font-medium tracking-[-0.015em] text-[#1d1d1f] sm:text-[15.5px]">
                       {cert.title}
                     </h3>
-                    <p className="mt-1 text-[13px] leading-[1.5] text-[#52525b]">
+                    <p className="truncate text-[12.5px] text-[#52525b]">
                       {cert.subject}
                     </p>
                   </div>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-black/[0.07] pt-3">
-                    <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#52525b]">
-                      {cert.verifyUrl ? (
-                        <>
-                          <BadgeCheck className="h-3.5 w-3.5 text-emerald-600" />
-                          Verified
-                        </>
-                      ) : (
-                        cert.category
-                      )}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#1d1d1f] transition-transform duration-200 group-hover:translate-x-0.5">
-                      Preview
-                      <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    </span>
-                  </div>
                 </div>
-              </motion.button>
+
+                <div className="flex items-center justify-between pl-10 text-[12.5px] text-[#52525b] sm:col-span-3 sm:justify-start sm:pl-0">
+                  <span className="truncate">{cert.issuer}</span>
+                  <span className="font-mono text-[11px] text-[#71717a] tabular-nums sm:hidden">
+                    {cert.date}
+                  </span>
+                </div>
+
+                <div className="hidden font-mono text-[11.5px] text-[#71717a] tabular-nums sm:col-span-2 sm:block">
+                  {cert.date}
+                </div>
+
+                <div className="hidden items-center justify-end gap-2 sm:col-span-1 sm:flex">
+                  {cert.verifyUrl && (
+                    <BadgeCheck className="h-4 w-4 text-emerald-600" aria-label="Verified" />
+                  )}
+                  <ArrowUpRight
+                    className="h-4 w-4 text-[#71717a] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1d1d1f]"
+                    strokeWidth={1.75}
+                  />
+                </div>
+              </button>
             ))}
-          </AnimatePresence>
-        </motion.div>
+          </div>
+        </div>
       </div>
 
       <CertificateModal certificate={selectedCert} onClose={() => setSelectedCert(null)} />
