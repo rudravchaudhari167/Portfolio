@@ -5,6 +5,7 @@ import { PullCordSwitch } from './components/PullCordSwitch';
 import { Preloader } from './components/Preloader';
 import { GardenScrollSidebar } from './components/GardenScrollSidebar';
 import { ClickEffects } from './components/ClickEffects';
+import { SmoothScroll } from './components/SmoothScroll';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -36,6 +37,7 @@ export default function App() {
             Skip to projects
           </a>
           <Preloader />
+          <SmoothScroll />
           <ClickEffects />
           <PullCordSwitch />
           <GardenScrollSidebar />
