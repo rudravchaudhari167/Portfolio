@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, GraduationCap, Terminal } from 'lucide-react';
 import { LEETCODE_STATS, PROFILE } from '../data/portfolioData';
 import { FadeUp, LineReveal } from './TextReveal';
+import { CountUpNumber } from './CountUpNumber';
 
 export function AboutSection() {
   const { totalSolved, easy, medium, hard, topics, profileUrl, username } = LEETCODE_STATS;
@@ -110,9 +111,12 @@ export function AboutSection() {
                     Problem Solving · LeetCode
                   </p>
                   <div className="mt-1 flex items-baseline gap-2">
-                    <span className="text-[36px] font-normal leading-none tracking-[-0.04em] text-[var(--ink)] tabular-nums">
-                      {totalSolved}
-                    </span>
+                    <CountUpNumber
+                      value={String(totalSolved)}
+                      duration={1400}
+                      delay={80}
+                      className="text-[36px] font-normal leading-none tracking-[-0.04em] text-[var(--ink)]"
+                    />
                     <span className="text-[14px] text-[var(--ink-secondary)]">problems solved</span>
                   </div>
 
@@ -128,15 +132,15 @@ export function AboutSection() {
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11.5px] text-[var(--ink-soft-body)] tabular-nums">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                      {easy} Easy
+                      <CountUpNumber value={`${easy} Easy`} duration={1100} delay={120} />
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full bg-amber-500" />
-                      {medium} Medium
+                      <CountUpNumber value={`${medium} Medium`} duration={1250} delay={160} />
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full bg-rose-500" />
-                      {hard} Hard
+                      <CountUpNumber value={`${hard} Hard`} duration={900} delay={200} />
                     </span>
                   </div>
                 </div>

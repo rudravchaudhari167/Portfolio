@@ -85,7 +85,7 @@ export function Hero() {
             <CountUpNumber
               value={stat.value}
               duration={1250 + idx * 140}
-              delay={180 + idx * 70}
+              delay={60 + idx * 60}
               className="font-sans text-[clamp(1.25rem,2.4vw,1.65rem)] font-medium tracking-[-0.03em] text-[var(--ink)]"
             />
             <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">

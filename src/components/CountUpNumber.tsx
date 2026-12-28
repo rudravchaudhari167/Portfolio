@@ -55,6 +55,7 @@ export function CountUpNumber({
     let raf = 0;
     let timer = 0;
     let lastText = '';
+    let wasVisible = false;
 
     const setText = (next: string) => {
       if (next !== lastText) {
@@ -88,15 +89,17 @@ export function CountUpNumber({
 
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        const nowVisible = entry.isIntersecting;
+        if (nowVisible && !wasVisible) {
           run();
-        } else {
+        } else if (!nowVisible && wasVisible) {
           cancelAnimationFrame(raf);
           window.clearTimeout(timer);
           setText(`${parsed.prefix}${formatNumber(0, parsed.pad)}${parsed.suffix}`);
         }
+        wasVisible = nowVisible;
       },
-      { threshold: 0.2 }
+      { threshold: 0 }
     );
     io.observe(el);
 
