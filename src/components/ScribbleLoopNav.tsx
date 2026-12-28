@@ -343,7 +343,7 @@ export function ScribbleLoopNav({
   size = 14,
   gap = 49,
   strokeWidth = 2.6,
-  speed = 40,
+  speed = 48,
   stretch = 35,
   wobble = 50,
   leave = 'return',
@@ -421,6 +421,13 @@ export function ScribbleLoopNav({
     const onUp = () => {
       ptr.down = false;
     };
+    const onScroll = () => {
+      // Scrolling means the user is reading sections, so release any stale link focus lock
+      if (focusIdxRef.current >= 0) {
+        focusIdxRef.current = -1;
+        setHoveredIdx(-1);
+      }
+    };
 
     root.addEventListener('pointermove', updatePtr);
     root.addEventListener('pointerenter', updatePtr);
@@ -428,6 +435,7 @@ export function ScribbleLoopNav({
     root.addEventListener('pointerdown', onDown);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     const ro = new ResizeObserver(() => {
       resizeDirtyRef.current = true;
@@ -728,6 +736,7 @@ export function ScribbleLoopNav({
       root.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('scroll', onScroll);
     };
   }, []);
 
@@ -789,13 +798,21 @@ export function ScribbleLoopNav({
               }}
               href={item.href}
               aria-current={isCurrent ? 'location' : undefined}
-              onClick={() => {
+              onClick={(e) => {
                 chosenRef.current = i;
+                focusIdxRef.current = -1;
+                // Prevent mouse clicks from leaving sticky keyboard focus that blocks scroll tracking
+                if (e.detail > 0) {
+                  e.currentTarget.blur();
+                }
                 onNavigate?.(item, i);
               }}
-              onFocus={() => {
-                focusIdxRef.current = i;
-                setHoveredIdx(i);
+              onFocus={(e) => {
+                // Only lock loop on keyboard navigation (:focus-visible), never on mouse click
+                if (e.currentTarget.matches(':focus-visible')) {
+                  focusIdxRef.current = i;
+                  setHoveredIdx(i);
+                }
               }}
               onBlur={() => {
                 focusIdxRef.current = -1;

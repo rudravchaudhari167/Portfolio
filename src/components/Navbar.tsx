@@ -61,27 +61,27 @@ export function Navbar() {
       const docHeight = document.documentElement.scrollHeight;
       const vh = window.innerHeight;
 
-      // Keep nav clean (no circle) while still at the top Hero section
+      // Keep nav clean (no circle) while at the top Hero section
       const firstEl = document.getElementById(ids[0]);
       if (!firstEl) {
         setActiveSection('');
         return;
       }
 
-      const probe = vh * 0.36;
       const firstTop = firstEl.getBoundingClientRect().top;
-      if (firstTop > vh * 0.55 && scrollY < 180) {
+      if (scrollY < 140 || firstTop > vh * 0.68) {
         setActiveSection('');
         return;
       }
 
-      // Snap to the last section (Contact) only when actually near the bottom
+      // Snap to the last section (Contact) when near the bottom
       if (scrollY > 0 && scrollY + vh >= docHeight - 64) {
         setActiveSection(ids[ids.length - 1]);
         return;
       }
 
-      let current = '';
+      const probe = vh * 0.5;
+      let current = ids[0]; // #work is already well into view once firstTop <= vh * 0.68
       for (const id of ids) {
         const el = document.getElementById(id);
         if (!el) continue;
@@ -197,7 +197,7 @@ export function Navbar() {
               gap={49}
               strokeColor="#EEC12A"
               strokeWidth={3}
-              speed={40}
+              speed={48}
               stretch={35}
               wobble={50}
               leave="return"
