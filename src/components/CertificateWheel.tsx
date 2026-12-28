@@ -81,7 +81,6 @@ export function CertificateWheel({
   const [loadProgress, setLoadProgress] = useState(0);
   const [phase, setPhase] = useState<'loading' | 'deal' | 'lift' | 'ready'>('loading');
   const [activeIdx, setActiveIdx] = useState(0);
-  const [inView, setInView] = useState(false);
 
   // Fill 34 wheel slots by cycling verified certificates (zero fake items).
   const slots = useMemo(() => {
@@ -153,20 +152,6 @@ export function CertificateWheel({
   const stepBy = useCallback((dir: 1 | -1) => {
     const step = 360 / CARD_COUNT;
     stateRef.current.targetAngle -= dir * step;
-  }, []);
-
-  // Detect section entering viewport so deal plays when the user reaches Certificates.
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setInView(true);
-      },
-      { threshold: 0.15 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
   }, []);
 
   // Decode every unique certificate thumbnail before dealing (prevents mid-flight pop-in).
@@ -276,14 +261,61 @@ export function CertificateWheel({
     let lastCloudOpacity = '';
     let lastHudOpacity = '';
 
-    let stageVisible = true;
-    const io = new IntersectionObserver(([entry]) => {
-      stageVisible = entry.isIntersecting;
-      if (stageVisible && !raf) {
-        lastNow = performance.now();
-        raf = requestAnimationFrame(tick);
+    let stageVisible = false;
+    let wasVisible = false;
+
+    const resetForReplay = () => {
+      s.deal = 0;
+      s.liftRaw = 0;
+      s.lift = 0;
+      s.driftAngle = 0;
+      s.targetAngle = 0;
+      s.userAngle = 0;
+      s.velocity = 0;
+      s.dragging = false;
+      s.escaped = false;
+      s.started = false;
+      s.lastPhase = s.assetsReady ? 'deal' : 'loading';
+      lastTransform.fill('');
+      lastVis.fill('');
+      lastZ.fill('');
+      lastSceneTransform = '';
+      lastSkyOpacity = '';
+      lastCloudTransform = '';
+      lastCloudOpacity = '';
+      lastHudOpacity = '';
+      if (sky) sky.style.opacity = '0';
+      if (clouds) {
+        clouds.style.opacity = '0';
+        clouds.style.transform = 'translate3d(0, 58%, 0)';
       }
-    });
+      if (hud) hud.style.opacity = '0';
+      setPhase(s.assetsReady ? 'deal' : 'loading');
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const nowVisible = entry.isIntersecting;
+        stageVisible = nowVisible;
+
+        if (!s.reduced) {
+          if (nowVisible && !wasVisible) {
+            // Re-entered from above or below: always start Deal -> Lift fresh from frame 0.
+            resetForReplay();
+          } else if (!nowVisible && wasVisible) {
+            // Completely exited viewport: reset silently so next entry never flashes settled state.
+            resetForReplay();
+          }
+        }
+
+        wasVisible = nowVisible;
+        if (stageVisible && !raf) {
+          lastNow = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0 }
+    );
     io.observe(stage);
 
     const measureFit = () => {
@@ -307,8 +339,8 @@ export function CertificateWheel({
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
 
-      // Start deal once in view & images decoded.
-      if (!s.started && !s.escaped && inView && s.assetsReady) {
+      // Start deal once visible & images decoded.
+      if (!s.started && !s.escaped && stageVisible && s.assetsReady) {
         s.started = true;
         s.lastPhase = 'deal';
         setPhase('deal');
@@ -467,7 +499,7 @@ export function CertificateWheel({
       io.disconnect();
       ro.disconnect();
     };
-  }, [slots, inView]);
+  }, [slots]);
 
   // Pointer drag/swipe handlers — never tilt cards, ignore stale velocity (>80ms pause).
   const capturedRef = useRef<number | null>(null);
