@@ -156,11 +156,13 @@ html.theme-fade * {
 }
 
 .marquee-left {
-  animation: marquee-left 36s linear infinite;
+  animation: marquee-left 58s linear infinite;
+  will-change: transform;
 }
 
 .marquee-right {
-  animation: marquee-right 42s linear infinite;
+  animation: marquee-right 66s linear infinite;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {

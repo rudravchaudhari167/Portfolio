@@ -1,5 +1,4 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { SKILL_GROUPS } from '../data/portfolioData';
 
 const ROW_ONE = [
@@ -46,20 +45,9 @@ function MarqueePill({ label }: { label: string }) {
 }
 
 export function SkillsSection() {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-
-  // Gentle scroll-linked lateral drift matching the reference feel
-  const shiftLeft = useTransform(scrollYProgress, [0, 1], ['2%', '-4%']);
-  const shiftRight = useTransform(scrollYProgress, [0, 1], ['-4%', '2%']);
-
   return (
     <section
       id="skills"
-      ref={sectionRef}
       className="relative overflow-x-clip bg-[var(--bg)] py-20 sm:py-28 lg:py-36"
     >
       {/* Centered minimal heading */}
@@ -81,8 +69,8 @@ export function SkillsSection() {
         </h2>
       </motion.div>
 
-      {/* Dual tilted full-bleed infinite pill marquee */}
-      <div className="marquee-track relative mt-14 overflow-x-clip py-6 sm:mt-20 sm:py-10">
+      {/* Dual tilted full-bleed continuous pill marquee (uninterrupted on scroll & hover) */}
+      <div className="relative mt-14 overflow-x-clip py-6 sm:mt-20 sm:py-10">
         <div
           className="flex flex-col gap-4 sm:gap-5"
           style={{
@@ -91,8 +79,8 @@ export function SkillsSection() {
             marginLeft: '-4%',
           }}
         >
-          {/* Row 1 — right to left */}
-          <motion.div style={{ x: shiftLeft }} className="flex w-max">
+          {/* Row 1 — steady right to left */}
+          <div className="flex w-max">
             <div className="marquee-left flex items-center gap-3 pr-3 sm:gap-4 sm:pr-4">
               {ROW_ONE.map((item, i) => (
                 <MarqueePill key={`r1a-${i}`} label={item} />
@@ -101,10 +89,10 @@ export function SkillsSection() {
                 <MarqueePill key={`r1b-${i}`} label={item} />
               ))}
             </div>
-          </motion.div>
+          </div>
 
-          {/* Row 2 — left to right */}
-          <motion.div style={{ x: shiftRight }} className="flex w-max">
+          {/* Row 2 — steady left to right */}
+          <div className="flex w-max">
             <div className="marquee-right flex items-center gap-3 pr-3 sm:gap-4 sm:pr-4">
               {ROW_TWO.map((item, i) => (
                 <MarqueePill key={`r2a-${i}`} label={item} />
@@ -113,10 +101,10 @@ export function SkillsSection() {
                 <MarqueePill key={`r2b-${i}`} label={item} />
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
 
-        {/* Soft horizontal edge fades into page background */}
+        {/* Soft horizontal edge fades */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[var(--bg)] to-transparent sm:w-32 xl:w-40"
@@ -127,7 +115,7 @@ export function SkillsSection() {
         />
       </div>
 
-      {/* Subtle screen-reader / SEO category list (zero visual clutter) */}
+      {/* Screen-reader / SEO category list */}
       <ul className="sr-only">
         {SKILL_GROUPS.map((g) => (
           <li key={g.index}>
