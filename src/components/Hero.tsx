@@ -33,13 +33,12 @@ export function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-[1120px] font-sans text-[clamp(2.2rem,7.2vw,6.25rem)] font-normal leading-[1.0] tracking-[-0.042em] text-[var(--ink)] sm:leading-[0.98]"
+          className="max-w-[980px] font-sans text-[clamp(2.45rem,7.8vw,6.75rem)] font-normal leading-[0.98] tracking-[-0.044em] text-[var(--ink)]"
         >
-          Engineering software that stays{' '}
+          Software that stays{' '}
           <span className="font-serif italic font-normal tracking-[-0.02em] text-[var(--ink)]">
-            dependable
-          </span>{' '}
-          from algorithms to interfaces.
+            dependable.
+          </span>
         </motion.h1>
 
         {/* Sub-copy + Actions */}

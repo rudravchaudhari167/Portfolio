@@ -20,19 +20,16 @@ export function ProjectsSection() {
         >
           <div>
             <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-              Selected Works (01 — 04)
+              Selected Works
             </p>
             <h2 className="mt-3 text-[clamp(2rem,4.6vw,3.75rem)] font-normal leading-[1.04] tracking-[-0.038em] text-[var(--ink)]">
-              Projects built with{' '}
+              Featured{' '}
               <span className="font-serif italic font-normal tracking-[-0.02em]">
-                purpose
+                projects
               </span>
               .
             </h2>
           </div>
-          <p className="max-w-[420px] text-[14.5px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[15.5px]">
-            Full-stack backend systems, graph-algorithm engines, offline browser tools, and interactive 3D interfaces — click any project for architecture notes.
-          </p>
         </motion.div>
 
         {/* Numbered Project Rows */}

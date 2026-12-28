@@ -69,8 +69,8 @@ export function CertificatesSection() {
             </h2>
           </div>
 
-          <p className="max-w-[420px] text-[14.5px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[15.5px]">
-            Verified coursework across BITS Pilani, IBM, Microsoft, EY, UIUC, Board Infinity, and DYPIU. Drag the 3D spiral to explore, click the front card to open its PDF, or filter by domain.
+          <p className="max-w-[340px] text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]">
+            Drag the spiral · click the front card for its PDF.
           </p>
         </motion.div>
 

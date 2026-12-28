@@ -65,8 +65,8 @@ export function ContactFooter() {
             </span>
             .
           </h2>
-          <p className="mt-6 max-w-[540px] text-[15.5px] leading-[1.68] text-white/65 sm:text-[17px]">
-            Actively seeking software development and backend engineering internship opportunities. Always happy to talk Java, Spring Boot, algorithms, or interesting product ideas.
+          <p className="mt-5 max-w-[420px] text-[15.5px] leading-[1.6] text-white/65 sm:text-[17px]">
+            Open to SDE &amp; backend engineering internships.
           </p>
 
           {/* Direct Contact Actions */}

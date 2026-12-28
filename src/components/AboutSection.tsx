@@ -26,11 +26,11 @@ export function AboutSection() {
               About
             </p>
             <h2 className="mt-3 text-[clamp(2rem,4.2vw,3.35rem)] font-normal leading-[1.06] tracking-[-0.036em] text-[var(--ink)]">
-              Focused on{' '}
+              Code with{' '}
               <span className="font-serif italic font-normal tracking-[-0.02em]">
                 clarity
-              </span>{' '}
-              under the hood.
+              </span>
+              .
             </h2>
             <p className="mt-5 font-mono text-[12px] text-[var(--ink-muted)]">
               {PROFILE.fullName}
@@ -80,13 +80,9 @@ export function AboutSection() {
                   </p>
                 </div>
 
-                <div className="mt-6 border-t border-[var(--rule-subtle)] pt-4">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
-                    Core Focus
-                  </p>
-                  <p className="mt-1 text-[13.5px] text-[var(--ink-soft-body)]">
-                    Java, Data Structures &amp; Algorithms, RDBMS, Operating &amp; Computing Systems, Software Quality Assurance
-                  </p>
+                <div className="mt-6 border-t border-[var(--rule-subtle)] pt-4 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+                  <span>DYPIU Akurdi</span>
+                  <span>B.Tech CSE</span>
                 </div>
               </motion.div>
 

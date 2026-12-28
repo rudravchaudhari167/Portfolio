@@ -21,17 +21,17 @@ export function ResumeSection() {
             className="lg:col-span-6"
           >
             <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-              Curriculum Vitae
+              Resume
             </p>
             <h2 className="mt-3 text-[clamp(2rem,4.4vw,3.5rem)] font-normal leading-[1.04] tracking-[-0.036em] text-[var(--ink)]">
-              One-page{' '}
+              Grab my{' '}
               <span className="font-serif italic font-normal tracking-[-0.02em]">
-                resume
+                CV
               </span>
-              , ready to share.
+              .
             </h2>
-            <p className="mt-5 max-w-[500px] text-[15px] leading-[1.68] text-[var(--ink-secondary)] sm:text-[16px]">
-              Clean, ATS-friendly single-page A4 format covering education, technical stack, engineering projects, and LeetCode problem-solving — available in both English and Japanese technical editions.
+            <p className="mt-5 max-w-[420px] text-[15px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[16px]">
+              One-page ATS-friendly A4 resume — English &amp; Japanese editions.
             </p>
 
             <div className="mt-8 inline-flex rounded-full border border-[var(--rule)] bg-[var(--bg-soft)] p-1">

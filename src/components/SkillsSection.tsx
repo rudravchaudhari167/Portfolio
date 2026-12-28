@@ -14,19 +14,16 @@ export function SkillsSection() {
         >
           <div>
             <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-              Technical Capabilities
+              Skills
             </p>
             <h2 className="mt-3 text-[clamp(2rem,4.4vw,3.5rem)] font-normal leading-[1.04] tracking-[-0.036em] text-[var(--ink)]">
-              Verified{' '}
+              Tech{' '}
               <span className="font-serif italic font-normal tracking-[-0.02em]">
                 stack
-              </span>{' '}
-              &amp; foundations.
+              </span>
+              .
             </h2>
           </div>
-          <p className="max-w-[420px] text-[14.5px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[15.5px]">
-            Every language, framework, and concept below is backed by shipped source code, coursework, or verified credentials.
-          </p>
         </motion.div>
 
         <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
@@ -37,7 +34,7 @@ export function SkillsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.5, delay: Math.min(idx * 0.04, 0.2), ease: [0.22, 1, 0.36, 1] }}
-              className="group grid grid-cols-1 gap-5 py-7 transition-colors hover:bg-[var(--hover-tint)] sm:px-3 sm:py-8 lg:grid-cols-12 lg:items-center lg:gap-8"
+              className="group grid grid-cols-1 gap-4 py-6 transition-colors hover:bg-[var(--hover-tint)] sm:px-3 sm:py-7 lg:grid-cols-12 lg:items-center lg:gap-8"
             >
               <div className="flex items-baseline gap-4 lg:col-span-4">
                 <span className="font-mono text-[12px] text-[var(--ink-muted)] tabular-nums">
@@ -48,11 +45,7 @@ export function SkillsSection() {
                 </h3>
               </div>
 
-              <p className="text-[14px] leading-[1.6] text-[var(--ink-secondary)] lg:col-span-3">
-                {group.summary}
-              </p>
-
-              <div className="flex flex-wrap gap-2 lg:col-span-5 lg:justify-end">
+              <div className="flex flex-wrap gap-2 lg:col-span-8 lg:justify-end">
                 {group.items.map((item) => (
                   <span
                     key={item}
