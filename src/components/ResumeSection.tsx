@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Download, FileText, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowLeft, Download, FileText } from 'lucide-react';
 import { RESUMES } from '../data/portfolioData';
 import { FadeUp, LineReveal } from './TextReveal';
 import { WaxEnvelope } from './WaxEnvelope';
+import { ResumeCard } from './ResumeCard';
 
 type ResumeLang = 'en' | 'jp';
 
 export function ResumeSection() {
   const [lang, setLang] = useState<ResumeLang>('en');
   const [expanded, setExpanded] = useState(false);
-  const [zoomed, setZoomed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const active = RESUMES[lang];
 
@@ -22,10 +22,7 @@ export function ResumeSection() {
       window.scrollTo({ top, behavior: 'smooth' });
     }
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setExpanded(false);
-        setZoomed(false);
-      }
+      if (e.key === 'Escape') setExpanded(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -38,8 +35,8 @@ export function ResumeSection() {
       className="flex min-h-[calc(100svh-56px)] scroll-mt-[56px] items-center bg-[var(--bg)] px-4 py-10 sm:px-6 sm:py-12 lg:px-10 lg:py-5 xl:pr-[136px]"
     >
       <div className="mx-auto w-full max-w-[1440px]">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
-          <div className="lg:col-span-5">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-8">
+          <div className={expanded ? 'lg:col-span-4' : 'lg:col-span-5'}>
             <div>
               <FadeUp>
                 <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
@@ -56,16 +53,16 @@ export function ResumeSection() {
                 </LineReveal>
               </h2>
               <FadeUp delay={0.1}>
-                <p className="mt-5 max-w-[400px] text-[15px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[16px]">
+                <p className="mt-4 max-w-[360px] text-[15px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[16px]">
                   {expanded
-                    ? 'Full page fitted to screen. Click Zoom for closer reading.'
+                    ? 'Crisp two-column summary. Download PDF for the A4 sheet.'
                     : 'Tap the wax seal to unseal, then click the letter to read.'}
                 </p>
               </FadeUp>
             </div>
 
             <FadeUp delay={0.15}>
-              <div className="mt-8 inline-flex rounded-full border border-[var(--rule)] bg-[var(--bg-soft)] p-1">
+              <div className="mt-7 inline-flex rounded-full border border-[var(--rule)] bg-[var(--bg-soft)] p-1">
                 {(['en', 'jp'] as const).map((code) => {
                   const isSelected = lang === code;
                   return (
@@ -90,35 +87,21 @@ export function ResumeSection() {
                 {active.subtitle}
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-3">
                 {expanded && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setExpanded(false);
-                        setZoomed(false);
-                      }}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[var(--accent-btn-bg)] px-6 py-3 text-[14px] font-medium text-[var(--accent-btn-fg)] transition-all duration-300 cursor-pointer"
-                    >
-                      <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-                      Back to Envelope
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setZoomed((z) => !z)}
-                      aria-label={zoomed ? 'Fit resume to screen' : 'Zoom in on resume'}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-card)] px-5 py-3 text-[14px] font-medium text-[var(--ink)] transition-colors cursor-pointer"
-                    >
-                      {zoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
-                      {zoomed ? 'Fit' : 'Zoom'}
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={() => setExpanded(false)}
+                    className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--accent-btn-bg)] px-5 py-2.5 text-[14px] font-medium text-[var(--accent-btn-fg)] transition-all duration-300 cursor-pointer"
+                  >
+                    <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+                    Back to Envelope
+                  </button>
                 )}
                 <a
                   href={active.pdfUrl}
                   download={active.downloadName}
-                  className={`inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 py-3 text-[14px] font-medium transition-all duration-300 ${
+                  className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-medium transition-all duration-300 ${
                     expanded
                       ? 'border border-[var(--rule-strong)] bg-[var(--bg-card)] text-[var(--ink)]'
                       : 'bg-[var(--accent-btn-bg)] text-[var(--accent-btn-fg)]'
@@ -136,7 +119,7 @@ export function ResumeSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 'some' }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center justify-center lg:col-span-7"
+            className={`flex items-center justify-center ${expanded ? 'lg:col-span-8' : 'lg:col-span-7'}`}
           >
             {/* Pure frameless 3D Wax Envelope floating directly on page canvas */}
             <div className={expanded ? 'hidden' : 'w-full'}>
@@ -156,31 +139,18 @@ export function ResumeSection() {
               />
             </div>
 
-            {/* Smoothly opened single-page resume fitted inside right half with no scrolling */}
-            <AnimatePresence>
+            {/* Crisp two-column HTML resume card sized to fit 100% on one screen with zero scroll */}
+            <AnimatePresence mode="wait">
               {expanded && (
                 <motion.div
-                  data-native-scroll={zoomed ? '' : undefined}
-                  initial={{ opacity: 0, y: 24, scale: 0.94 }}
+                  key={lang}
+                  initial={{ opacity: 0, y: 20, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 16, scale: 0.96 }}
-                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  className={
-                    zoomed
-                      ? 'max-h-[calc(100svh-96px)] w-full overflow-auto rounded-xl'
-                      : 'flex w-full items-center justify-center'
-                  }
+                  exit={{ opacity: 0, y: 12, scale: 0.97 }}
+                  transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                  className="w-full"
                 >
-                  <img
-                    key={active.id}
-                    src={active.thumbUrl}
-                    alt={`Rudra Chaudhari ${active.label} Resume — full readable view`}
-                    className={
-                      zoomed
-                        ? 'mx-auto block w-[140%] max-w-none rounded-xl border border-black/10 bg-white shadow-[0_24px_70px_rgba(0,0,0,0.28)]'
-                        : 'block h-auto max-h-[calc(100svh-96px)] w-auto max-w-full rounded-xl border border-black/10 bg-white object-contain shadow-[0_24px_70px_rgba(0,0,0,0.28)]'
-                    }
-                  />
+                  <ResumeCard lang={lang} />
                 </motion.div>
               )}
             </AnimatePresence>
