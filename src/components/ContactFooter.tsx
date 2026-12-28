@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { ArrowUp, ArrowUpRight, Check, Copy, Mail, Phone } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
+import { FadeUp, LineReveal } from './TextReveal';
 
 export function ContactFooter() {
   const [copied, setCopied] = useState(false);
@@ -49,27 +49,29 @@ export function ContactFooter() {
       className="border-t border-[var(--rule)] bg-[var(--bg-footer)] px-4 pb-10 pt-20 text-white sm:px-6 sm:pb-12 sm:pt-28 lg:px-10 lg:pt-32 xl:pl-[140px]"
     >
       <div className="mx-auto max-w-[1440px]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <p className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-white/45">
-            Contact · {PROFILE.availability}
-          </p>
+        <div>
+          <FadeUp>
+            <p className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-white/45">
+              Contact · {PROFILE.availability}
+            </p>
+          </FadeUp>
           <h2 className="mt-4 max-w-[960px] text-[clamp(2.35rem,6.4vw,5.4rem)] font-normal leading-[1.0] tracking-[-0.04em] text-white">
-            Let&apos;s build something{' '}
-            <span className="font-serif italic font-normal text-white/90">
-              worth shipping
-            </span>
-            .
+            <LineReveal delay={0.05}>Let&apos;s build something</LineReveal>
+            <LineReveal delay={0.13}>
+              <span className="font-serif italic font-normal text-white/90">
+                worth shipping
+              </span>
+              .
+            </LineReveal>
           </h2>
-          <p className="mt-5 max-w-[420px] text-[15.5px] leading-[1.6] text-white/65 sm:text-[17px]">
-            Open to SDE &amp; backend engineering internships.
-          </p>
+          <FadeUp delay={0.18}>
+            <p className="mt-5 max-w-[420px] text-[15.5px] leading-[1.6] text-white/65 sm:text-[17px]">
+              Open to SDE &amp; backend engineering internships.
+            </p>
+          </FadeUp>
 
           {/* Direct Contact Actions */}
+          <FadeUp delay={0.22}>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <a
               href={`mailto:${PROFILE.email}`}
@@ -103,7 +105,8 @@ export function ContactFooter() {
               {PROFILE.phone}
             </a>
           </div>
-        </motion.div>
+          </FadeUp>
+        </div>
 
         {/* Social Directory */}
         <div className="mt-16 divide-y divide-white/10 border-y border-white/10 sm:mt-20">

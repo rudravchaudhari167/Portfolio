@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion';
 import { SKILL_GROUPS } from '../data/portfolioData';
+import { FadeUp, LineReveal } from './TextReveal';
 
 const ROW_ONE = [
   'Java 21',
@@ -51,23 +51,21 @@ export function SkillsSection() {
       className="relative overflow-x-clip bg-[var(--bg)] py-20 sm:py-28 lg:py-36"
     >
       {/* Centered minimal heading */}
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.35 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto max-w-[1440px] px-4 text-center sm:px-6 lg:px-10 xl:pl-[136px]"
-      >
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--ink-muted)]">
-          Skills
-        </p>
+      <div className="mx-auto max-w-[1440px] px-4 text-center sm:px-6 lg:px-10 xl:pl-[136px]">
+        <FadeUp>
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--ink-muted)]">
+            Skills
+          </p>
+        </FadeUp>
         <h2 className="mt-3 text-[clamp(2.4rem,5.8vw,4.75rem)] font-normal leading-[0.98] tracking-[-0.04em] text-[var(--ink)] uppercase">
-          Tooling &amp;{' '}
-          <span className="block font-serif italic font-normal normal-case tracking-[-0.02em] text-[var(--ink-secondary)]">
-            stack.
-          </span>
+          <LineReveal delay={0.05}>Tooling &amp;</LineReveal>
+          <LineReveal delay={0.13}>
+            <span className="font-serif italic font-normal normal-case tracking-[-0.02em] text-[var(--ink-secondary)]">
+              stack.
+            </span>
+          </LineReveal>
         </h2>
-      </motion.div>
+      </div>
 
       {/* Dual tilted full-bleed continuous pill marquee (uninterrupted on scroll & hover) */}
       <div className="relative mt-14 overflow-x-clip py-6 sm:mt-20 sm:py-10">

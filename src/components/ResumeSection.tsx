@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Download, FileText } from 'lucide-react';
 import { RESUMES } from '../data/portfolioData';
+import { FadeUp, LineReveal } from './TextReveal';
 
 type ResumeLang = 'en' | 'jp';
 
@@ -13,27 +14,28 @@ export function ResumeSection() {
     <section id="resume" className="bg-[var(--bg)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32 xl:pl-[136px]">
       <div className="mx-auto max-w-[1440px]">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6"
-          >
-            <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-              Resume
-            </p>
+          <div className="lg:col-span-6">
+            <FadeUp>
+              <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                Resume
+              </p>
+            </FadeUp>
             <h2 className="mt-3 text-[clamp(2rem,4.4vw,3.5rem)] font-normal leading-[1.04] tracking-[-0.036em] text-[var(--ink)]">
-              Grab my{' '}
-              <span className="font-serif italic font-normal tracking-[-0.02em]">
-                CV
-              </span>
-              .
+              <LineReveal delay={0.05}>
+                Grab my{' '}
+                <span className="font-serif italic font-normal tracking-[-0.02em]">
+                  CV
+                </span>
+                .
+              </LineReveal>
             </h2>
-            <p className="mt-5 max-w-[420px] text-[15px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[16px]">
-              One-page ATS-friendly A4 resume — English &amp; Japanese editions.
-            </p>
+            <FadeUp delay={0.1}>
+              <p className="mt-5 max-w-[420px] text-[15px] leading-[1.65] text-[var(--ink-secondary)] sm:text-[16px]">
+                One-page ATS-friendly A4 resume — English &amp; Japanese editions.
+              </p>
+            </FadeUp>
 
+            <FadeUp delay={0.15}>
             <div className="mt-8 inline-flex rounded-full border border-[var(--rule)] bg-[var(--bg-soft)] p-1">
               {(['en', 'jp'] as const).map((code) => {
                 const isSelected = lang === code;
@@ -81,12 +83,13 @@ export function ResumeSection() {
                 <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
               </a>
             </div>
-          </motion.div>
+            </FadeUp>
+          </div>
 
           <motion.div
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6"
           >

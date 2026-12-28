@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, Github } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '../data/portfolioData';
 import { ProjectModal } from './ProjectModal';
+import { FadeUp, LineReveal } from './TextReveal';
 
 export function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
@@ -11,26 +12,24 @@ export function ProjectsSection() {
     <section id="work" className="bg-[var(--bg)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32 xl:pl-[136px]">
       <div className="mx-auto max-w-[1440px]">
         {/* Section Heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-14 flex flex-col gap-4 sm:mb-20 lg:flex-row lg:items-end lg:justify-between"
-        >
+        <div className="mb-14 flex flex-col gap-4 sm:mb-20 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-              Selected Works
-            </p>
+            <FadeUp>
+              <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                Selected Works
+              </p>
+            </FadeUp>
             <h2 className="mt-3 text-[clamp(2rem,4.6vw,3.75rem)] font-normal leading-[1.04] tracking-[-0.038em] text-[var(--ink)]">
-              Featured{' '}
-              <span className="font-serif italic font-normal tracking-[-0.02em]">
-                projects
-              </span>
-              .
+              <LineReveal delay={0.05}>
+                Featured{' '}
+                <span className="font-serif italic font-normal tracking-[-0.02em]">
+                  projects
+                </span>
+                .
+              </LineReveal>
             </h2>
           </div>
-        </motion.div>
+        </div>
 
         {/* Numbered Project Rows */}
         <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
@@ -39,10 +38,10 @@ export function ProjectsSection() {
             return (
               <motion.article
                 key={project.id}
-                initial={{ opacity: 0, y: 26 }}
+                initial={{ opacity: 0, y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.16 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
                 className="grid grid-cols-1 gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20"
               >
                 {/* Preview Image */}
@@ -101,7 +100,7 @@ export function ProjectsSection() {
                   </div>
 
                   <h3 className="mt-4 text-[clamp(1.85rem,3.6vw,2.85rem)] font-normal leading-[1.06] tracking-[-0.035em] text-[var(--ink)]">
-                    {project.title}
+                    <LineReveal delay={0.08}>{project.title}</LineReveal>
                   </h3>
                   <p className="mt-1.5 text-[14.5px] font-medium text-[var(--ink-secondary)]">
                     {project.subtitle}

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight, GraduationCap, Terminal } from 'lucide-react';
 import { LEETCODE_STATS, PROFILE } from '../data/portfolioData';
+import { FadeUp, LineReveal } from './TextReveal';
 
 export function AboutSection() {
   const { totalSolved, easy, medium, hard, topics, profileUrl, username } = LEETCODE_STATS;
@@ -15,48 +16,44 @@ export function AboutSection() {
     >
       <div className="mx-auto max-w-[1440px]">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-4"
-          >
-            <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-              About
-            </p>
+          <div className="lg:col-span-4">
+            <FadeUp>
+              <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                About
+              </p>
+            </FadeUp>
             <h2 className="mt-3 text-[clamp(2rem,4.2vw,3.35rem)] font-normal leading-[1.06] tracking-[-0.036em] text-[var(--ink)]">
-              Code with{' '}
-              <span className="font-serif italic font-normal tracking-[-0.02em]">
-                clarity
-              </span>
-              .
+              <LineReveal delay={0.05}>
+                Code with{' '}
+                <span className="font-serif italic font-normal tracking-[-0.02em]">
+                  clarity
+                </span>
+                .
+              </LineReveal>
             </h2>
-            <p className="mt-5 font-mono text-[12px] text-[var(--ink-muted)]">
-              {PROFILE.fullName}
-              <br />
-              {PROFILE.location}
-            </p>
-          </motion.div>
+            <FadeUp delay={0.1}>
+              <p className="mt-5 font-mono text-[12px] text-[var(--ink-muted)]">
+                {PROFILE.fullName}
+                <br />
+                {PROFILE.location}
+              </p>
+            </FadeUp>
+          </div>
 
           <div className="lg:col-span-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-5 text-[16px] leading-[1.72] text-[var(--ink-body)] sm:text-[17.5px]"
-            >
+            <div className="space-y-5 text-[16px] leading-[1.72] text-[var(--ink-body)] sm:text-[17.5px]">
               {PROFILE.aboutParagraphs.map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
+                <FadeUp key={i} delay={0.06 + i * 0.08}>
+                  <p>{paragraph}</p>
+                </FadeUp>
               ))}
-            </motion.div>
+            </div>
 
             <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
+                viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.55, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
                 className="flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--bg-card)] p-6 sm:p-7"
               >
@@ -89,7 +86,7 @@ export function AboutSection() {
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
+                viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
                 className="flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--bg-card)] p-6 sm:p-7"
               >

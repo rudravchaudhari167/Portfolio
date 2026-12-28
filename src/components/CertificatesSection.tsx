@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { CERTIFICATES, type CertificateItem } from '../data/portfolioData';
 import { CertificateModal } from './CertificateModal';
 import { Spiral3DSlider, type SpiralSlide } from './Spiral3DSlider';
+import { FadeUp, LineReveal } from './TextReveal';
 
 type FilterCategory = 'All' | CertificateItem['category'];
 
@@ -49,30 +50,30 @@ export function CertificatesSection() {
       className="bg-[var(--bg-alt)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32 xl:pl-[136px]"
     >
       <div className="mx-auto max-w-[1440px]">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
-        >
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-              Credentials ({CERTIFICATES.length} Verified)
-            </p>
+            <FadeUp>
+              <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                Credentials ({CERTIFICATES.length} Verified)
+              </p>
+            </FadeUp>
             <h2 className="mt-3 text-[clamp(2rem,4.4vw,3.5rem)] font-normal leading-[1.04] tracking-[-0.036em] text-[var(--ink)]">
-              Certifications &amp;{' '}
-              <span className="font-serif italic font-normal tracking-[-0.02em]">
-                learning
-              </span>
-              .
+              <LineReveal delay={0.05}>
+                Certifications &amp;{' '}
+                <span className="font-serif italic font-normal tracking-[-0.02em]">
+                  learning
+                </span>
+                .
+              </LineReveal>
             </h2>
           </div>
 
-          <p className="max-w-[340px] text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]">
-            Drag the spiral · click the front card for its PDF.
-          </p>
-        </motion.div>
+          <FadeUp delay={0.1}>
+            <p className="max-w-[340px] text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]">
+              Drag the spiral · click the front card for its PDF.
+            </p>
+          </FadeUp>
+        </div>
 
         <div className="relative mt-10">
           <div
@@ -120,7 +121,7 @@ export function CertificatesSection() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           className="mt-8 overflow-hidden rounded-3xl border border-[var(--rule)] bg-[var(--bg-card)] p-3 sm:p-6"
           style={{ boxShadow: 'var(--shadow-card)' }}

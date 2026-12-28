@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowDownRight, Download } from 'lucide-react';
 import { HERO_STATS, PROFILE, RESUMES } from '../data/portfolioData';
+import { FadeUp, LineReveal } from './TextReveal';
 
 export function Hero() {
   return (
@@ -10,10 +11,8 @@ export function Hero() {
     >
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center py-4 sm:py-12">
         {/* Eyebrow row */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        <FadeUp
+          immediate
           className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mb-9"
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-[var(--rule)] bg-[var(--bg-elevated)] px-3 py-1.5 text-[12px] font-medium text-[var(--ink)]">
@@ -26,20 +25,20 @@ export function Hero() {
           <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)] sm:text-[11.5px]">
             B.Tech CSE · DYPIU Pune
           </span>
-        </motion.div>
+        </FadeUp>
 
-        {/* Primary Display Headline */}
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-[980px] font-sans text-[clamp(2.45rem,7.8vw,6.75rem)] font-normal leading-[0.98] tracking-[-0.044em] text-[var(--ink)]"
-        >
-          Software that stays{' '}
-          <span className="font-serif italic font-normal tracking-[-0.02em] text-[var(--ink)]">
-            dependable.
-          </span>
-        </motion.h1>
+        {/* Primary Display Headline with minimal baseline reveal */}
+        <h1 className="max-w-[980px] font-sans text-[clamp(2.45rem,7.8vw,6.75rem)] font-normal leading-[0.98] tracking-[-0.044em] text-[var(--ink)]">
+          <LineReveal immediate delay={0.04}>
+            Software that
+          </LineReveal>
+          <LineReveal immediate delay={0.12}>
+            stays{' '}
+            <span className="font-serif italic font-normal tracking-[-0.02em] text-[var(--ink)]">
+              dependable.
+            </span>
+          </LineReveal>
+        </h1>
 
         {/* Sub-copy + Actions */}
         <motion.div
