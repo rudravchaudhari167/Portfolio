@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CERTIFICATES, type CertificateItem } from '../data/portfolioData';
 import { CertificateModal } from './CertificateModal';
-import { Spiral3DSlider, type SpiralSlide } from './Spiral3DSlider';
+import { CertificateWheel } from './CertificateWheel';
 import { FadeUp, LineReveal } from './TextReveal';
 
 type FilterCategory = 'All' | CertificateItem['category'];
@@ -24,25 +24,6 @@ export function CertificatesSection() {
     if (activeFilter === 'All') return CERTIFICATES;
     return CERTIFICATES.filter((c) => c.category === activeFilter);
   }, [activeFilter]);
-
-  const spiralSlides: SpiralSlide[] = useMemo(
-    () =>
-      filteredCertificates.map((cert) => ({
-        id: cert.id,
-        image: cert.thumbUrl,
-        alt: `${cert.title} certificate by ${cert.issuer}`,
-        title: cert.title,
-        issuer: cert.issuer,
-        date: cert.date,
-        offsetY: 0,
-      })),
-    [filteredCertificates]
-  );
-
-  const handleSlideClick = (slide: SpiralSlide) => {
-    const found = CERTIFICATES.find((c) => c.id === slide.id);
-    if (found) setSelectedCert(found);
-  };
 
   return (
     <section
@@ -70,7 +51,7 @@ export function CertificatesSection() {
 
           <FadeUp delay={0.1}>
             <p className="max-w-[340px] text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]">
-              Drag the spiral · click the front card for its PDF.
+              Drag the wheel · click any card to inspect its PDF.
             </p>
           </FadeUp>
         </div>
@@ -126,32 +107,28 @@ export function CertificatesSection() {
           className="mt-8 overflow-hidden rounded-3xl border border-[var(--rule)] bg-[var(--bg-card)] p-3 sm:p-6"
           style={{ boxShadow: 'var(--shadow-card)' }}
         >
-          <div className="mb-2 flex items-center justify-between px-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)] sm:px-3">
-            <span>
-              {activeFilter === 'All'
-                ? '3D Credential Helix · All 14'
-                : `${activeFilter} Helix · ${filteredCertificates.length}`}
+          <div className="mb-2 flex items-center justify-between gap-2 px-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)] sm:px-3">
+            <span className="truncate whitespace-nowrap">
+              <span className="hidden sm:inline">
+                {activeFilter === 'All'
+                  ? '34-Card Credential Wheel · All 14'
+                  : `${activeFilter} Wheel · ${filteredCertificates.length}`}
+              </span>
+              <span className="sm:hidden">
+                {activeFilter === 'All'
+                  ? 'Wheel · 14 Certs'
+                  : `${activeFilter} · ${filteredCertificates.length}`}
+              </span>
             </span>
-            <span className="hidden sm:inline">Drag · Arrows · Click front</span>
-            <span className="sm:hidden">Drag · Tap</span>
+            <span className="hidden shrink-0 sm:inline whitespace-nowrap">Drag · Swipe · Click card</span>
+            <span className="shrink-0 sm:hidden whitespace-nowrap">Swipe · Tap</span>
           </div>
 
-          <Spiral3DSlider
-            items={spiralSlides}
-            radius={199}
-            verticalGap={128}
-            cardWidth={239}
-            cardHeight={184}
-            autoRotate
-            autoSpeed={0.13}
-            smoothing={0.065}
-            blur={1.65}
-            fov={44}
-            cornerRadius={19}
-            background="transparent"
-            onCardClick={handleSlideClick}
-            className="h-[340px] sm:h-[430px] lg:h-[480px]"
-            ariaLabel={`${activeFilter} certificates 3D spiral carousel`}
+          <CertificateWheel
+            certificates={filteredCertificates}
+            filterKey={activeFilter}
+            onSelect={setSelectedCert}
+            className="h-[460px] sm:h-[540px] lg:h-[600px]"
           />
         </motion.div>
       </div>
