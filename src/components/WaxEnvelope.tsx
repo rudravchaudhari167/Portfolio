@@ -50,6 +50,8 @@ export interface WaxEnvelopeProps {
   speed?: number;
   openOn?: 'tap' | 'auto';
   shadowOpacity?: number;
+  onInspectResume?: () => void;
+  onOpenChange?: (isOpen: boolean) => void;
   className?: string;
   style?: CSSProperties;
 }
@@ -398,6 +400,8 @@ interface EngineParams {
   speed: number;
   openOn: 'tap' | 'auto';
   shadowOpacity: number;
+  onInspectResume?: () => void;
+  onOpenChange?: (isOpen: boolean) => void;
 }
 
 interface Engine {
@@ -514,8 +518,8 @@ function createEngine(root: HTMLDivElement, canvas: HTMLCanvasElement, initial: 
   const flapOutT = canvasTex(1024, FH);
   const flapInT = canvasTex(1024, FH);
   const sealBumpT = canvasTex(256, 256, false);
-  const LW = 1120;
-  const LH = 1600;
+  const LW = 1412;
+  const LH = 2000;
   const letterInT = canvasTex(LW, LH);
   const letterOutT = canvasTex(LW, LH);
   const allTex = [frontT, linerT, plainT, flapOutT, flapInT, sealBumpT, letterInT, letterOutT];
@@ -817,7 +821,7 @@ function createEngine(root: HTMLDivElement, canvas: HTMLCanvasElement, initial: 
     const img = P.resumeImageUrl ? imgCache.get(P.resumeImageUrl) : undefined;
     if (img) {
       // Print the real A4 resume crisply edge-to-edge on the unfolding card.
-      const pad = 18;
+      const pad = 10;
       const maxW = LW - pad * 2;
       const maxH = LH - pad * 2;
       const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
@@ -1100,7 +1104,7 @@ function createEngine(root: HTMLDivElement, canvas: HTMLCanvasElement, initial: 
 
     target.set(lerp(0, -0.05, fwd), lerp(lerp(0.56, 1.12, camH), 1.18, fwd), lerp(0, 0.1, fwd));
     const zoom = clamp(P.scale / 100, 0.1, 3);
-    const dist = lerp(lerp(fitDist(1.8, 1.55), fitDist(2, 2.45), camH), fitDist(2.9, 2.55), fwd) / zoom;
+    const dist = lerp(lerp(fitDist(1.8, 1.55), fitDist(2, 2.45), camH), fitDist(2.4, 2.28), fwd) / zoom;
     const az = 0.05 * ptrX;
     const el = (11 * PI) / 180 - 0.03 * ptrY;
     camera.position.set(
@@ -1266,11 +1270,17 @@ function createEngine(root: HTMLDivElement, canvas: HTMLCanvasElement, initial: 
     }
   }
 
+  let lastReportedOpen = false;
+
   function setOpen(v: boolean) {
     if (open === v) return;
     open = v;
     nudgeT = -1;
     if (!v) autoAt = nowS() + 1.2;
+    if (lastReportedOpen !== v) {
+      lastReportedOpen = v;
+      P.onOpenChange?.(v);
+    }
     requestDraw();
   }
 
@@ -1356,16 +1366,35 @@ function createEngine(root: HTMLDivElement, canvas: HTMLCanvasElement, initial: 
     const dt = (b.t - a.t) / 1000;
     return dt > 0.008 ? (b.v - a.v) / dt : 0;
   }
-  function finishDrag(tap: boolean) {
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+
+  function hitLetter(clientX: number, clientY: number): boolean {
+    const r = root.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return false;
+    ndc.x = ((clientX - r.left) / r.width) * 2 - 1;
+    ndc.y = -((clientY - r.top) / r.height) * 2 + 1;
+    raycaster.setFromCamera(ndc, camera);
+    return raycaster.intersectObjects([letterFront, letterBack], false).length > 0;
+  }
+
+  function finishDrag(tap: boolean, clientX?: number, clientY?: number) {
     const mode = dragMode;
     dragMode = 'none';
     dragId = -1;
-    if (mode === 'pending' && tap) setOpen(!open);
-    else if (mode === 'scrub') {
+    if (mode === 'pending' && tap) {
+      // Once unfolded, clicking the letter opens the crisp full-screen Resume Reader;
+      // clicking outside the letter (on the envelope) folds it back closed.
+      if (open && progress > 2.4 && clientX !== undefined && clientY !== undefined && hitLetter(clientX, clientY) && P.onInspectResume) {
+        P.onInspectResume();
+      } else {
+        setOpen(!open);
+      }
+    } else if (mode === 'scrub') {
       const v = velocity();
-      if (v > 1.2) open = true;
-      else if (v < -1.2) open = false;
-      else open = progress > TOTAL * 0.32;
+      if (v > 1.2) setOpen(true);
+      else if (v < -1.2) setOpen(false);
+      else setOpen(progress > TOTAL * 0.32);
     } else if (mode === 'turn') {
       spinV = clamp(velocity(), -20, 20);
     }
@@ -1374,7 +1403,7 @@ function createEngine(root: HTMLDivElement, canvas: HTMLCanvasElement, initial: 
   function onUp(e: PointerEvent) {
     if (e.pointerId !== dragId) return;
     const moved = Math.hypot(e.clientX - dragX0, e.clientY - dragY0);
-    finishDrag(dragMode === 'pending' && moved < 8);
+    finishDrag(dragMode === 'pending' && moved < 8, e.clientX, e.clientY);
     try {
       root.releasePointerCapture(e.pointerId);
     } catch {}
@@ -1535,12 +1564,18 @@ export function WaxEnvelope({
   speed = 5,
   openOn = 'tap',
   shadowOpacity = 0.22,
+  onInspectResume,
+  onOpenChange,
   className = '',
   style,
 }: WaxEnvelopeProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<Engine | null>(null);
+  const inspectRef = useRef(onInspectResume);
+  inspectRef.current = onInspectResume;
+  const openChangeRef = useRef(onOpenChange);
+  openChangeRef.current = onOpenChange;
 
   const preset = LOOKS[look === 'custom' ? 'navy' : look] || LOOKS.navy;
   const resolvedPattern: Exclude<Pattern, 'auto'> = pattern === 'auto' ? preset.pattern : pattern;
@@ -1558,8 +1593,23 @@ export function WaxEnvelope({
     speed,
     openOn,
     shadowOpacity,
+    onInspectResume: () => inspectRef.current?.(),
+    onOpenChange: (isOpen) => openChangeRef.current?.(isOpen),
   };
-  const paramsKey = JSON.stringify(params);
+  const paramsKey = JSON.stringify({
+    pal: preset,
+    pattern: resolvedPattern,
+    ornament,
+    border,
+    seal: showSeal,
+    sealSize,
+    letter: { ...DEFAULT_LETTER, ...letter },
+    resumeImageUrl,
+    scale,
+    speed,
+    openOn,
+    shadowOpacity,
+  });
   const latest = useRef(params);
   latest.current = params;
 
