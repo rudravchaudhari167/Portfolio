@@ -56,7 +56,7 @@ export function AboutSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: false, amount: 'some' }}
                 transition={{ duration: 0.86, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--bg-card)] p-6 will-change-transform sm:p-7"
+                className="flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--bg-card)] p-6 sm:p-7"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -89,7 +89,7 @@ export function AboutSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: false, amount: 'some' }}
                 transition={{ duration: 0.86, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--bg-card)] p-6 will-change-transform sm:p-7"
+                className="flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--bg-card)] p-6 sm:p-7"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -125,7 +125,7 @@ export function AboutSection() {
                     whileInView={{ scaleX: 1 }}
                     viewport={{ once: false, amount: 'some' }}
                     transition={{ duration: 1.05, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                    className="mt-5 flex h-2 w-full origin-left overflow-hidden rounded-full bg-[var(--bg-soft)] will-change-transform"
+                    className="mt-5 flex h-2 w-full origin-left overflow-hidden rounded-full bg-[var(--bg-soft)]"
                     aria-label={`Difficulty breakdown: ${easy} easy, ${medium} medium, ${hard} hard`}
                   >
                     <div className="h-full bg-emerald-500" style={{ width: `${easyPct}%` }} />

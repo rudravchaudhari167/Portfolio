@@ -462,10 +462,16 @@ export function GardenScrollSidebar() {
       }
     };
 
-    const getScrollProgress = () => {
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      return clamp01(window.scrollY / max);
+    // Cache scroll range outside rAF to prevent sync layout read every single frame
+    let cachedMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const updateMax = () => {
+      cachedMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     };
+    const ro = new ResizeObserver(updateMax);
+    ro.observe(document.documentElement);
+    window.addEventListener('resize', updateMax, { passive: true });
+
+    const getScrollProgress = () => clamp01(window.scrollY / cachedMax);
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
@@ -477,8 +483,8 @@ export function GardenScrollSidebar() {
         petals.length > 0 ||
         first;
 
-      // Throttle idle flower sway to ~30fps so scrolling & animations elsewhere get full 60/120fps headroom
-      if (!scrollActive && !reduced && rawDt < 0.032) {
+      // Throttle idle flower sway to ~24fps so scrolling & animations elsewhere get full 60/120fps headroom
+      if (!scrollActive && !reduced && rawDt < 0.042) {
         return;
       }
       const dt = Math.min(rawDt, 1 / 20);
@@ -674,7 +680,11 @@ export function GardenScrollSidebar() {
     };
 
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener('resize', updateMax);
+    };
   }, []);
 
   const handleTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -687,7 +697,8 @@ export function GardenScrollSidebar() {
   return (
     <aside
       aria-label="Scroll progress garden"
-      className="pointer-events-none fixed right-0.5 top-[56%] z-30 flex w-[54px] -translate-y-1/2 flex-col items-end sm:right-1.5 sm:w-[70px] xl:right-2 xl:w-[92px]"
+      style={{ contain: 'layout style', transform: 'translate3d(0, -50%, 0)' }}
+      className="pointer-events-none fixed right-0.5 top-[56%] z-30 flex w-[54px] flex-col items-end sm:right-1.5 sm:w-[70px] xl:right-2 xl:w-[92px]"
     >
       {/* Top tiny label aligned cleanly over the right-edge stem line */}
       <span className="mb-1 rounded-full bg-[var(--bg)]/90 px-1 font-mono text-[7.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)] sm:text-[8.5px] xl:mb-2 xl:bg-transparent xl:px-0 xl:pr-0.5 xl:text-[9.5px] xl:tracking-[0.16em] xl:opacity-80">

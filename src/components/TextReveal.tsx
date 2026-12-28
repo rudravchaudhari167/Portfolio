@@ -18,7 +18,7 @@ export function LineReveal({ children, delay = 0, className = '' }: RevealProps)
   return (
     <span className={`block overflow-hidden pb-[0.12em] -mb-[0.12em] ${className}`}>
       <motion.span
-        className="block will-change-transform"
+        className="block"
         initial={{ y: '88%', opacity: 0 }}
         whileInView={{ y: '0%', opacity: 1 }}
         viewport={{ once: false, amount: 'some' }}

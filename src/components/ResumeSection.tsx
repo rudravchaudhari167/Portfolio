@@ -137,7 +137,7 @@ export function ResumeSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 'some' }}
             transition={{ duration: 0.92, ease: [0.16, 1, 0.3, 1] }}
-            className="flex items-center justify-center will-change-transform lg:col-span-7"
+            className="flex items-center justify-center lg:col-span-7"
           >
             {/* Pure frameless 3D Wax Envelope floating directly on page canvas */}
             <div className={expanded ? 'hidden' : 'w-full'}>

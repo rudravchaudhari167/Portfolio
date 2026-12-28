@@ -444,7 +444,9 @@ export function ScribbleLoopNav({
     ro.observe(row);
 
     let chain: Chain | null = null;
-    let sig = '';
+    let cachedBoxes: Box[] | null = null;
+    let cachedF = -1;
+    let cachedWob = -1;
     let clock = 0;
     let last = -1;
     let raf = 0;
@@ -543,40 +545,33 @@ export function ScribbleLoopNav({
       const n = p.items.length;
       if (n === 0) return;
 
-      const rootRect = root.getBoundingClientRect();
-      const boxes: Box[] = [];
-      for (let i = 0; i < n; i++) {
-        const el = labelRefs.current[i];
-        if (!el) break;
-        const r = el.getBoundingClientRect();
-        boxes.push({
-          x: r.left - rootRect.left,
-          y: r.top - rootRect.top,
-          w: r.width,
-          h: r.height,
-        });
+      // Only measure label boxes on resize / font-load / item-count change (eliminates 7 sync layout reads EVERY frame!)
+      if (!cachedBoxes || cachedBoxes.length !== n || resizeDirtyRef.current) {
+        const rootRect = root.getBoundingClientRect();
+        const nextBoxes: Box[] = [];
+        for (let i = 0; i < n; i++) {
+          const el = labelRefs.current[i];
+          if (!el) break;
+          const r = el.getBoundingClientRect();
+          nextBoxes.push({
+            x: r.left - rootRect.left,
+            y: r.top - rootRect.top,
+            w: r.width,
+            h: r.height,
+          });
+        }
+        if (nextBoxes.length !== n) return;
+        cachedBoxes = nextBoxes;
       }
-      if (boxes.length !== n) return;
+      const boxes = cachedBoxes;
 
       const f = Math.max(4, num(p.size, 14));
       const wob = clamp(num(p.wobble, 50), 0, 100) / 50;
-      const nextSig =
-        (resizeDirtyRef.current ? 'R:' : '') +
-        JSON.stringify([
-          boxes.map((b) => [
-            Math.round(b.x * 2),
-            Math.round(b.y * 2),
-            Math.round(b.w * 2),
-            Math.round(b.h * 2),
-          ]),
-          f,
-          wob,
-        ]);
-      resizeDirtyRef.current = false;
-
-      if (nextSig !== sig) {
+      if (!chain || resizeDirtyRef.current || cachedF !== f || cachedWob !== wob) {
         chain = buildChain(boxes, f, wob, a);
-        sig = nextSig;
+        cachedF = f;
+        cachedWob = wob;
+        resizeDirtyRef.current = false;
       }
       const ch = chain as Chain;
 

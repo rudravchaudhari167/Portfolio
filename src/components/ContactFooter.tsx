@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, Copy, Mail, Phone } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 import { FadeUp, LineReveal } from './TextReveal';
 import { smoothScrollTo } from './SmoothScroll';
 
-export function ContactFooter() {
-  const [copied, setCopied] = useState(false);
-  const [istTime, setIstTime] = useState('');
+/** Isolated leaf clock so updating IST seconds never re-renders the entire footer. */
+function IstClock() {
+  const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const update = () => {
+      if (!ref.current) return;
       try {
         const str = new Intl.DateTimeFormat('en-IN', {
           timeZone: PROFILE.timezone,
@@ -18,15 +19,25 @@ export function ContactFooter() {
           second: '2-digit',
           hour12: true,
         }).format(new Date());
-        setIstTime(str);
+        ref.current.textContent = `${PROFILE.location} · ${str} IST`;
       } catch {
-        setIstTime('');
+        ref.current.textContent = PROFILE.location;
       }
     };
     update();
     const id = window.setInterval(update, 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  return (
+    <span ref={ref} className="font-mono text-[11.5px] tabular-nums">
+      {PROFILE.location}
+    </span>
+  );
+}
+
+export function ContactFooter() {
+  const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
     try {
@@ -138,9 +149,7 @@ export function ContactFooter() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span>© 2026 {PROFILE.name}</span>
             <span className="hidden sm:inline text-white/20">·</span>
-            <span className="font-mono text-[11.5px] tabular-nums">
-              {PROFILE.location} {istTime && `· ${istTime} IST`}
-            </span>
+            <IstClock />
           </div>
 
           <button

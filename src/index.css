@@ -13,8 +13,8 @@
   --bg-soft: #f5f5f7;
   --bg-card: #ffffff;
   --bg-elevated: #fafafa;
-  --bg-header: rgba(255, 255, 255, 0.88);
-  --bg-header-scrolled: rgba(255, 255, 255, 0.94);
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-header-scrolled: rgba(255, 255, 255, 0.97);
   --bg-footer: #0f0f10;
 
   --ink: #1d1d1f;
@@ -51,8 +51,8 @@
   --bg-soft: #18181f;
   --bg-card: #131319;
   --bg-elevated: #17171e;
-  --bg-header: rgba(11, 11, 15, 0.82);
-  --bg-header-scrolled: rgba(11, 11, 15, 0.94);
+  --bg-header: rgba(11, 11, 15, 0.92);
+  --bg-header-scrolled: rgba(11, 11, 15, 0.97);
   --bg-footer: #060608;
 
   --ink: #f4f4f6;

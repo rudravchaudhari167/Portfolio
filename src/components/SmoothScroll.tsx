@@ -1,12 +1,9 @@
 import { useEffect } from 'react';
 
-const WHEEL_DAMPING = 6.0; // ultra-silky luxury glide for discrete mouse wheel ticks
-const TRACKPAD_DAMPING = 10.5; // velvety, zero-stutter glide for Mac trackpads
-const PROGRAMMATIC_DAMPING = 5.8; // calm cinematic glide for nav/button jumps
-const WHEEL_MULTIPLIER = 1.0;
-const STOP_THRESHOLD = 0.08;
+const PROGRAMMATIC_DAMPING = 6.2; // calm cinematic glide for anchor/button jumps
+const STOP_THRESHOLD = 0.25;
 
-/** Routes programmatic scrolls through the unified inertia engine when active. */
+/** Routes programmatic scrolls through the unified inertia glide when active. */
 export function smoothScrollTo(top: number) {
   const reduced =
     typeof window !== 'undefined' &&
@@ -21,39 +18,11 @@ export function smoothScrollTo(top: number) {
   window.dispatchEvent(new CustomEvent('smooth-scroll-to', { detail: { top } }));
 }
 
-/** Checks whether an element or any ancestor wants native scrolling (modals, horizontal rails, etc.). */
-function hasScrollableParent(target: EventTarget | null, deltaX: number, deltaY: number): boolean {
-  let el = target instanceof HTMLElement ? target : null;
-  while (el && el !== document.body && el !== document.documentElement) {
-    if (el.getAttribute('role') === 'dialog' || el.dataset.nativeScroll !== undefined) {
-      return true;
-    }
-    const style = window.getComputedStyle(el);
-    if (
-      Math.abs(deltaY) >= Math.abs(deltaX) &&
-      (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
-      el.scrollHeight > el.clientHeight + 1
-    ) {
-      const atTop = el.scrollTop <= 0 && deltaY < 0;
-      const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1 && deltaY > 0;
-      if (!atTop && !atBottom) return true;
-    }
-    if (
-      Math.abs(deltaX) > Math.abs(deltaY) &&
-      (style.overflowX === 'auto' || style.overflowX === 'scroll') &&
-      el.scrollWidth > el.clientWidth + 1
-    ) {
-      return true;
-    }
-    el = el.parentElement;
-  }
-  return false;
-}
-
 /**
- * Zero-dependency, frame-rate-independent damped inertia smooth scroll engine
- * (Lenis-style silky wheel glide on desktop while keeping native hardware touch
- * momentum on mobile and respecting prefers-reduced-motion).
+ * Leaves wheel, trackpad, and touch scrolling 100% native so the browser's
+ * GPU compositor thread runs at locked 60Hz/120Hz with zero main-thread lag,
+ * while giving all in-page #anchor links and programmatic scroll buttons a
+ * silky frame-rate-independent exponential glide.
  */
 export function SmoothScroll() {
   useEffect(() => {
@@ -61,23 +30,28 @@ export function SmoothScroll() {
     const coarse = window.matchMedia('(pointer: coarse)');
     if (reduced.matches || coarse.matches) return;
 
-    const html = document.documentElement;
-    const prevScrollBehavior = html.style.scrollBehavior;
-    // Prevent native CSS smooth scrolling from fighting per-frame inertia updates
-    html.style.scrollBehavior = 'auto';
-
     let current = window.scrollY;
     let target = window.scrollY;
-    let activeDamping = WHEEL_DAMPING;
     let raf = 0;
     let lastNow = performance.now();
     let isAnimating = false;
     let isProgrammatic = false;
 
-    const maxScroll = () =>
-      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    let cachedMax = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const updateMax = () => {
+      cachedMax = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    };
+    const ro = new ResizeObserver(updateMax);
+    ro.observe(document.documentElement);
 
-    const clamp = (v: number) => Math.max(0, Math.min(maxScroll(), v));
+    const clamp = (v: number) => Math.max(0, Math.min(cachedMax, v));
+
+    const cancelGlide = () => {
+      if (!isAnimating) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      isAnimating = false;
+    };
 
     const startLoop = () => {
       if (isAnimating) return;
@@ -101,8 +75,7 @@ export function SmoothScroll() {
         return;
       }
 
-      // Exponential frame-rate-independent smoothing (identical feel on 60Hz/90Hz/120Hz)
-      const factor = 1 - Math.exp(-activeDamping * dt);
+      const factor = 1 - Math.exp(-PROGRAMMATIC_DAMPING * dt);
       current += diff * factor;
 
       isProgrammatic = true;
@@ -112,45 +85,17 @@ export function SmoothScroll() {
       raf = requestAnimationFrame(tick);
     };
 
-    const onWheel = (e: WheelEvent) => {
-      // Allow browser zoom (Ctrl/Cmd + wheel) and open dialogs/scroll containers
-      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (document.body.style.overflow === 'hidden') return;
-      if (hasScrollableParent(e.target, e.deltaX, e.deltaY)) return;
-      if (Math.abs(e.deltaY) < 0.1) return;
-
-      e.preventDefault();
-
-      // Normalize deltaMode (lines/pages -> pixels)
-      let delta = e.deltaY;
-      if (e.deltaMode === 1) delta *= 32;
-      else if (e.deltaMode === 2) delta *= window.innerHeight * 0.85;
-
-      // Preserve full scroll distance (only guard extreme bogus events)
-      delta = Math.max(-1200, Math.min(1200, delta));
-
-      // Detect fine continuous trackpad deltas vs discrete mouse wheel clicks
-      const isTrackpad = e.deltaMode === 0 && Math.abs(delta) < 42;
-      activeDamping = isTrackpad ? TRACKPAD_DAMPING : WHEEL_DAMPING;
-
-      // Keep target anchored if the user jumped before scrolling again
-      if (!isAnimating) {
-        current = window.scrollY;
-        target = window.scrollY;
-      }
-
-      target = clamp(target + delta * WHEEL_MULTIPLIER);
-      startLoop();
+    // Let user wheel/touch immediately cancel any in-flight anchor jump with zero fight
+    const onUserScrollIntent = () => {
+      if (isAnimating) cancelGlide();
     };
 
-    // Sync silently when the user drags the native scrollbar or presses PageDown/Home/End
     const onScroll = () => {
       if (isProgrammatic || isAnimating) return;
       current = window.scrollY;
       target = window.scrollY;
     };
 
-    // Silky damped glide for all in-page #anchor links
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const anchor = (e.target as HTMLElement | null)?.closest('a[href^="#"]') as HTMLAnchorElement | null;
@@ -163,11 +108,9 @@ export function SmoothScroll() {
 
       e.preventDefault();
       current = window.scrollY;
-      const top = dest
+      target = dest
         ? clamp(dest.getBoundingClientRect().top + window.scrollY - 56)
         : 0;
-      activeDamping = PROGRAMMATIC_DAMPING;
-      target = top;
       history.replaceState(null, '', href);
       startLoop();
     };
@@ -175,31 +118,33 @@ export function SmoothScroll() {
     const onSmoothTo = (e: Event) => {
       const detail = (e as CustomEvent<{ top?: number }>).detail;
       if (typeof detail?.top !== 'number' || !Number.isFinite(detail.top)) return;
-      if (!isAnimating) current = window.scrollY;
-      activeDamping = PROGRAMMATIC_DAMPING;
+      current = window.scrollY;
       target = clamp(detail.top);
       startLoop();
     };
 
     const onResize = () => {
+      updateMax();
       target = clamp(target);
       current = clamp(current);
     };
 
-    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('wheel', onUserScrollIntent, { passive: true });
+    window.addEventListener('touchstart', onUserScrollIntent, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('smooth-scroll-to', onSmoothTo);
     document.addEventListener('click', onClick);
 
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('wheel', onWheel);
+      cancelGlide();
+      ro.disconnect();
+      window.removeEventListener('wheel', onUserScrollIntent);
+      window.removeEventListener('touchstart', onUserScrollIntent);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('smooth-scroll-to', onSmoothTo);
       document.removeEventListener('click', onClick);
-      html.style.scrollBehavior = prevScrollBehavior;
     };
   }, []);
 

@@ -56,44 +56,50 @@ export function Navbar() {
   useEffect(() => {
     const ids = NAV_LINKS.map((l) => l.href.slice(1));
     let raf = 0;
+    let docHeight = 0;
+    let vh = window.innerHeight;
+    let sections: { id: string; top: number; bottom: number }[] = [];
+
+    const measureSections = () => {
+      vh = window.innerHeight;
+      docHeight = document.documentElement.scrollHeight;
+      sections = ids.map((id) => {
+        const el = document.getElementById(id);
+        if (!el) return { id, top: Infinity, bottom: Infinity };
+        const rect = el.getBoundingClientRect();
+        const top = rect.top + window.scrollY;
+        return { id, top, bottom: top + rect.height };
+      });
+    };
 
     const updateActive = () => {
       raf = 0;
       const scrollY = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight;
-      const vh = window.innerHeight;
-
-      // Keep nav clean (no circle) while at the top Hero section
-      const firstEl = document.getElementById(ids[0]);
-      if (!firstEl) {
+      const first = sections[0];
+      if (!first || !Number.isFinite(first.top)) {
         setActiveSection('');
         return;
       }
 
-      const firstTop = firstEl.getBoundingClientRect().top;
-      if (scrollY < 140 || firstTop > vh * 0.68) {
+      if (scrollY < 140 || first.top - scrollY > vh * 0.68) {
         setActiveSection('');
         return;
       }
 
-      // Snap to the last section (Contact) when near the bottom
       if (scrollY > 0 && scrollY + vh >= docHeight - 64) {
         setActiveSection(ids[ids.length - 1]);
         return;
       }
 
-      const probe = vh * 0.5;
-      let current = ids[0]; // #work is already well into view once firstTop <= vh * 0.68
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= probe && rect.bottom > probe) {
-          current = id;
+      const probe = scrollY + vh * 0.5;
+      let current = ids[0];
+      for (const s of sections) {
+        if (s.top <= probe && s.bottom > probe) {
+          current = s.id;
           break;
         }
-        if (rect.top <= probe) {
-          current = id;
+        if (s.top <= probe) {
+          current = s.id;
         }
       }
 
@@ -104,13 +110,22 @@ export function Navbar() {
       if (!raf) raf = requestAnimationFrame(updateActive);
     };
 
+    const onResize = () => {
+      measureSections();
+      schedule();
+    };
+
+    measureSections();
     updateActive();
+    const ro = new ResizeObserver(onResize);
+    ro.observe(document.documentElement);
     window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      ro.disconnect();
       window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 
@@ -146,8 +161,8 @@ export function Navbar() {
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${menuOpen
           ? 'bg-[#0f0f10] text-white border-b border-white/10'
           : scrolled
-            ? 'bg-[var(--bg-header-scrolled)] backdrop-blur-md border-b border-[var(--rule)]'
-            : 'bg-[var(--bg-header)] backdrop-blur-sm border-b border-[var(--rule-subtle)]'
+            ? 'bg-[var(--bg-header-scrolled)] border-b border-[var(--rule)]'
+            : 'bg-[var(--bg-header)] border-b border-[var(--rule-subtle)]'
           }`}
       >
         {/* Reserve right space so the hanging pull-cord switch never overlaps controls */}

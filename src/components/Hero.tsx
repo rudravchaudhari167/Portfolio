@@ -51,7 +51,7 @@ export function Hero() {
               initial={{ opacity: 0, x: -16 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.95, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="will-change-transform font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--ink-secondary)] sm:text-[11.5px] lg:text-[12.5px]"
+              className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--ink-secondary)] sm:text-[11.5px] lg:text-[12.5px]"
             >
               I&apos;m a
             </motion.span>
@@ -60,7 +60,7 @@ export function Hero() {
               initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.95, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-              className="will-change-transform font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--ink)] sm:text-[11.5px] lg:text-[12.5px]"
+              className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--ink)] sm:text-[11.5px] lg:text-[12.5px]"
             >
               Rudra Chaudhari{' '}
               <span className="hidden text-[var(--ink-muted)] sm:inline">// DYPIU</span>
@@ -99,7 +99,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-5 flex w-full flex-col items-center gap-4 will-change-transform sm:mt-7 sm:gap-5"
+          className="mt-5 flex w-full flex-col items-center gap-4 sm:mt-7 sm:gap-5"
         >
           <p className="max-w-[560px] text-center font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-secondary)] sm:text-[12px]">
             {PROFILE.heroSummary}
@@ -137,7 +137,7 @@ export function Hero() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: false, amount: 'some' }}
         transition={{ duration: 0.78, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-        className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[var(--rule)] pt-4 will-change-transform sm:grid-cols-4 sm:gap-y-4 sm:pt-5"
+        className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[var(--rule)] pt-4 sm:grid-cols-4 sm:gap-y-4 sm:pt-5"
       >
         {HERO_STATS.map((stat, idx) => {
           const isSlowStat = stat.label === 'Projects' || stat.label === 'Certificates';

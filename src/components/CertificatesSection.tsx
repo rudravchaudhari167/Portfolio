@@ -104,7 +104,7 @@ export function CertificatesSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 'some' }}
           transition={{ duration: 0.92, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-8 will-change-transform"
+          className="mt-8"
         >
           <CertificateWheel
             certificates={filteredCertificates}

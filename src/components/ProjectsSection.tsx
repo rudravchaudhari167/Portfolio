@@ -58,7 +58,7 @@ export function ProjectsSection() {
                   whileInView={{ opacity: 1, x: 0, scale: 1 }}
                   viewport={{ once: false, amount: 0.15 }}
                   transition={{ duration: 0.85, ease: textEase }}
-                  className={`lg:col-span-7 will-change-transform ${
+                  className={`lg:col-span-7 ${
                     reverseDesktop ? 'lg:order-2' : 'lg:order-1'
                   }`}
                 >
@@ -109,7 +109,7 @@ export function ProjectsSection() {
                 >
                   <motion.div
                     {...slideProps(0.04)}
-                    className="flex items-center justify-between gap-4 will-change-transform"
+                    className="flex items-center justify-between gap-4"
                   >
                     <span className="font-mono text-[12px] font-medium text-[var(--ink)] tabular-nums">
                       {project.index}
@@ -121,20 +121,20 @@ export function ProjectsSection() {
 
                   <motion.h3
                     {...slideProps(0.08)}
-                    className="mt-4 text-[clamp(1.85rem,3.6vw,2.85rem)] font-normal leading-[1.06] tracking-[-0.035em] text-[var(--ink)] will-change-transform"
+                    className="mt-4 text-[clamp(1.85rem,3.6vw,2.85rem)] font-normal leading-[1.06] tracking-[-0.035em] text-[var(--ink)]"
                   >
                     {project.title}
                   </motion.h3>
                   <motion.p
                     {...slideProps(0.14)}
-                    className="mt-1.5 text-[14.5px] font-medium text-[var(--ink-secondary)] will-change-transform"
+                    className="mt-1.5 text-[14.5px] font-medium text-[var(--ink-secondary)]"
                   >
                     {project.subtitle}
                   </motion.p>
 
                   <motion.p
                     {...slideProps(0.19)}
-                    className="mt-5 text-[15px] leading-[1.68] text-[var(--ink-soft-body)] will-change-transform"
+                    className="mt-5 text-[15px] leading-[1.68] text-[var(--ink-soft-body)]"
                   >
                     {project.summary}
                   </motion.p>
@@ -142,7 +142,7 @@ export function ProjectsSection() {
                   {/* Metrics mini row */}
                   <motion.div
                     {...slideProps(0.24)}
-                    className="mt-6 grid grid-cols-3 gap-3 border-y border-[var(--rule-subtle)] py-4 will-change-transform"
+                    className="mt-6 grid grid-cols-3 gap-3 border-y border-[var(--rule-subtle)] py-4"
                   >
                     {project.metrics.map((metric) => (
                       <div key={metric.label}>
@@ -159,7 +159,7 @@ export function ProjectsSection() {
                   {/* Stack Pills */}
                   <motion.div
                     {...slideProps(0.29)}
-                    className="mt-5 flex flex-wrap gap-1.5 will-change-transform"
+                    className="mt-5 flex flex-wrap gap-1.5"
                   >
                     {project.stack.slice(0, 6).map((tech) => (
                       <span
@@ -174,7 +174,7 @@ export function ProjectsSection() {
                   {/* Actions */}
                   <motion.div
                     {...slideProps(0.34)}
-                    className="mt-7 flex flex-wrap items-center gap-3 will-change-transform"
+                    className="mt-7 flex flex-wrap items-center gap-3"
                   >
                     <button
                       type="button"
