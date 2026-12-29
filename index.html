@@ -26,6 +26,13 @@
     <script>
       (function () {
         try {
+          if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+          }
+          if (window.location.hash && window.location.hash !== '#top') {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+          window.scrollTo(0, 0);
           var saved = localStorage.getItem('rudra_theme');
           if (saved === 'dark' || saved === 'light') {
             document.documentElement.dataset.theme = saved;

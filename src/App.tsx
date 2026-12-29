@@ -19,13 +19,13 @@ import { ContactFooter } from './components/ContactFooter';
 
 export default function App() {
   useEffect(() => {
-    const hash = window.location.hash;
-    if (!hash || hash === '#top') return;
-    const id = hash.slice(1);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
     }
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
   return (
