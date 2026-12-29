@@ -288,9 +288,15 @@ export function Navbar({
             aria-modal="true"
             aria-label="Portfolio index navigation"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: FOLDER_ENTER_EASE }}
+            animate={{
+              opacity: 1,
+              transition: { duration: 0.45, ease: FOLDER_ENTER_EASE },
+            }}
+            exit={{
+              opacity: 0,
+              pointerEvents: 'none',
+              transition: { duration: 0.75, delay: 1.05, ease: FOLDER_EXIT_EASE },
+            }}
             className="fixed inset-0 z-[60] flex flex-col justify-between overflow-hidden bg-[var(--bg)] pt-[64px] sm:pt-[70px]"
           >
             {/* Top Architectural Hairline */}
@@ -326,8 +332,8 @@ export function Navbar({
                       exit={{
                         y: '105vh',
                         transition: {
-                          duration: 0.65,
-                          delay: (BANDS.length - 1 - i) * 0.055,
+                          duration: 1.15,
+                          delay: 0.06 + (BANDS.length - 1 - i) * 0.13,
                           ease: FOLDER_EXIT_EASE,
                         },
                       }}
@@ -460,10 +466,11 @@ export function Navbar({
                   },
                 }}
                 exit={{
-                  y: 28,
+                  y: 32,
                   opacity: 0,
                   transition: {
-                    duration: 0.3,
+                    duration: 0.4,
+                    delay: 0,
                     ease: FOLDER_EXIT_EASE,
                   },
                 }}
