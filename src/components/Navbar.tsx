@@ -4,7 +4,8 @@ import { NAV_LINKS, PROFILE, RESUMES } from '../data/portfolioData';
 import { useTheme } from '../context/ThemeContext';
 import { smoothScrollTo } from './SmoothScroll';
 
-const SILK_EASE = [0.16, 1, 0.3, 1] as const;
+const FOLDER_ENTER_EASE = [0.22, 1, 0.36, 1] as const;
+const FOLDER_EXIT_EASE = [0.4, 0, 0.2, 1] as const;
 
 interface BandMeta {
   href: string;
@@ -115,6 +116,7 @@ export function Navbar({
 
   const [activeSection, setActiveSection] = useState('');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [navSettled, setNavSettled] = useState(false);
 
   // Cached active-section tracker (zero layout reads per scroll tick)
   useEffect(() => {
@@ -187,7 +189,11 @@ export function Navbar({
   }, []);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    setNavSettled(false);
+    if (!menuOpen) {
+      setHoveredIdx(null);
+      return;
+    }
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenuOpen(false);
@@ -284,7 +290,7 @@ export function Navbar({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.38, ease: SILK_EASE }}
+            transition={{ duration: 0.45, ease: FOLDER_ENTER_EASE }}
             className="fixed inset-0 z-[60] flex flex-col justify-between overflow-hidden bg-[var(--bg)] pt-[64px] sm:pt-[70px]"
           >
             {/* Top Architectural Hairline */}
@@ -294,132 +300,173 @@ export function Navbar({
             <nav
               aria-label="Index sections"
               onMouseLeave={() => setHoveredIdx(null)}
-              className="relative flex flex-1 flex-col justify-end overflow-y-auto overflow-x-clip pt-10 sm:pt-12"
+              className={`relative flex flex-1 flex-col justify-end overflow-x-clip pt-10 sm:pt-12 ${
+                navSettled ? 'overflow-y-auto' : 'overflow-y-hidden'
+              }`}
             >
               <div className="relative flex flex-1 flex-col justify-end">
                 {BANDS.map((band, i) => {
                   const tone = palette[i];
                   const isActive = activeSection === band.href.slice(1);
                   const isHovered = hoveredIdx === i;
-                  const liftY = isHovered ? -14 : 0;
+                  const isLast = i === BANDS.length - 1;
 
                   return (
                     <motion.div
                       key={band.href}
-                      initial={{ y: '72%', opacity: 0 }}
-                      animate={{ y: liftY, opacity: 1 }}
-                      exit={{ y: '56%', opacity: 0 }}
-                      transition={{
-                        y: {
-                          duration: isHovered ? 0.42 : 0.72,
-                          delay: isHovered ? 0 : 0.04 + i * 0.048,
-                          ease: SILK_EASE,
-                        },
-                        opacity: {
-                          duration: 0.46,
-                          delay: 0.03 + i * 0.04,
-                          ease: SILK_EASE,
+                      initial={{ y: '105vh' }}
+                      animate={{
+                        y: 0,
+                        transition: {
+                          duration: 1.15,
+                          delay: 0.06 + i * 0.13,
+                          ease: FOLDER_ENTER_EASE,
                         },
                       }}
-                      style={{ zIndex: 10 + i }}
+                      exit={{
+                        y: '105vh',
+                        transition: {
+                          duration: 0.65,
+                          delay: (BANDS.length - 1 - i) * 0.055,
+                          ease: FOLDER_EXIT_EASE,
+                        },
+                      }}
+                      onAnimationComplete={() => {
+                        if (menuOpen && isLast) setNavSettled(true);
+                      }}
+                      style={{ zIndex: 10 + i, willChange: 'transform' }}
                       className={`relative flex-1 ${i === 0 ? '' : '-mt-[18px] sm:-mt-[22px]'}`}
                     >
-                      {/* Curved Stepped Folder-Tab Top Edge (SVG vector, crisp at every screen width) */}
-                      <svg
-                        viewBox="0 0 1000 52"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                        className="pointer-events-none block h-[22px] w-full sm:h-[40px] lg:h-[46px]"
+                      {/* Separate hover-lift layer so enter/exit stagger never interferes with hover */}
+                      <div
+                        style={{
+                          transform: isHovered ? 'translate3d(0, -14px, 0)' : 'translate3d(0, 0, 0)',
+                          transition: 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1)',
+                        }}
+                        className="relative flex h-full flex-col"
                       >
-                        <path
-                          d={
-                            band.href === '#certificates'
-                              ? TAB_PATH_RIGHT_WIDE
-                              : band.side === 'left'
-                                ? TAB_PATH_LEFT
-                                : TAB_PATH_RIGHT
-                          }
-                          fill={tone.bg}
-                        />
-                      </svg>
+                        {/* Curved Stepped Folder-Tab Top Edge (SVG vector, crisp at every screen width) */}
+                        <svg
+                          viewBox="0 0 1000 52"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                          className="pointer-events-none block h-[22px] w-full sm:h-[40px] lg:h-[46px]"
+                        >
+                          <path
+                            d={
+                              band.href === '#certificates'
+                                ? TAB_PATH_RIGHT_WIDE
+                                : band.side === 'left'
+                                  ? TAB_PATH_LEFT
+                                  : TAB_PATH_RIGHT
+                            }
+                            fill={tone.bg}
+                          />
+                        </svg>
 
-                      {/* Main Band Body */}
-                      <a
-                        href={band.href}
-                        onClick={(e) => handleNavClick(e, band.href)}
-                        onMouseEnter={() => setHoveredIdx(i)}
-                        onFocus={() => setHoveredIdx(i)}
-                        onBlur={() => setHoveredIdx(null)}
-                        style={{ backgroundColor: tone.bg, color: tone.fg }}
-                        className={`group relative -mt-px flex h-full min-h-[70px] w-full items-start px-5 pb-5 pt-2 sm:min-h-[82px] sm:px-8 sm:pb-6 sm:pt-0 lg:px-14 ${
-                          band.side === 'left'
-                            ? 'justify-start sm:pl-[8%] lg:pl-[10%]'
-                            : 'justify-start sm:justify-end sm:pr-[8%] lg:pr-[10%]'
-                        }`}
-                      >
-                        <div className="relative flex items-center gap-3 sm:-mt-[30px] sm:gap-5 lg:-mt-[34px]">
-                          {/* Index Number + Label */}
-                          <div className="flex items-baseline gap-2.5 sm:gap-4">
-                            <span
-                              style={{ color: isActive ? tone.fg : tone.muted }}
-                              className="font-mono text-[16px] font-medium tracking-[-0.02em] tabular-nums sm:text-[clamp(1.5rem,3vw,2.6rem)]"
-                            >
-                              {band.index}
-                            </span>
-                            <span className="font-mono text-[clamp(1.45rem,3.6vw,3rem)] font-medium leading-none tracking-[-0.04em] transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1">
-                              {band.label}
-                            </span>
-                          </div>
-
-                          {/* Subtle Tilted Preview Stamp (real assets & stats only) */}
-                          {band.thumb ? (
-                            <span
-                              aria-hidden="true"
-                              className="ml-2 hidden overflow-hidden rounded-md border border-black/15 bg-white p-0.5 shadow-md transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:rotate-[3deg] group-hover:scale-105 md:inline-block"
-                              style={{ transform: 'rotate(-3deg)' }}
-                            >
-                              <img
-                                src={band.thumb}
-                                alt=""
-                                width={96}
-                                height={60}
-                                className="h-[46px] w-[74px] rounded-[4px] object-cover object-top"
-                              />
-                            </span>
-                          ) : (
-                            <span
-                              aria-hidden="true"
-                              style={{
-                                backgroundColor: tone.chipBg,
-                                borderColor: tone.border,
-                                color: tone.fg,
-                              }}
-                              className="hidden items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5 group-hover:scale-[1.04] md:inline-flex"
-                            >
-                              <span className="font-semibold">{band.meta}</span>
-                              <span style={{ color: tone.muted }} className="hidden lg:inline">
-                                · {band.sub}
+                        {/* Main Band Body */}
+                        <a
+                          href={band.href}
+                          onClick={(e) => handleNavClick(e, band.href)}
+                          onMouseEnter={() => setHoveredIdx(i)}
+                          onFocus={() => setHoveredIdx(i)}
+                          onBlur={() => setHoveredIdx(null)}
+                          style={{ backgroundColor: tone.bg, color: tone.fg }}
+                          className={`group relative -mt-px flex h-full min-h-[70px] w-full items-start px-5 pb-5 pt-2 sm:min-h-[82px] sm:px-8 sm:pb-6 sm:pt-0 lg:px-14 ${
+                            band.side === 'left'
+                              ? 'justify-start sm:pl-[8%] lg:pl-[10%]'
+                              : 'justify-start sm:justify-end sm:pr-[8%] lg:pr-[10%]'
+                          }`}
+                        >
+                          <div className="relative flex items-center gap-3 sm:-mt-[30px] sm:gap-5 lg:-mt-[34px]">
+                            {/* Index Number + Label */}
+                            <div className="flex items-baseline gap-2.5 sm:gap-4">
+                              <span
+                                style={{ color: isActive ? tone.fg : tone.muted }}
+                                className="font-mono text-[16px] font-medium tracking-[-0.02em] tabular-nums sm:text-[clamp(1.5rem,3vw,2.6rem)]"
+                              >
+                                {band.index}
                               </span>
-                            </span>
-                          )}
+                              <span className="font-mono text-[clamp(1.45rem,3.6vw,3rem)] font-medium leading-none tracking-[-0.04em] transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1">
+                                {band.label}
+                              </span>
+                            </div>
 
-                          {/* Active Section Indicator Dot */}
-                          {isActive && (
-                            <span
-                              aria-label="Current section"
-                              style={{ backgroundColor: tone.fg }}
-                              className="h-2 w-2 rounded-full"
-                            />
-                          )}
-                        </div>
-                      </a>
+                            {/* Subtle Tilted Preview Stamp (real assets & stats only) */}
+                            {band.thumb ? (
+                              <span
+                                aria-hidden="true"
+                                className="ml-2 hidden overflow-hidden rounded-md border border-black/15 bg-white p-0.5 shadow-md transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:rotate-[3deg] group-hover:scale-105 md:inline-block"
+                                style={{ transform: 'rotate(-3deg)' }}
+                              >
+                                <img
+                                  src={band.thumb}
+                                  alt=""
+                                  width={96}
+                                  height={60}
+                                  className="h-[46px] w-[74px] rounded-[4px] object-cover object-top"
+                                />
+                              </span>
+                            ) : (
+                              <span
+                                aria-hidden="true"
+                                style={{
+                                  backgroundColor: tone.chipBg,
+                                  borderColor: tone.border,
+                                  color: tone.fg,
+                                }}
+                                className="hidden items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5 group-hover:scale-[1.04] md:inline-flex"
+                              >
+                                <span className="font-semibold">{band.meta}</span>
+                                <span style={{ color: tone.muted }} className="hidden lg:inline">
+                                  · {band.sub}
+                                </span>
+                              </span>
+                            )}
+
+                            {/* Active Section Indicator Dot */}
+                            {isActive && (
+                              <span
+                                aria-label="Current section"
+                                style={{ backgroundColor: tone.fg }}
+                                className="h-2 w-2 rounded-full"
+                              />
+                            )}
+                          </div>
+                        </a>
+
+                        {/* Seamless downward skirt so the curved SVG notch above the next band & -14px hover lift never reveal a background seam */}
+                        <div
+                          aria-hidden="true"
+                          style={{ backgroundColor: tone.bg }}
+                          className="pointer-events-none absolute inset-x-0 top-[calc(100%-2px)] h-[48px]"
+                        />
+                      </div>
                     </motion.div>
                   );
                 })}
               </div>
 
               {/* Pinned Bottom Strip matching last folder band */}
-              <div
+              <motion.div
+                initial={{ y: 32, opacity: 0 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  transition: {
+                    duration: 0.6,
+                    delay: 1.25,
+                    ease: FOLDER_ENTER_EASE,
+                  },
+                }}
+                exit={{
+                  y: 28,
+                  opacity: 0,
+                  transition: {
+                    duration: 0.3,
+                    ease: FOLDER_EXIT_EASE,
+                  },
+                }}
                 style={{ backgroundColor: lastBand.bg, color: lastBand.muted, borderColor: lastBand.border }}
                 className="relative z-30 flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3.5 font-mono text-[10px] uppercase tracking-[0.14em] sm:px-8 lg:px-14"
               >
@@ -462,7 +509,7 @@ export function Navbar({
                     LeetCode
                   </a>
                 </div>
-              </div>
+              </motion.div>
             </nav>
           </motion.div>
         )}
