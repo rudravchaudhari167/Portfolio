@@ -92,6 +92,8 @@ export interface ClayRobotProps {
   glance?: number;
   eyeGlow?: number;
   transparent?: boolean;
+  followCursor?: boolean;
+  followRef?: React.RefObject<HTMLDivElement | null>;
   style?: CSSProperties;
   className?: string;
 }
@@ -672,6 +674,8 @@ export function ClayRobot({
   glance = 5,
   eyeGlow = DEFAULT_ADVANCED.eyeGlow,
   transparent = true,
+  followCursor = false,
+  followRef,
   style,
   className = '',
 }: ClayRobotProps) {
@@ -694,9 +698,12 @@ export function ClayRobot({
     glance,
     eyeGlow,
     transparent,
+    followCursor,
   };
   const propsRef = useRef(live);
   propsRef.current = live;
+  const followRefLatest = useRef(followRef);
+  followRefLatest.current = followRef;
   const wakeRef = useRef<() => void>(() => {});
   const propKey = `${col.clay}|${col.visor}|${col.eyes}|${shadow}|${shadowDepth}|${scale}|${eyeGlow}|${transparent}`;
   useEffect(() => {
@@ -758,6 +765,20 @@ export function ClayRobot({
     let lastActive = -1e9;
     let wasActive = false;
     const rand = makeRandom(0x5eed);
+
+    // Cursor-following locomotion state (100% GPU translate3d, zero React re-renders)
+    const isDesktopFollow = () =>
+      window.matchMedia('(pointer: fine)').matches && window.innerWidth >= 640;
+    let followEnabled = isDesktopFollow();
+    let posX = 20;
+    let posY = Math.max(68, window.innerHeight - 84);
+    let vx = 0;
+    let vy = 0;
+    let goalX = posX;
+    let goalY = posY;
+    let gait = 0;
+    let walkAmt = 0;
+    let lastFollowTransform = '';
 
     let lastTick = 0;
     let lastDraw = 0;
@@ -927,8 +948,19 @@ export function ClayRobot({
 
       let armL = ARM_REST,
         armR = ARM_REST;
+      let swingL = 0,
+        swingR = 0;
       let extL = 0,
         extR = 0;
+      // Waddle gait tied directly to actual movement speed
+      const gs = Math.sin(gait);
+      lift += walkAmt * 0.06 * Math.abs(gs);
+      const roll = -walkAmt * 0.08 * gs;
+      const liftL = walkAmt * 0.17 * Math.max(0, gs);
+      const liftR = walkAmt * 0.17 * Math.max(0, -gs);
+      swingL = walkAmt * 0.5 * gs;
+      swingR = -swingL;
+
       if (waveAt >= 0) {
         const w = clock - waveAt;
         const up = waveUp(w);
@@ -936,9 +968,11 @@ export function ClayRobot({
         const raise = ARM_REST + (WAVE_RAISE - ARM_REST) * up + sway;
         if (waveSide > 0) {
           armR = raise;
+          swingR *= 1 - up;
           extR = up;
         } else {
           armL = raise;
+          swingL *= 1 - up;
           extL = up;
         }
         joy = Math.max(joy, up);
@@ -959,7 +993,7 @@ export function ClayRobot({
       const hy = yaw.x - bodyYaw.x;
       mul3(rotY(hy, tA), rotX(-pitch.x, tB), tmp);
       mul3(tmp, rotZ(HEAD_ROLL * hy, tA), mHead);
-      rotY(bodyYaw.x, mBody);
+      mul3(rotY(bodyYaw.x, tA), rotZ(roll, tB), mBody);
 
       const az = (DEFAULT_ADVANCED.sunAngle * Math.PI) / 180;
       const el = (DEFAULT_ADVANCED.sunElevation * Math.PI) / 180;
@@ -1021,8 +1055,8 @@ export function ClayRobot({
       g.uniform3f(uni.uEyeCol, eyes[0], eyes[1], eyes[2]);
       g.uniform1f(uni.uGlow, p.eyeGlow);
       g.uniform1f(uni.uWalkX, 0);
-      g.uniform2f(uni.uFeet, 0, 0);
-      g.uniform4f(uni.uArms, armL, 0, armR, 0);
+      g.uniform2f(uni.uFeet, liftL, liftR);
+      g.uniform4f(uni.uArms, armL, swingL, armR, swingR);
       g.uniform2f(uni.uArmExt, extL, extR);
       if (extL + extR > 0) g.uniform4f(uni.uBodyBox, 1.48, 3.0, 1.55, 0.9);
       else g.uniform4f(uni.uBodyBox, 1.05, 1.45, 1.12, 0.85);
@@ -1066,18 +1100,78 @@ export function ClayRobot({
       }
 
       const active = ptrInPage || clock < touchUntil;
-      if ((ptrNew || scrolled) && ptrSeen) {
-        const r = host!.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) {
-          ptrU = (ptrX - r.left) / r.width;
-          ptrV = (ptrY - r.top) / r.height;
+      const canFollow = p.followCursor && followEnabled && !rm;
+      const follower = followRefLatest.current?.current;
+
+      // Update cursor-follow goal position (sits softly beside-below cursor, never blocks clicking)
+      if (canFollow && follower) {
+        const maxX = Math.max(12, window.innerWidth - layoutW - 12);
+        const maxY = Math.max(66, window.innerHeight - layoutH - 12);
+        if (active && ptrSeen) {
+          const preferRight = ptrX + 26 + layoutW <= window.innerWidth - 12;
+          goalX = Math.max(12, Math.min(maxX, preferRight ? ptrX + 26 : ptrX - layoutW - 22));
+          goalY = Math.max(66, Math.min(maxY, ptrY + 20));
+        } else if (clock - lastActive > 6) {
+          // Rest gently in the bottom-left corner when cursor leaves window
+          goalX = 20;
+          goalY = maxY;
         }
-        ptrNew = false;
-        scrolled = false;
+        const errX = goalX - posX;
+        const errY = goalY - posY;
+        const moving =
+          Math.abs(errX) > 0.6 ||
+          Math.abs(errY) > 0.6 ||
+          Math.hypot(vx, vy) > 2;
+
+        if (moving) {
+          const damp = Math.min(1, dt * 6.5);
+          vx += (errX * 4.4 - vx) * damp;
+          vy += (errY * 4.4 - vy) * damp;
+          const spd = Math.hypot(vx, vy);
+          const maxSpd = 380;
+          if (spd > maxSpd) {
+            vx = (vx / spd) * maxSpd;
+            vy = (vy / spd) * maxSpd;
+          }
+          posX = Math.max(8, Math.min(maxX + 4, posX + vx * dt));
+          posY = Math.max(60, Math.min(maxY + 4, posY + vy * dt));
+          gait = (gait + (Math.hypot(vx, vy) * dt) / 10) % (Math.PI * 2);
+          const targetWalk = Math.min(1, Math.hypot(vx, vy) / 85);
+          walkAmt += (targetWalk - walkAmt) * Math.min(1, dt * 9);
+        } else {
+          posX = goalX;
+          posY = goalY;
+          vx = 0;
+          vy = 0;
+          walkAmt += (0 - walkAmt) * Math.min(1, dt * 10);
+          if (walkAmt < 0.01) walkAmt = 0;
+        }
+
+        const ft = `translate3d(${posX.toFixed(1)}px, ${posY.toFixed(1)}px, 0)`;
+        if (ft !== lastFollowTransform) {
+          lastFollowTransform = ft;
+          follower.style.transform = ft;
+        }
       }
 
       if (active && ptrSeen) {
-        aimAt(ptrU, ptrV);
+        if (canFollow && follower) {
+          // Compute exact relative angle from robot center to cursor tip
+          ptrU = (ptrX - posX) / Math.max(1, layoutW);
+          ptrV = (ptrY - posY) / Math.max(1, layoutH);
+          aimAt(ptrU, ptrV);
+        } else {
+          if ((ptrNew || scrolled) && ptrSeen) {
+            const r = host!.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) {
+              ptrU = (ptrX - r.left) / r.width;
+              ptrV = (ptrY - r.top) / r.height;
+            }
+            ptrNew = false;
+            scrolled = false;
+          }
+          aimAt(ptrU, ptrV);
+        }
         nextGlance = clock + 2.5;
         if (!wasActive && clock - lastActive > 5 && dropDone) startWave(1);
         lastActive = clock;
@@ -1103,12 +1197,15 @@ export function ClayRobot({
         blinkAt = -1;
       }
 
-      const faceT = tYaw * BODY_SHARE;
+      const walkTurn = Math.abs(vx) > 6 ? Math.sign(vx) * 0.42 * walkAmt : 0;
+      const faceT = tYaw * BODY_SHARE + walkTurn;
       const busy =
         dirty ||
         springBusy(yaw, tYaw) ||
         springBusy(pitch, tPitch) ||
         springBusy(bodyYaw, faceT) ||
+        walkAmt > 0.01 ||
+        Math.hypot(vx, vy) > 2 ||
         waveAt >= 0 ||
         springBusy(eyeX, tEyeX) ||
         springBusy(eyeY, tEyeY) ||
@@ -1154,6 +1251,15 @@ export function ClayRobot({
       if (!e) return;
       layoutW = Math.max(1, e.contentRect.width);
       layoutH = Math.max(1, e.contentRect.height);
+      followEnabled = isDesktopFollow();
+      const fw = followRefLatest.current?.current;
+      if (!followEnabled && fw) {
+        fw.style.left = '';
+        fw.style.top = '';
+        fw.style.bottom = '';
+        fw.style.transform = '';
+        lastFollowTransform = '';
+      }
       needResize = true;
       wake();
     });
@@ -1198,6 +1304,15 @@ export function ClayRobot({
       record(e);
       if (e.pointerType === 'touch') touchUntil = clock + 1.5;
       if (reduceMotion || (dropAt >= 0 && !dropDone)) return;
+      // Trigger hop when tapping directly on the robot without blocking clicks behind it
+      const hitX = propsRef.current.followCursor && followEnabled ? posX : host!.getBoundingClientRect().left;
+      const hitY = propsRef.current.followCursor && followEnabled ? posY : host!.getBoundingClientRect().top;
+      const inside =
+        e.clientX >= hitX &&
+        e.clientX <= hitX + layoutW &&
+        e.clientY >= hitY &&
+        e.clientY <= hitY + layoutH;
+      if (!inside) return;
       const h = hopAt >= 0 ? clock - hopAt : 1e9;
       if (h > HOP_CROUCH + HOP_AIR) hopAt = clock;
       joyAt = clock;
@@ -1210,7 +1325,7 @@ export function ClayRobot({
     document.addEventListener('mouseout', onDocLeave);
     window.addEventListener('blur', onBlur);
     window.addEventListener('scroll', onScroll, { passive: true });
-    host.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointerdown', onDown, { passive: true });
 
     const onLost = (ev: Event) => {
       ev.preventDefault();
@@ -1228,6 +1343,21 @@ export function ClayRobot({
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
 
+    // Seed initial position cleanly on desktop so there is zero jump before first mouse move
+    const seedFollower = followRefLatest.current?.current;
+    if (propsRef.current.followCursor && followEnabled && seedFollower) {
+      const initY = Math.max(66, window.innerHeight - (host.clientHeight || 68) - 16);
+      posX = 20;
+      posY = initY;
+      goalX = posX;
+      goalY = posY;
+      seedFollower.style.left = '0px';
+      seedFollower.style.top = '0px';
+      seedFollower.style.bottom = 'auto';
+      lastFollowTransform = `translate3d(${posX.toFixed(1)}px, ${posY.toFixed(1)}px, 0)`;
+      seedFollower.style.transform = lastFollowTransform;
+    }
+
     raf = requestAnimationFrame(loop);
 
     return () => {
@@ -1241,7 +1371,7 @@ export function ClayRobot({
       document.removeEventListener('mouseout', onDocLeave);
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('scroll', onScroll);
-      host.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       if (gl) {
@@ -1289,12 +1419,14 @@ export function ClayRobot({
 }
 
 /**
- * Tiny fixed monochrome ClayRobot companion floating in the bottom-left corner,
- * automatically tuned to complement light & dark editorial palettes.
+ * Tiny monochrome ClayRobot companion that follows the cursor smoothly across
+ * the screen on desktop (with stepping waddle gait and 100% click-through) and
+ * sits neatly in the top-left corner on touch devices.
  */
 export function ClayRobotCompanion() {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   // Aesthetic matte monochrome porcelain (dark mode) & matte ceramic slate (light mode)
   const palette = isDark
@@ -1313,8 +1445,9 @@ export function ClayRobotCompanion() {
 
   return (
     <div
+      ref={wrapRef}
       aria-hidden="false"
-      className="pointer-events-auto fixed left-2 top-[62px] z-30 h-[48px] w-[64px] sm:bottom-3.5 sm:left-4 sm:top-auto sm:h-[64px] sm:w-[84px] lg:bottom-4 lg:left-5 lg:h-[68px] lg:w-[90px]"
+      className="pointer-events-none fixed left-2 top-[62px] z-[65] h-[48px] w-[64px] sm:bottom-3.5 sm:left-4 sm:top-auto sm:h-[64px] sm:w-[84px] lg:h-[68px] lg:w-[90px]"
     >
       <ClayRobot
         colors={palette.colors}
@@ -1328,6 +1461,8 @@ export function ClayRobotCompanion() {
         blink
         glance={5}
         transparent
+        followCursor
+        followRef={wrapRef}
       />
     </div>
   );
