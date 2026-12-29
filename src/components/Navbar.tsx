@@ -177,8 +177,8 @@ export function Navbar() {
         className="fixed left-1/2 top-3 z-[60] -translate-x-1/2 sm:top-3.5"
       >
         <div
-          style={{ borderRadius: menuOpen ? 26 : 9999 }}
-          className={`relative overflow-hidden transition-[width,padding,background-color,border-color,box-shadow,border-radius] duration-[480ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          style={{ borderRadius: menuOpen ? 24 : 21 }}
+          className={`relative overflow-hidden transition-[width,padding,border-color,box-shadow,border-radius] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
             menuOpen
               ? isDark
                 ? 'w-[min(256px,calc(100vw-32px))] border border-white/10 bg-[#17171d] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.58)]'
