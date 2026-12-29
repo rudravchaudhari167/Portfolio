@@ -81,20 +81,25 @@ export function Hero() {
         className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[var(--rule)] pt-5 sm:grid-cols-4 sm:gap-y-5 sm:pt-6"
       >
         {HERO_STATS.map((stat, idx) => {
-          const isSlowStat = stat.label === 'Projects' || stat.label === 'Certificates';
-          const duration =
-            stat.label === 'Projects'
-              ? 2400
-              : stat.label === 'Certificates'
-                ? 2600
-                : 1350 + idx * 140;
+          const durationByLabel: Record<string, number> = {
+            Projects: 3800,
+            Certificates: 4200,
+            LeetCode: 3600,
+            'Core Stack': 3200,
+          };
+          const easeByLabel: Record<string, number> = {
+            Projects: 1.35,
+            Certificates: 1.5,
+            LeetCode: 2.0,
+            'Core Stack': 2.0,
+          };
           return (
             <div key={stat.label} className="flex flex-col items-center gap-1 text-center">
               <CountUpNumber
                 value={stat.value}
-                duration={duration}
-                delay={60 + idx * 60}
-                easePower={isSlowStat ? 1.8 : 3.6}
+                duration={durationByLabel[stat.label] ?? 3400}
+                delay={120 + idx * 80}
+                easePower={easeByLabel[stat.label] ?? 2.0}
                 className="font-sans text-[clamp(1.25rem,2.4vw,1.65rem)] font-medium tracking-[-0.03em] text-[var(--ink)]"
               />
               <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
