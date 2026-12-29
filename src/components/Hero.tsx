@@ -1,110 +1,48 @@
-import { useRef } from 'react';
-import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowDownRight, Download } from 'lucide-react';
 import { HERO_STATS, PROFILE, RESUMES } from '../data/portfolioData';
+import { FadeUp, LineReveal } from './TextReveal';
 import { CountUpNumber } from './CountUpNumber';
 
 export function Hero() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-
-  // Spring-damped scroll progress for buttery inertial split parting
-  const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 28,
-    mass: 0.45,
-    restDelta: 0.0005,
-  });
-
-  // Live scroll-driven split parting (sharp text at all times, reverses smoothly on scroll up)
-  const topWordX = useTransform(smoothScroll, [0, 0.85], reduced ? ['0%', '0%'] : ['0%', '-22%']);
-  const bottomWordX = useTransform(smoothScroll, [0, 0.85], reduced ? ['0%', '0%'] : ['0%', '22%']);
-  const wordOpacity = useTransform(smoothScroll, [0, 0.72], reduced ? [1, 1] : [1, 0]);
-  const cardY = useTransform(smoothScroll, [0, 0.8], reduced ? [0, 0] : [0, -48]);
-  const metaOpacity = useTransform(smoothScroll, [0, 0.55], reduced ? [1, 1] : [1, 0]);
-
   return (
     <section
-      ref={sectionRef}
       id="top"
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip bg-[var(--bg)] px-4 pb-5 pt-16 sm:px-6 sm:pb-6 sm:pt-20 lg:px-10"
+      className="relative flex min-h-[100svh] flex-col justify-between bg-[var(--bg)] px-4 pb-6 pt-20 sm:px-6 sm:pb-12 sm:pt-28 lg:px-10"
     >
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center justify-center py-2 sm:py-4">
-        {/* Editorial Split Intro Composition */}
-        <h1 className="sr-only">Rudra Chaudhari — Developer</h1>
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center justify-center py-4 text-center sm:py-12">
+        {/* Eyebrow row */}
+        <FadeUp
+          immediate
+          className="mb-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:mb-6"
+        >
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)] sm:text-[11.5px]">
+            B.Tech CSE · DYPIU Pune
+          </span>
+        </FadeUp>
 
-        <div className="relative flex w-full flex-col items-center justify-center">
-          {/* Upper row: Flanking label + Name */}
-          <motion.div
-            style={{ opacity: metaOpacity, y: cardY }}
-            className="mb-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:mb-5 sm:gap-x-4"
-          >
-            <motion.span
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.95, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--ink-secondary)] sm:text-[11.5px] lg:text-[12.5px]"
-            >
-              I&apos;m a
-            </motion.span>
-            <span aria-hidden="true" className="h-px w-6 bg-[var(--rule-strong)] sm:w-8" />
-            <motion.span
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.95, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-              className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--ink)] sm:text-[11.5px] lg:text-[12.5px]"
-            >
-              Rudra Chaudhari{' '}
-              <span className="hidden text-[var(--ink-muted)] sm:inline">// DYPIU</span>
-            </motion.span>
-          </motion.div>
-
-          {/* Giant Split Display Typography (razor-sharp, zero blur) */}
-          <div className="flex w-full flex-col items-center justify-center font-sans font-normal uppercase tracking-[-0.045em] text-[var(--ink)]">
-            <motion.div
-              initial={{ opacity: 0, x: -48 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.95, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full text-center"
-            >
-              <motion.div
-                style={{ x: topWordX, opacity: wordOpacity }}
-                className="inline-block select-none pr-[14vw] text-[clamp(3.15rem,11.8vw,9rem)] leading-[0.86] sm:pr-[16vw]"
-              >
-                DEVEL
-              </motion.div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 48 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.95, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-              className="-mt-[0.06em] w-full text-center"
-            >
-              <motion.div
-                style={{ x: bottomWordX, opacity: wordOpacity }}
-                className="inline-block select-none pl-[18vw] text-[clamp(3.15rem,11.8vw,9rem)] leading-[0.86] sm:pl-[22vw]"
-              >
-                OPER
-              </motion.div>
-            </motion.div>
-          </div>
-        </div>
+        {/* Primary Display Headline with minimal baseline reveal */}
+        <h1 className="mx-auto max-w-[820px] font-sans text-[clamp(2rem,5.2vw,4.5rem)] font-normal leading-[1.02] tracking-[-0.04em] text-[var(--ink)]">
+          <LineReveal immediate delay={0.04}>
+            Software that
+          </LineReveal>
+          <LineReveal immediate delay={0.12}>
+            stays{' '}
+            <span className="font-serif italic font-normal tracking-[-0.02em] text-[var(--ink)]">
+              dependable.
+            </span>
+          </LineReveal>
+        </h1>
 
         {/* Sub-copy + Actions */}
         <motion.div
-          style={{ opacity: metaOpacity }}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-5 flex w-full flex-col items-center gap-4 sm:mt-7 sm:gap-5"
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 'some' }}
+          transition={{ duration: 0.68, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-6 flex w-full flex-col items-center gap-5 border-t border-[var(--rule)] pt-6 sm:mt-10 sm:gap-6 sm:pt-8"
         >
-          <p className="max-w-[560px] text-center font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-secondary)] sm:text-[12px]">
+          <p className="max-w-[540px] text-[15px] leading-[1.64] text-[var(--ink-secondary)] sm:text-[16.5px] sm:leading-[1.68]">
             {PROFILE.heroSummary}
           </p>
 
@@ -136,11 +74,11 @@ export function Hero() {
 
       {/* Bottom Hairline Stats Strip */}
       <motion.div
-        initial={{ opacity: 0, y: 14 }}
+        initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: false, amount: 'some' }}
-        transition={{ duration: 0.78, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-        className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[var(--rule)] pt-4 sm:grid-cols-4 sm:gap-y-4 sm:pt-5"
+        transition={{ duration: 0.68, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+        className="mx-auto grid w-full max-w-[1440px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[var(--rule)] pt-5 sm:grid-cols-4 sm:gap-y-5 sm:pt-6"
       >
         {HERO_STATS.map((stat, idx) => {
           const isSlowStat = stat.label === 'Projects' || stat.label === 'Certificates';
