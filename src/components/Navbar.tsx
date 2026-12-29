@@ -178,17 +178,17 @@ export function Navbar() {
       >
         <div
           style={{ borderRadius: menuOpen ? 24 : 21 }}
-          className={`relative overflow-hidden transition-[width,padding,border-color,box-shadow,border-radius] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`relative overflow-hidden transition-[width,padding,border-color,box-shadow,border-radius] duration-[680ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
             menuOpen
               ? isDark
-                ? 'w-[min(256px,calc(100vw-32px))] border border-white/10 bg-[#17171d] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.58)]'
-                : 'w-[min(256px,calc(100vw-32px))] border border-black/[0.06] bg-[#e1e1e3] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.16)]'
+                ? 'w-[min(276px,calc(100vw-24px))] max-h-[calc(100svh-28px)] overflow-y-auto border border-white/10 bg-[#17171d] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.58)] sm:w-[272px] lg:w-[280px]'
+                : 'w-[min(276px,calc(100vw-24px))] max-h-[calc(100svh-28px)] overflow-y-auto border border-black/[0.06] bg-[#e1e1e3] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.16)] sm:w-[272px] lg:w-[280px]'
               : 'w-[184px] border border-transparent bg-transparent p-0 shadow-none sm:w-[202px]'
           }`}
         >
           {/* Compact Pill Header Bar (Menu/Close + Theme Icon + Live Scroll %) */}
           <div
-            className={`flex h-[42px] w-full items-center justify-between gap-2 rounded-full pl-3.5 pr-1.5 transition-[background-color,color,box-shadow] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`flex h-[42px] w-full items-center justify-between gap-2 rounded-full pl-3.5 pr-1.5 transition-[background-color,color,box-shadow] duration-[540ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isDark
                 ? 'bg-[#f4f4f6] text-[#0d0d10] shadow-[0_8px_28px_rgba(0,0,0,0.45)]'
                 : 'bg-[#0d0d10] text-white shadow-[0_8px_28px_rgba(0,0,0,0.16)]'
@@ -202,30 +202,30 @@ export function Navbar() {
               aria-expanded={menuOpen}
               aria-controls="floating-island-menu"
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="group inline-flex h-[32px] items-center gap-2.5 pr-1 text-[13px] font-medium tracking-[-0.01em] cursor-pointer touch-manipulation focus-visible:outline-offset-2"
+              className="group inline-flex h-[32px] items-center gap-2.5 pr-1 text-[13px] font-medium tracking-[-0.01em] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.95] cursor-pointer touch-manipulation focus-visible:outline-offset-2"
             >
               <span className="relative flex h-3.5 w-3.5 items-center justify-center" aria-hidden="true">
                 <span
-                  className={`absolute h-[1.5px] w-3.5 rounded-full bg-current transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  className={`absolute h-[1.5px] w-3.5 rounded-full bg-current transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     menuOpen ? 'translate-y-0 rotate-45' : '-translate-y-[3px] rotate-0'
                   }`}
                 />
                 <span
-                  className={`absolute h-[1.5px] w-3.5 rounded-full bg-current transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  className={`absolute h-[1.5px] w-3.5 rounded-full bg-current transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     menuOpen ? 'translate-y-0 -rotate-45' : 'translate-y-[3px] rotate-0'
                   }`}
                 />
               </span>
               <span className="relative inline-grid overflow-hidden">
                 <span
-                  className={`col-start-1 row-start-1 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  className={`col-start-1 row-start-1 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     menuOpen ? '-translate-y-full opacity-0' : 'translate-y-0 opacity-100'
                   }`}
                 >
                   Menu
                 </span>
                 <span
-                  className={`col-start-1 row-start-1 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  className={`col-start-1 row-start-1 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     menuOpen ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
                   }`}
                 >
@@ -279,30 +279,34 @@ export function Navbar() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.42, ease: SILK_EASE }}
+                transition={{ duration: 0.66, ease: SILK_EASE }}
                 className="overflow-hidden"
               >
                 <div className="px-3 pb-3 pt-4">
                   {/* Primary Sections */}
-                  <p
+                  <motion.p
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ delay: 0.06, duration: 0.44, ease: SILK_EASE }}
                     className={`mb-2 text-[10.5px] font-medium tracking-[0.04em] ${
                       isDark ? 'text-white/40' : 'text-black/40'
                     }`}
                   >
                     Menu
-                  </p>
+                  </motion.p>
                   <ul className="flex flex-col gap-0.5">
                     {NAV_LINKS.map((link, i) => {
                       const isActive = activeSection === link.href.slice(1);
                       return (
                         <motion.li
                           key={link.href}
-                          initial={{ opacity: 0, y: 10 }}
+                          initial={{ opacity: 0, y: 12 }}
                           animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: 4 }}
+                          exit={{ opacity: 0, y: 6 }}
                           transition={{
-                            delay: 0.04 + i * 0.032,
-                            duration: 0.36,
+                            delay: 0.08 + i * 0.055,
+                            duration: 0.56,
                             ease: SILK_EASE,
                           }}
                         >
@@ -335,6 +339,12 @@ export function Navbar() {
                   </ul>
 
                   {/* Resources */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ delay: 0.28, duration: 0.52, ease: SILK_EASE }}
+                  >
                   <div
                     className={`my-3.5 border-t ${
                       isDark ? 'border-white/10' : 'border-black/10'
@@ -390,8 +400,15 @@ export function Navbar() {
                       </a>
                     </li>
                   </ul>
+                  </motion.div>
 
                   {/* Social */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ delay: 0.38, duration: 0.52, ease: SILK_EASE }}
+                  >
                   <div
                     className={`my-3.5 border-t ${
                       isDark ? 'border-white/10' : 'border-black/10'
@@ -448,6 +465,7 @@ export function Navbar() {
                       </a>
                     </li>
                   </ul>
+                  </motion.div>
                 </div>
               </motion.nav>
             )}
