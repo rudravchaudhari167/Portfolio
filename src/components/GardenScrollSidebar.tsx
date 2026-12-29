@@ -399,7 +399,7 @@ function drawBee(
   ctx.restore();
 }
 
-export function GardenScrollSidebar() {
+export function GardenScrollSidebar({ hidden = false }: { hidden?: boolean }) {
   const { theme } = useTheme();
   const themeRef = useRef(theme);
   themeRef.current = theme;
@@ -698,7 +698,9 @@ export function GardenScrollSidebar() {
     <aside
       aria-label="Scroll progress garden"
       style={{ contain: 'layout style', transform: 'translate3d(0, -50%, 0)' }}
-      className="pointer-events-none fixed right-0.5 top-[56%] z-30 flex w-[54px] flex-col items-end sm:right-1.5 sm:w-[70px] xl:right-2 xl:w-[92px]"
+      className={`pointer-events-none fixed right-0.5 top-[56%] z-30 flex w-[54px] flex-col items-end transition-opacity duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] sm:right-1.5 sm:w-[70px] xl:right-2 xl:w-[92px] ${
+        hidden ? 'opacity-0' : 'opacity-100'
+      }`}
     >
       {/* Top tiny label aligned cleanly over the right-edge stem line */}
       <span className="mb-1 rounded-full bg-[var(--bg)]/90 px-1 font-mono text-[7.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)] sm:text-[8.5px] xl:mb-2 xl:bg-transparent xl:px-0 xl:pr-0.5 xl:text-[9.5px] xl:tracking-[0.16em] xl:opacity-80">

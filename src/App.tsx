@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { PullCordSwitch } from './components/PullCordSwitch';
@@ -18,6 +18,8 @@ import { ResumeSection } from './components/ResumeSection';
 import { ContactFooter } from './components/ContactFooter';
 
 export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
@@ -31,7 +33,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}>
       <ThemeProvider>
-        <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+        <div className="min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--ink)]">
           <a
             href="#work"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-full focus:bg-[var(--accent-btn-bg)] focus:px-4 focus:py-2 focus:text-sm focus:text-[var(--accent-btn-fg)]"
@@ -44,17 +46,24 @@ export default function App() {
           <ButtonRipple />
           <PullCordSwitch />
           <ClayRobotCompanion />
-          <GardenScrollSidebar />
-          <Navbar />
-          <main>
-            <Hero />
-            <ProjectsSection />
-            <AboutSection />
-            <SkillsSection />
-            <CertificatesSection />
-            <ResumeSection />
-          </main>
-          <ContactFooter />
+          <GardenScrollSidebar hidden={menuOpen} />
+          <Navbar open={menuOpen} onOpenChange={setMenuOpen} />
+          {/* Smoothly shifts page left in lockstep with the right-hand split drawer on md+ */}
+          <div
+            className={`transition-transform duration-[680ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              menuOpen ? 'md:-translate-x-[25vw]' : 'translate-x-0'
+            }`}
+          >
+            <main>
+              <Hero />
+              <ProjectsSection />
+              <AboutSection />
+              <SkillsSection />
+              <CertificatesSection />
+              <ResumeSection />
+            </main>
+            <ContactFooter />
+          </div>
         </div>
       </ThemeProvider>
     </MotionConfig>

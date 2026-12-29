@@ -94,11 +94,23 @@ function DotCrossIcon({ open }: { open: boolean }) {
   );
 }
 
-export function Navbar() {
+export function Navbar({
+  open: controlledOpen,
+  onOpenChange,
+}: {
+  open?: boolean;
+  onOpenChange?: (next: boolean) => void;
+}) {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const menuOpen = controlledOpen ?? internalOpen;
+  const setMenuOpen = (val: boolean | ((prev: boolean) => boolean)) => {
+    const next = typeof val === 'function' ? val(menuOpen) : val;
+    if (onOpenChange) onOpenChange(next);
+    else setInternalOpen(next);
+  };
   const [activeSection, setActiveSection] = useState('');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
@@ -186,6 +198,7 @@ export function Navbar() {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKeyDown);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [menuOpen]);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
