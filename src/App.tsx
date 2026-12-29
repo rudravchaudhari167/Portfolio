@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { PullCordSwitch } from './components/PullCordSwitch';
+import { ClayRobotCompanion } from './components/ClayRobot';
 import { Preloader } from './components/Preloader';
 import { GardenScrollSidebar } from './components/GardenScrollSidebar';
 import { ClickEffects } from './components/ClickEffects';
@@ -42,6 +43,7 @@ export default function App() {
           <ClickEffects />
           <ButtonRipple />
           <PullCordSwitch />
+          <ClayRobotCompanion />
           <GardenScrollSidebar />
           <Navbar />
           <main>
