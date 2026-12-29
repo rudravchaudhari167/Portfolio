@@ -2,22 +2,18 @@ import { useRef } from 'react';
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion';
 import { ArrowDownRight, Download } from 'lucide-react';
 import { HERO_STATS, PROFILE, RESUMES } from '../data/portfolioData';
-import { useTheme } from '../context/ThemeContext';
 import { CountUpNumber } from './CountUpNumber';
-import { VectorWordmark } from './VectorWordmark';
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
   });
 
-  // Spring-damped scroll progress for buttery inertial parallax
+  // Spring-damped scroll progress for buttery inertial split parting
   const smoothScroll = useSpring(scrollYProgress, {
     stiffness: 110,
     damping: 28,
@@ -25,9 +21,10 @@ export function Hero() {
     restDelta: 0.0005,
   });
 
-  // Live scroll-driven lift/fade while keeping WebGL canvas crisp & responsive
-  const wordOpacity = useTransform(smoothScroll, [0, 0.78], reduced ? [1, 1] : [1, 0]);
-  const wordY = useTransform(smoothScroll, [0, 0.85], reduced ? [0, 0] : [0, -36]);
+  // Live scroll-driven split parting (sharp text at all times, reverses smoothly on scroll up)
+  const topWordX = useTransform(smoothScroll, [0, 0.85], reduced ? ['0%', '0%'] : ['0%', '-22%']);
+  const bottomWordX = useTransform(smoothScroll, [0, 0.85], reduced ? ['0%', '0%'] : ['0%', '22%']);
+  const wordOpacity = useTransform(smoothScroll, [0, 0.72], reduced ? [1, 1] : [1, 0]);
   const cardY = useTransform(smoothScroll, [0, 0.8], reduced ? [0, 0] : [0, -48]);
   const metaOpacity = useTransform(smoothScroll, [0, 0.55], reduced ? [1, 1] : [1, 0]);
 
@@ -67,30 +64,36 @@ export function Hero() {
             </motion.span>
           </motion.div>
 
-          {/* Interactive WebGL Vector Wordmark */}
-          <motion.div
-            style={{ opacity: wordOpacity, y: wordY }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-[1320px] will-change-transform"
-          >
-            <VectorWordmark
-              text="DEVELOPER"
-              fontFamily="Inter, system-ui, sans-serif"
-              fontWeight={800}
-              letterSpacing="-0.03em"
-              textColor={isDark ? '#FFFFFF' : '#141418'}
-              shade={isDark ? '#C8C8D2' : '#52525B'}
-              accent={isDark ? 'rgba(255,255,255,0.48)' : 'rgba(29,29,31,0.42)'}
-              reach={260}
-              speed={46}
-              damping={58}
-              spread={26}
-              showLabels
-              className="h-[150px] sm:h-[220px] lg:h-[280px]"
-            />
-          </motion.div>
+          {/* Giant Split Display Typography (razor-sharp, zero blur) */}
+          <div className="flex w-full flex-col items-center justify-center font-sans font-normal uppercase tracking-[-0.045em] text-[var(--ink)]">
+            <motion.div
+              initial={{ opacity: 0, x: -48 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.95, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full text-center"
+            >
+              <motion.div
+                style={{ x: topWordX, opacity: wordOpacity }}
+                className="inline-block select-none pr-[14vw] text-[clamp(3.15rem,11.8vw,9rem)] leading-[0.86] sm:pr-[16vw]"
+              >
+                DEVEL
+              </motion.div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 48 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.95, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+              className="-mt-[0.06em] w-full text-center"
+            >
+              <motion.div
+                style={{ x: bottomWordX, opacity: wordOpacity }}
+                className="inline-block select-none pl-[18vw] text-[clamp(3.15rem,11.8vw,9rem)] leading-[0.86] sm:pl-[22vw]"
+              >
+                OPER
+              </motion.div>
+            </motion.div>
+          </div>
         </div>
 
         {/* Sub-copy + Actions */}
