@@ -290,12 +290,12 @@ export function Navbar({
             initial={{ opacity: 0 }}
             animate={{
               opacity: 1,
-              transition: { duration: 0.45, ease: FOLDER_ENTER_EASE },
+              transition: { duration: 0.35, ease: FOLDER_ENTER_EASE },
             }}
             exit={{
               opacity: 0,
               pointerEvents: 'none',
-              transition: { duration: 0.75, delay: 1.05, ease: FOLDER_EXIT_EASE },
+              transition: { duration: 0.56, delay: 0.76, ease: FOLDER_EXIT_EASE },
             }}
             className="fixed inset-0 z-[60] flex flex-col justify-between overflow-hidden bg-[var(--bg)] pt-[64px] sm:pt-[70px]"
           >
@@ -324,16 +324,16 @@ export function Navbar({
                       animate={{
                         y: 0,
                         transition: {
-                          duration: 1.15,
-                          delay: 0.06 + i * 0.13,
+                          duration: 0.85,
+                          delay: 0.04 + i * 0.095,
                           ease: FOLDER_ENTER_EASE,
                         },
                       }}
                       exit={{
                         y: '105vh',
                         transition: {
-                          duration: 1.15,
-                          delay: 0.06 + (BANDS.length - 1 - i) * 0.13,
+                          duration: 0.85,
+                          delay: 0.04 + (BANDS.length - 1 - i) * 0.095,
                           ease: FOLDER_EXIT_EASE,
                         },
                       }}
@@ -460,8 +460,8 @@ export function Navbar({
                   y: 0,
                   opacity: 1,
                   transition: {
-                    duration: 0.6,
-                    delay: 1.25,
+                    duration: 0.48,
+                    delay: 0.88,
                     ease: FOLDER_ENTER_EASE,
                   },
                 }}
@@ -469,7 +469,7 @@ export function Navbar({
                   y: 32,
                   opacity: 0,
                   transition: {
-                    duration: 0.4,
+                    duration: 0.3,
                     delay: 0,
                     ease: FOLDER_EXIT_EASE,
                   },
