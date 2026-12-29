@@ -1,68 +1,51 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
-import { ArrowUpRight, Download, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Moon, Sun } from 'lucide-react';
 import { NAV_LINKS, PROFILE, RESUMES } from '../data/portfolioData';
-import { ScribbleLoopNav } from './ScribbleLoopNav';
+import { useTheme } from '../context/ThemeContext';
 import { smoothScrollTo } from './SmoothScroll';
 
-function usePuneTime() {
-  const [time, setTime] = useState('');
+const SILK_EASE = [0.16, 1, 0.3, 1] as const;
 
-  useEffect(() => {
-    const update = () => {
-      try {
-        const formatted = new Intl.DateTimeFormat('en-IN', {
-          timeZone: PROFILE.timezone,
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-        }).format(new Date());
-        setTime(formatted);
-      } catch {
-        setTime('');
-      }
-    };
-    update();
-    const id = window.setInterval(update, 30000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  return time;
+function WaveLabel({ text }: { text: string }) {
+  return (
+    <span className="inline-flex">
+      {Array.from(text).map((char, i) => (
+        <span
+          key={i}
+          style={{ transitionDelay: `${Math.min(i, 14) * 16}ms` }}
+          className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-[2.5px]"
+        >
+          {char === ' ' ? '\u00A0' : char}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 export function Navbar() {
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
+
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('');
-  const puneTime = usePuneTime();
+  const pctRef = useRef<HTMLSpanElement>(null);
+  const pillWrapRef = useRef<HTMLDivElement>(null);
 
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 28,
-    mass: 0.4,
-    restDelta: 0.0005,
-  });
-
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 18);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
+  // Zero-re-render live scroll percentage & active section tracker (cached layout bounds)
   useEffect(() => {
     const ids = NAV_LINKS.map((l) => l.href.slice(1));
     let raf = 0;
     let docHeight = 0;
     let vh = window.innerHeight;
+    let maxScroll = 1;
+    let lastPct = '';
     let sections: { id: string; top: number; bottom: number }[] = [];
 
-    const measureSections = () => {
+    const measure = () => {
       vh = window.innerHeight;
       docHeight = document.documentElement.scrollHeight;
+      maxScroll = Math.max(1, docHeight - vh);
       sections = ids.map((id) => {
         const el = document.getElementById(id);
         if (!el) return { id, top: Infinity, bottom: Infinity };
@@ -72,20 +55,27 @@ export function Navbar() {
       });
     };
 
-    const updateActive = () => {
+    const update = () => {
       raf = 0;
       const scrollY = window.scrollY;
+
+      // Update % pill text directly (skips React re-render entirely during scroll)
+      const pct = Math.max(0, Math.min(100, Math.round((scrollY / maxScroll) * 100)));
+      const nextPct = `${pct}%`;
+      if (pctRef.current && nextPct !== lastPct) {
+        lastPct = nextPct;
+        pctRef.current.textContent = nextPct;
+      }
+
       const first = sections[0];
       if (!first || !Number.isFinite(first.top)) {
         setActiveSection('');
         return;
       }
-
       if (scrollY < 140 || first.top - scrollY > vh * 0.68) {
         setActiveSection('');
         return;
       }
-
       if (scrollY > 0 && scrollY + vh >= docHeight - 64) {
         setActiveSection(ids[ids.length - 1]);
         return;
@@ -102,21 +92,19 @@ export function Navbar() {
           current = s.id;
         }
       }
-
       setActiveSection(current);
     };
 
     const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(updateActive);
+      if (!raf) raf = requestAnimationFrame(update);
     };
-
     const onResize = () => {
-      measureSections();
+      measure();
       schedule();
     };
 
-    measureSections();
-    updateActive();
+    measure();
+    update();
     const ro = new ResizeObserver(onResize);
     ro.observe(document.documentElement);
     window.addEventListener('scroll', schedule, { passive: true });
@@ -129,243 +117,343 @@ export function Navbar() {
     };
   }, []);
 
+  // Close menu on outside click or Escape key
   useEffect(() => {
     if (!menuOpen) return;
-    document.body.style.overflow = 'hidden';
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (pillWrapRef.current && target && !pillWrapRef.current.contains(target)) {
+        setMenuOpen(false);
+      }
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenuOpen(false);
     };
+    document.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      document.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [menuOpen]);
 
-  const scrollToTop = () => {
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!href.startsWith('#')) return;
+    e.preventDefault();
+    const id = href.slice(1);
+    const dest = id === 'top' ? null : document.getElementById(id);
     setMenuOpen(false);
-    smoothScrollTo(0);
+    if (id === 'top') {
+      smoothScrollTo(0);
+      return;
+    }
+    if (dest) {
+      const top = Math.max(0, dest.getBoundingClientRect().top + window.scrollY - 56);
+      smoothScrollTo(top);
+    }
+  };
+
+  const handleThemeToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
   };
 
   return (
     <>
-      {/* 1px Scroll Progress Hairline */}
-      <motion.div
-        aria-hidden="true"
-        style={{ scaleX }}
-        className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[1.5px] origin-left bg-[var(--ink)]"
-      />
-
-      <header
-        style={{ transform: 'translate3d(0, 0, 0)' }}
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${menuOpen
-          ? 'bg-[#0f0f10] text-white border-b border-white/10'
-          : scrolled
-            ? 'bg-[var(--bg-header-scrolled)] border-b border-[var(--rule)]'
-            : 'bg-[var(--bg-header)] border-b border-[var(--rule-subtle)]'
-          }`}
+      {/* Minimal corner wordmark (compact RC on narrow mobile so center pill has generous room) */}
+      <a
+        href="#top"
+        onClick={(e) => handleNavClick(e, '#top')}
+        className="fixed left-4 top-4 z-[60] inline-flex h-[34px] items-center rounded-full px-1 text-[13.5px] font-medium tracking-[-0.02em] text-[var(--ink)] transition-opacity duration-300 hover:opacity-65 sm:left-6 sm:top-[18px] sm:text-[14px] lg:left-10"
+        aria-label="Rudra Chaudhari — back to top"
       >
-        {/* Reserve right space so the hanging pull-cord switch never overlaps controls */}
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between pl-4 pr-14 sm:pl-6 sm:pr-20 lg:pl-10 lg:pr-24 overflow-visible">
-          {/* Left: Brand + Location/Time on lg+, Location/Time on sm..md, Brand on mobile */}
-          <div className={`flex min-w-0 items-center gap-2.5 text-[13px] ${menuOpen ? 'text-white/70' : 'text-[var(--ink-secondary)]'}`}>
-            <a
-              href="#top"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToTop();
-              }}
-              className={`inline sm:hidden lg:inline font-sans text-[14px] lg:text-[14.5px] font-medium tracking-[-0.02em] whitespace-nowrap transition-opacity hover:opacity-65 ${menuOpen ? 'text-white' : 'text-[var(--ink)]'}`}
-            >
-              Rudra Chaudhari
-            </a>
-            <span className={`hidden xl:inline ${menuOpen ? 'text-white/25' : 'text-[var(--ink)]/20'}`} aria-hidden="true">
-              /
-            </span>
-            <span className="hidden sm:inline lg:hidden xl:inline font-normal whitespace-nowrap">
-              {PROFILE.location}
-            </span>
-            {puneTime && (
-              <>
-                <span className={`hidden md:inline lg:hidden 2xl:inline ${menuOpen ? 'text-white/25' : 'text-[var(--ink)]/20'}`} aria-hidden="true">
-                  /
-                </span>
-                <span className={`hidden md:inline lg:hidden 2xl:inline font-mono text-[12px] tabular-nums whitespace-nowrap ${menuOpen ? 'text-white/60' : 'text-[var(--ink-muted)]'}`}>
-                  {puneTime} IST
-                </span>
-              </>
-            )}
-          </div>
+        <span className="sm:hidden font-semibold tracking-[-0.03em]">RC</span>
+        <span className="hidden sm:inline">Rudra Chaudhari</span>
+      </a>
 
-          {/* Center: Wordmark (Tablet only; left-aligned on lg+ so ScribbleLoopNav has generous room) */}
-          <button
-            type="button"
-            data-no-ripple
-            onClick={scrollToTop}
-            className={`hidden sm:block lg:hidden absolute left-1/2 -translate-x-1/2 font-sans text-[14.5px] font-medium tracking-[-0.02em] transition-opacity hover:opacity-65 cursor-pointer whitespace-nowrap ${menuOpen ? 'text-white' : 'text-[var(--ink)]'}`}
+      {/* Floating Dynamic-Island Expanding Navigation Pill (centered) */}
+      <div
+        ref={pillWrapRef}
+        className="fixed left-1/2 top-3 z-[60] -translate-x-1/2 sm:top-3.5"
+      >
+        <div
+          style={{ borderRadius: menuOpen ? 26 : 9999 }}
+          className={`relative overflow-hidden transition-[width,padding,background-color,border-color,box-shadow,border-radius] duration-[480ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            menuOpen
+              ? isDark
+                ? 'w-[min(256px,calc(100vw-32px))] border border-white/10 bg-[#17171d] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.58)]'
+                : 'w-[min(256px,calc(100vw-32px))] border border-black/[0.06] bg-[#e1e1e3] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.16)]'
+              : 'w-[184px] border border-transparent bg-transparent p-0 shadow-none sm:w-[202px]'
+          }`}
+        >
+          {/* Compact Pill Header Bar (Menu/Close + Theme Icon + Live Scroll %) */}
+          <div
+            className={`flex h-[42px] w-full items-center justify-between gap-2 rounded-full pl-3.5 pr-1.5 transition-[background-color,color,box-shadow] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              isDark
+                ? 'bg-[#f4f4f6] text-[#0d0d10] shadow-[0_8px_28px_rgba(0,0,0,0.45)]'
+                : 'bg-[#0d0d10] text-white shadow-[0_8px_28px_rgba(0,0,0,0.16)]'
+            }`}
           >
-            Rudra Chaudhari
-          </button>
-
-          {/* Right: Originkit Scribble Loop Nav (desktop) + Contact/Menu trigger (mobile & tablet) */}
-          <div className="flex h-full items-center gap-1 sm:gap-2 overflow-visible">
-            <ScribbleLoopNav
-              items={NAV_LINKS.map(({ label, href }) => ({ label, href }))}
-              activeIndex={NAV_LINKS.findIndex((l) => l.href.slice(1) === activeSection)}
-              size={14}
-              gap={49}
-              strokeColor="#EEC12A"
-              strokeWidth={3}
-              speed={48}
-              stretch={35}
-              wobble={50}
-              leave="return"
-              demo={false}
-              onNavigate={(item) => setActiveSection(item.href.slice(1))}
-              className="hidden lg:flex pr-3"
-            />
-
-            <a
-              href="#contact"
-              onClick={() => setMenuOpen(false)}
-              className={`hidden sm:inline-flex lg:hidden items-center gap-1 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${menuOpen
-                ? 'border-white/25 text-white hover:bg-white hover:text-[#1d1d1f]'
-                : 'border-[var(--rule-strong)] text-[var(--ink)] hover:bg-[var(--accent-btn-bg)] hover:text-[var(--accent-btn-fg)] hover:border-[var(--accent-btn-bg)]'
-                }`}
-            >
-              Contact
-            </a>
-
+            {/* Morphing Two-Line Hamburger <-> X Trigger */}
             <button
               type="button"
+              data-no-ripple
               onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={menuOpen}
-              aria-controls="mobile-editorial-menu"
-              className={`lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full transition-opacity hover:opacity-65 cursor-pointer touch-manipulation ${menuOpen ? 'text-white' : 'text-[var(--ink)]'
-                }`}
+              aria-controls="floating-island-menu"
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="group inline-flex h-[32px] items-center gap-2.5 pr-1 text-[13px] font-medium tracking-[-0.01em] cursor-pointer touch-manipulation focus-visible:outline-offset-2"
             >
-              {menuOpen ? (
-                <X className="h-[19px] w-[19px]" strokeWidth={1.75} />
-              ) : (
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 127 126"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                  className="transition-transform duration-500 ease-out"
+              <span className="relative flex h-3.5 w-3.5 items-center justify-center" aria-hidden="true">
+                <span
+                  className={`absolute h-[1.5px] w-3.5 rounded-full bg-current transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    menuOpen ? 'translate-y-0 rotate-45' : '-translate-y-[3px] rotate-0'
+                  }`}
+                />
+                <span
+                  className={`absolute h-[1.5px] w-3.5 rounded-full bg-current transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    menuOpen ? 'translate-y-0 -rotate-45' : 'translate-y-[3px] rotate-0'
+                  }`}
+                />
+              </span>
+              <span className="relative inline-grid overflow-hidden">
+                <span
+                  className={`col-start-1 row-start-1 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    menuOpen ? '-translate-y-full opacity-0' : 'translate-y-0 opacity-100'
+                  }`}
                 >
-                  <path
-                    d="M61.0839 1.81305C61.3108 -0.604446 64.8396 -0.604443 65.0664 1.81305L69.9628 53.9847C70.0528 54.9433 70.8129 55.7017 71.7716 55.7895L124.333 60.6043C126.756 60.8263 126.756 64.3656 124.333 64.5876L71.7716 69.4024C70.8129 69.4902 70.0528 70.2486 69.9628 71.2072L65.0664 123.379C64.8396 125.796 61.3108 125.796 61.0839 123.379L56.1876 71.2072C56.0976 70.2486 55.3375 69.4902 54.3788 69.4024L1.81745 64.5876C-0.60596 64.3656 -0.605969 60.8263 1.81744 60.6043L54.3788 55.7895C55.3375 55.7017 56.0976 54.9433 56.1876 53.9847L61.0839 1.81305Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              )}
+                  Menu
+                </span>
+                <span
+                  className={`col-start-1 row-start-1 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    menuOpen ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
+                  }`}
+                >
+                  Close
+                </span>
+              </span>
             </button>
-          </div>
-        </div>
-      </header>
 
-      {/* Full-Screen Editorial Navigation Drawer */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            id="mobile-editorial-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Site navigation"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-[#0f0f10] px-6 pb-8 pt-24 text-white sm:px-10 lg:px-16 overflow-y-auto"
-          >
-            <nav aria-label="Full screen navigation" className="mx-auto w-full max-w-[1200px]">
-              <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">
-                Index
-              </p>
-              <ul className="divide-y divide-white/10 border-y border-white/10">
-                {NAV_LINKS.map((link, i) => (
-                  <motion.li
-                    key={link.href}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.06 + i * 0.055, duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <a
-                      href={link.href}
-                      onClick={() => setMenuOpen(false)}
-                      className="group flex items-baseline justify-between py-4 sm:py-5 transition-colors hover:text-white/75"
-                    >
-                      <div className="flex items-baseline gap-5 sm:gap-8">
-                        <span className="font-mono text-[12px] text-white/40 tabular-nums">
-                          {link.index}
-                        </span>
-                        <span className="text-[clamp(1.75rem,6vw,3.25rem)] font-light tracking-[-0.03em] leading-none">
-                          {link.label}
-                        </span>
-                      </div>
-                      <ArrowUpRight
-                        className="h-5 w-5 text-white/35 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-white"
-                        strokeWidth={1.5}
-                      />
-                    </a>
-                  </motion.li>
-                ))}
-              </ul>
-            </nav>
+            <div className="flex items-center gap-1.5">
+              {/* Theme Switch Icon (Moon/Sun) */}
+              <button
+                type="button"
+                data-no-ripple
+                onClick={handleThemeToggle}
+                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={isDark ? 'Light mode' : 'Dark mode'}
+                className={`inline-flex h-[30px] w-[30px] items-center justify-center rounded-full border transition-colors duration-300 cursor-pointer ${
+                  isDark
+                    ? 'border-black/15 text-[#0d0d10]/80 hover:bg-black/10 hover:text-[#0d0d10]'
+                    : 'border-white/20 text-white/85 hover:bg-white/15 hover:text-white'
+                }`}
+              >
+                {isDark ? (
+                  <Sun className="h-[13.5px] w-[13.5px]" strokeWidth={1.85} />
+                ) : (
+                  <Moon className="h-[13.5px] w-[13.5px]" strokeWidth={1.85} />
+                )}
+              </button>
 
-            <div className="mx-auto mt-10 flex w-full max-w-[1200px] flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={RESUMES.en.pdfUrl}
-                  download={RESUMES.en.downloadName}
-                  onClick={() => setMenuOpen(false)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-[#1d1d1f] transition-opacity hover:opacity-90"
-                >
-                  <Download className="h-4 w-4" strokeWidth={1.75} />
-                  Download Resume
-                </a>
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  className="inline-flex min-h-[44px] items-center rounded-full border border-white/20 px-5 py-2.5 text-[13px] text-white/90 transition-colors hover:bg-white/10"
-                >
-                  {PROFILE.email}
-                </a>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-white/60">
-                <a
-                  href={PROFILE.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-white transition-colors"
-                >
-                  GitHub <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href={PROFILE.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-white transition-colors"
-                >
-                  LinkedIn <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href={PROFILE.leetcode}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-white transition-colors"
-                >
-                  LeetCode <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              </div>
+              {/* Live Scroll Percentage Badge */}
+              <span
+                ref={pctRef}
+                aria-label="Page scroll progress"
+                className={`inline-flex h-[30px] min-w-[46px] items-center justify-center rounded-full border px-2 font-mono text-[11px] font-medium tabular-nums ${
+                  isDark
+                    ? 'border-black/12 bg-black/[0.06] text-[#0d0d10]'
+                    : 'border-white/20 bg-white/[0.1] text-white'
+                }`}
+              >
+                0%
+              </span>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+
+          {/* Expandable Menu Card Body */}
+          <AnimatePresence initial={false}>
+            {menuOpen && (
+              <motion.nav
+                id="floating-island-menu"
+                aria-label="Site navigation"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.42, ease: SILK_EASE }}
+                className="overflow-hidden"
+              >
+                <div className="px-3 pb-3 pt-4">
+                  {/* Primary Sections */}
+                  <p
+                    className={`mb-2 text-[10.5px] font-medium tracking-[0.04em] ${
+                      isDark ? 'text-white/40' : 'text-black/40'
+                    }`}
+                  >
+                    Menu
+                  </p>
+                  <ul className="flex flex-col gap-0.5">
+                    {NAV_LINKS.map((link, i) => {
+                      const isActive = activeSection === link.href.slice(1);
+                      return (
+                        <motion.li
+                          key={link.href}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 4 }}
+                          transition={{
+                            delay: 0.04 + i * 0.032,
+                            duration: 0.36,
+                            ease: SILK_EASE,
+                          }}
+                        >
+                          <a
+                            href={link.href}
+                            onClick={(e) => handleNavClick(e, link.href)}
+                            className={`group flex items-center justify-between py-1 text-[20px] font-medium leading-[1.32] tracking-[-0.025em] transition-colors duration-250 ${
+                              isActive
+                                ? isDark
+                                  ? 'text-white'
+                                  : 'text-[#0d0d10]'
+                                : isDark
+                                  ? 'text-white/75 hover:text-white'
+                                  : 'text-[#1d1d1f]/80 hover:text-[#0d0d10]'
+                            }`}
+                          >
+                            <WaveLabel text={link.label} />
+                            {isActive && (
+                              <span
+                                aria-hidden="true"
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                  isDark ? 'bg-white' : 'bg-[#0d0d10]'
+                                }`}
+                              />
+                            )}
+                          </a>
+                        </motion.li>
+                      );
+                    })}
+                  </ul>
+
+                  {/* Resources */}
+                  <div
+                    className={`my-3.5 border-t ${
+                      isDark ? 'border-white/10' : 'border-black/10'
+                    }`}
+                  />
+                  <p
+                    className={`mb-2 text-[10.5px] font-medium tracking-[0.04em] ${
+                      isDark ? 'text-white/40' : 'text-black/40'
+                    }`}
+                  >
+                    Resources
+                  </p>
+                  <ul className="flex flex-col gap-1">
+                    <li>
+                      <a
+                        href={RESUMES.en.pdfUrl}
+                        download={RESUMES.en.downloadName}
+                        onClick={() => setMenuOpen(false)}
+                        className={`group inline-flex text-[13px] font-medium transition-colors duration-200 ${
+                          isDark
+                            ? 'text-white/70 hover:text-white'
+                            : 'text-[#1d1d1f]/75 hover:text-[#0d0d10]'
+                        }`}
+                      >
+                        <WaveLabel text="Resume (English)" />
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href={RESUMES.jp.pdfUrl}
+                        download={RESUMES.jp.downloadName}
+                        onClick={() => setMenuOpen(false)}
+                        className={`group inline-flex text-[13px] font-medium transition-colors duration-200 ${
+                          isDark
+                            ? 'text-white/70 hover:text-white'
+                            : 'text-[#1d1d1f]/75 hover:text-[#0d0d10]'
+                        }`}
+                      >
+                        <WaveLabel text="Resume (日本語)" />
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href={`mailto:${PROFILE.email}`}
+                        onClick={() => setMenuOpen(false)}
+                        className={`group inline-flex text-[13px] font-medium transition-colors duration-200 ${
+                          isDark
+                            ? 'text-white/70 hover:text-white'
+                            : 'text-[#1d1d1f]/75 hover:text-[#0d0d10]'
+                        }`}
+                      >
+                        <WaveLabel text="Send Email" />
+                      </a>
+                    </li>
+                  </ul>
+
+                  {/* Social */}
+                  <div
+                    className={`my-3.5 border-t ${
+                      isDark ? 'border-white/10' : 'border-black/10'
+                    }`}
+                  />
+                  <p
+                    className={`mb-2 text-[10.5px] font-medium tracking-[0.04em] ${
+                      isDark ? 'text-white/40' : 'text-black/40'
+                    }`}
+                  >
+                    Social media
+                  </p>
+                  <ul className="flex flex-col gap-1">
+                    <li>
+                      <a
+                        href={PROFILE.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`group inline-flex text-[13px] font-medium transition-colors duration-200 ${
+                          isDark
+                            ? 'text-white/70 hover:text-white'
+                            : 'text-[#1d1d1f]/75 hover:text-[#0d0d10]'
+                        }`}
+                      >
+                        <WaveLabel text="GitHub" />
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href={PROFILE.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`group inline-flex text-[13px] font-medium transition-colors duration-200 ${
+                          isDark
+                            ? 'text-white/70 hover:text-white'
+                            : 'text-[#1d1d1f]/75 hover:text-[#0d0d10]'
+                        }`}
+                      >
+                        <WaveLabel text="LinkedIn" />
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href={PROFILE.leetcode}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`group inline-flex text-[13px] font-medium transition-colors duration-200 ${
+                          isDark
+                            ? 'text-white/70 hover:text-white'
+                            : 'text-[#1d1d1f]/75 hover:text-[#0d0d10]'
+                        }`}
+                      >
+                        <WaveLabel text="LeetCode" />
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </motion.nav>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
     </>
   );
 }
