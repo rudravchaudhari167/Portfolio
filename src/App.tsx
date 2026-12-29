@@ -48,22 +48,15 @@ export default function App() {
           <ClayRobotCompanion />
           <GardenScrollSidebar hidden={menuOpen} />
           <Navbar open={menuOpen} onOpenChange={setMenuOpen} />
-          {/* Smoothly shifts page left in lockstep with the right-hand split drawer on md+ */}
-          <div
-            className={`transition-transform duration-[680ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              menuOpen ? 'md:-translate-x-[25vw]' : 'translate-x-0'
-            }`}
-          >
-            <main>
-              <Hero />
-              <ProjectsSection />
-              <AboutSection />
-              <SkillsSection />
-              <CertificatesSection />
-              <ResumeSection />
-            </main>
-            <ContactFooter />
-          </div>
+          <main>
+            <Hero />
+            <ProjectsSection />
+            <AboutSection />
+            <SkillsSection />
+            <CertificatesSection />
+            <ResumeSection />
+          </main>
+          <ContactFooter />
         </div>
       </ThemeProvider>
     </MotionConfig>
