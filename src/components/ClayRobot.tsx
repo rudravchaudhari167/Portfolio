@@ -1124,20 +1124,21 @@ export function ClayRobot({
           Math.hypot(vx, vy) > 2;
 
         if (moving) {
-          const damp = Math.min(1, dt * 6.5);
-          vx += (errX * 4.4 - vx) * damp;
-          vy += (errY * 4.4 - vy) * damp;
+          const damp = Math.min(1, dt * 3.8);
+          vx += (errX * 1.9 - vx) * damp;
+          vy += (errY * 1.9 - vy) * damp;
           const spd = Math.hypot(vx, vy);
-          const maxSpd = 380;
+          const maxSpd = 125;
           if (spd > maxSpd) {
             vx = (vx / spd) * maxSpd;
             vy = (vy / spd) * maxSpd;
           }
           posX = Math.max(8, Math.min(maxX + 4, posX + vx * dt));
           posY = Math.max(60, Math.min(maxY + 4, posY + vy * dt));
-          gait = (gait + (Math.hypot(vx, vy) * dt) / 10) % (Math.PI * 2);
-          const targetWalk = Math.min(1, Math.hypot(vx, vy) / 85);
-          walkAmt += (targetWalk - walkAmt) * Math.min(1, dt * 9);
+          const curSpd = Math.hypot(vx, vy);
+          gait = (gait + (curSpd * dt) / 8) % (Math.PI * 2);
+          const targetWalk = Math.min(1, curSpd / 48);
+          walkAmt += (targetWalk - walkAmt) * Math.min(1, dt * 7);
         } else {
           posX = goalX;
           posY = goalY;
@@ -1428,7 +1429,7 @@ export function ClayRobotCompanion() {
   const isDark = theme === 'dark';
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  // Aesthetic matte monochrome porcelain (dark mode) & matte ceramic slate (light mode)
+  // Aesthetic matte porcelain (dark mode) & soft cool-stone studio clay (light mode)
   const palette = isDark
     ? {
         colors: { clay: '#E4E4EA', visor: '#131318', eyes: '#C4F7EC' },
@@ -1437,10 +1438,10 @@ export function ClayRobotCompanion() {
         eyeGlow: 0.42,
       }
     : {
-        colors: { clay: '#2E2E36', visor: '#111116', eyes: '#E8FBF6' },
-        shadow: '#1D1D1F',
-        shadowDepth: 18,
-        eyeGlow: 0.34,
+        colors: { clay: '#B9BFC8', visor: '#2A303C', eyes: '#C4F7EC' },
+        shadow: '#6B7280',
+        shadowDepth: 24,
+        eyeGlow: 0.45,
       };
 
   return (
