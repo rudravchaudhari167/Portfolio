@@ -8,10 +8,10 @@ import {
   CricketSticker,
   FlightTicketSticker,
   FootballSticker,
+  GlassesSticker,
   GradCapSticker,
   JavaCupSticker,
   KeycapSticker,
-  NerdGlassesSticker,
   PillSticker,
   RamenSticker,
   SakuraSticker,
@@ -25,7 +25,7 @@ const LEAF_COUNT = 6; // Cover + 5 inner spreads + Back cover = spreads 0..6
 const DOT_META = [
   { label: 'Cover', color: '#1B1D24' },
   { label: 'About & Stats', color: '#EDD1CA' },
-  { label: 'Nerd', color: '#CF5F47' },
+  { label: 'Curiosity', color: '#CF5F47' },
   { label: 'Hobbies', color: '#E5A946' },
   { label: 'Japan', color: '#222949' },
   { label: 'Build', color: '#2F5C52' },
@@ -81,7 +81,7 @@ function CoverFront({ onOpen }: { onOpen: () => void }) {
 
       {/* Playful corner stickers */}
       <div className="pointer-events-none absolute left-5 top-5">
-        <NerdGlassesSticker size={52} rotate={-11} />
+        <GlassesSticker size={54} rotate={-11} />
       </div>
       <div className="pointer-events-none absolute right-6 top-6">
         <ToriiSticker size={48} rotate={10} />
@@ -230,25 +230,28 @@ function IntroRight() {
   );
 }
 
-function NerdLeft() {
+function CuriosityLeft() {
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[26px] rounded-r-[2px] bg-[#CF5F47] p-7 text-[#FFF5EA] sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#7A2A1A', 0.22)} />
 
       <div className="relative z-10 flex items-center justify-between">
         <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#FFF5EA]/75">
-          02 / Personality
+          02 / Mindset
         </span>
         <PillSticker text="0x21" bg="#1E2028" fg="#F6D365" rotate={6} />
       </div>
 
       <div className="relative z-10 my-auto flex flex-col items-center text-center">
-        <div className="mb-2 flex items-center gap-2">
-          <NerdGlassesSticker size={88} rotate={-7} />
+        <div className="mb-3 flex items-center gap-2">
+          <GlassesSticker size={88} rotate={-7} />
         </div>
-        <h3 className="text-[clamp(3.2rem,6vw,4.5rem)] font-black leading-[0.88] tracking-[-0.055em] text-[#FFF6EC] drop-shadow-[0_4px_0_rgba(122,42,26,0.35)]">
-          NERD
+        <h3 className="text-[clamp(2.6rem,4.9vw,3.75rem)] font-black leading-[0.9] tracking-[-0.045em] text-[#FFF6EC] drop-shadow-[0_4px_0_rgba(122,42,26,0.35)]">
+          CURIOUS
         </h3>
+        <p className="mt-2 font-serif text-[17px] italic text-[#FFE7D4]">
+          Always asking how &amp; why.
+        </p>
       </div>
 
       <div className="relative z-10 flex items-center justify-between">
@@ -259,11 +262,11 @@ function NerdLeft() {
   );
 }
 
-function NerdRight() {
+function CuriosityRight() {
   const things = [
     { label: 'Algorithms & DSA', note: 'Graphs, DP & daily LeetCode puzzles' },
     { label: 'Backend craft', note: 'Java 21, Spring Boot & clean APIs' },
-    { label: 'Late-night debugging', note: 'Chasing down one tricky edge case' },
+    { label: 'Deep debugging', note: 'Tracing down every tricky edge case' },
     { label: 'Tinkering with AI', note: 'Turning ideas into real working tools' },
   ];
   return (
@@ -272,7 +275,7 @@ function NerdRight() {
 
       <div className="relative z-10 flex items-center justify-between">
         <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFE5D8]">
-          What makes me a nerd
+          How I think &amp; learn
         </p>
         <JavaCupSticker size={48} rotate={9} />
       </div>
@@ -290,7 +293,7 @@ function NerdRight() {
       </div>
 
       <div className="relative z-10 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#FFE5D8]/80">
-        <span>Always curious</span>
+        <span>Always learning</span>
         <PillSticker text="NO BUGS*" bg="#FFFDF7" fg="#8C311D" rotate={-4} />
       </div>
     </div>
@@ -694,8 +697,8 @@ export function AboutBook() {
 
   const leaves = [
     { front: <CoverFront onOpen={() => goTo(1)} />, back: <IntroLeft /> },
-    { front: <IntroRight />, back: <NerdLeft /> },
-    { front: <NerdRight />, back: <HobbiesLeft /> },
+    { front: <IntroRight />, back: <CuriosityLeft /> },
+    { front: <CuriosityRight />, back: <HobbiesLeft /> },
     { front: <HobbiesRight />, back: <JapanLeft /> },
     { front: <JapanRight />, back: <BuildLeft /> },
     { front: <BuildRight />, back: <BackCoverFace onRestart={() => goTo(0)} /> },
@@ -742,17 +745,17 @@ export function AboutBook() {
     <div key="m2" className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] bg-[#CF5F47] p-6 text-[#FFF5EA]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#7A2A1A', 0.2)} />
       <div className="relative z-10 flex items-center justify-between">
-        <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#FFF5EA]/80">02 / Personality</span>
+        <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#FFF5EA]/80">02 / Mindset</span>
         <PillSticker text="0x21" bg="#1E2028" fg="#F6D365" rotate={6} />
       </div>
       <div className="relative z-10 my-auto flex flex-col items-center text-center">
-        <NerdGlassesSticker size={66} rotate={-7} />
-        <h3 className="mt-1 text-[42px] font-black leading-[0.9] tracking-[-0.05em] text-[#FFF6EC]">NERD</h3>
+        <GlassesSticker size={66} rotate={-7} />
+        <h3 className="mt-1 text-[38px] font-black leading-[0.9] tracking-[-0.045em] text-[#FFF6EC]">CURIOUS</h3>
         <div className="mt-3 w-full space-y-1.5 text-left">
           {[
             { l: 'Algorithms & DSA', n: 'Graphs, DP & LeetCode puzzles' },
             { l: 'Backend craft', n: 'Java 21, Spring Boot & APIs' },
-            { l: 'Late-night debugging', n: 'Hunting down tricky edge cases' },
+            { l: 'Deep debugging', n: 'Tracing down tricky edge cases' },
             { l: 'Tinkering with AI', n: 'Building useful tools from scratch' },
           ].map((t) => (
             <div key={t.l} className="rounded-xl border border-[#FFF5EA]/22 bg-black/14 px-3 py-2">
