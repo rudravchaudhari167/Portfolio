@@ -1132,11 +1132,12 @@ export function ClayRobot({
           Math.hypot(vx, vy) > 2;
 
         if (moving) {
-          const damp = Math.min(1, dt * 3.8);
-          vx += (errX * 1.9 - vx) * damp;
-          vy += (errY * 1.9 - vy) * damp;
+          const damp = Math.min(1, dt * (fineDesktop ? 3.8 : 2.8));
+          const gain = fineDesktop ? 1.9 : 1.05;
+          vx += (errX * gain - vx) * damp;
+          vy += (errY * gain - vy) * damp;
           const spd = Math.hypot(vx, vy);
-          const maxSpd = 125;
+          const maxSpd = fineDesktop ? 125 : 62;
           if (spd > maxSpd) {
             vx = (vx / spd) * maxSpd;
             vy = (vy / spd) * maxSpd;
@@ -1144,8 +1145,8 @@ export function ClayRobot({
           posX = Math.max(8, Math.min(maxX + 4, posX + vx * dt));
           posY = Math.max(60, Math.min(maxY + 4, posY + vy * dt));
           const curSpd = Math.hypot(vx, vy);
-          gait = (gait + (curSpd * dt) / 8) % (Math.PI * 2);
-          const targetWalk = Math.min(1, curSpd / 48);
+          gait = (gait + (curSpd * dt) / (fineDesktop ? 8 : 9)) % (Math.PI * 2);
+          const targetWalk = Math.min(1, curSpd / (fineDesktop ? 48 : 30));
           walkAmt += (targetWalk - walkAmt) * Math.min(1, dt * 7);
         } else {
           posX = goalX;
