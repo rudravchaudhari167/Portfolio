@@ -724,6 +724,7 @@ export function AboutBook() {
   const [direction, setDirection] = useState<1 | -1>(1);
   const [prevSpread, setPrevSpread] = useState<number | null>(null);
   const [flippingIdx, setFlippingIdx] = useState<number | null>(null);
+  const [jumpInfo, setJumpInfo] = useState<{ from: number; to: number } | null>(null);
   const flipTimerRef = useRef<number | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
@@ -792,15 +793,19 @@ export function AboutBook() {
     const clamped = Math.max(0, Math.min(LEAF_COUNT, next));
     if (clamped === spread) return;
     if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
-    const movingLeaf = clamped > spread ? spread : spread - 1;
-    setDirection(clamped > spread ? 1 : -1);
+    const diff = clamped - spread;
+    const isMulti = Math.abs(diff) > 1;
+    setDirection(diff > 0 ? 1 : -1);
     setPrevSpread(spread);
-    setFlippingIdx(movingLeaf);
+    setFlippingIdx(isMulti ? null : diff > 0 ? spread : spread - 1);
+    setJumpInfo(isMulti ? { from: spread, to: clamped } : null);
     setSpread(clamped);
+    const totalMs = isMulti ? 680 + (Math.abs(diff) - 1) * 85 + 80 : FLIP_MS + 40;
     flipTimerRef.current = window.setTimeout(() => {
       setFlippingIdx(null);
       setPrevSpread(null);
-    }, FLIP_MS + 40);
+      setJumpInfo(null);
+    }, totalMs);
   };
 
   const next = () => goTo(spread + 1);
@@ -1022,8 +1027,8 @@ export function AboutBook() {
                 className="pointer-events-none absolute -bottom-5 h-10 rounded-full bg-black/35 blur-2xl"
               />
 
-              {/* Stacked page-thickness edge on closed front cover */}
-              {spread === 0 && (
+              {/* Stacked page-thickness edge on closed front cover (only once Cover finishes closing) */}
+              {spread === 0 && !jumpInfo && (
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute bottom-[-4px] left-[50%] right-[-6px] top-[5px] rounded-r-[26px] border-b-[4px] border-r-[5px] border-[#C9C1B4]/85 bg-[#E6DFD2]"
@@ -1070,12 +1075,26 @@ export function AboutBook() {
               {/* 6 Physical 3D Leaves */}
               {leaves.map((leaf, i) => {
                 const isFlipped = i < spread;
+                const inForwardJump = jumpInfo !== null && jumpInfo.to > jumpInfo.from && i >= jumpInfo.from && i < jumpInfo.to;
+                const inBackwardJump = jumpInfo !== null && jumpInfo.to < jumpInfo.from && i >= jumpInfo.to && i < jumpInfo.from;
+                const inMultiJump = inForwardJump || inBackwardJump;
+
+                const order = inForwardJump
+                  ? i - jumpInfo!.from
+                  : inBackwardJump
+                    ? jumpInfo!.from - 1 - i
+                    : 0;
+                const dur = inMultiJump ? 680 : FLIP_MS;
+                const delay = inMultiJump ? order * 85 : 0;
+
                 const zIndex =
                   flippingIdx === i ? 50 : isFlipped ? 20 + i : 20 + (leaves.length - i);
+
                 // Hide buried leaves behind the active spread so their rounded edges never bleed through!
                 const isLeafVisible =
                   i === spread - 1 ||
                   i === spread ||
+                  inMultiJump ||
                   (flippingIdx !== null && i === flippingIdx) ||
                   (prevSpread !== null && (i === prevSpread - 1 || i === prevSpread));
 
@@ -1085,7 +1104,9 @@ export function AboutBook() {
                     style={{
                       transformOrigin: 'left center',
                       transform: isFlipped ? 'rotateY(-180deg)' : 'rotateY(0deg)',
-                      transition: `transform ${FLIP_MS}ms ${FLIP_EASE}`,
+                      transition: inMultiJump
+                        ? `transform ${dur}ms ${FLIP_EASE} ${delay}ms, z-index 0s linear ${delay + dur * 0.5}ms`
+                        : `transform ${dur}ms ${FLIP_EASE}`,
                       transformStyle: 'preserve-3d',
                       zIndex,
                       visibility: isLeafVisible ? 'visible' : 'hidden',
