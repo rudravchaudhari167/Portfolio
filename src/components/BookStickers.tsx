@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 
 interface StickerProps {
   className?: string;
@@ -9,7 +9,7 @@ interface StickerProps {
 
 /**
  * Tactile 3D vinyl die-cut sticker wrapper:
- * - gentle resting 3D perspective tilt
+ * - gentle resting 3D perspective tilt on desktop (crisp native 2D rotation on mobile to prevent nested layer blur)
  * - crisp layered contact + ambient drop shadows
  * - springy lift toward the viewer on hover
  */
@@ -18,12 +18,8 @@ export function Sticker({ className = '', rotate = 0, children, title }: Sticker
     <span
       title={title}
       aria-hidden={!title}
-      style={{
-        transform: `perspective(480px) rotateX(8deg) rotateY(-5deg) rotateZ(${rotate}deg)`,
-        filter:
-          'drop-shadow(0 2px 0 rgba(18,16,22,0.18)) drop-shadow(0 7px 11px rgba(0,0,0,0.28)) drop-shadow(0 14px 20px rgba(0,0,0,0.18))',
-      }}
-      className={`group/sticker pointer-events-auto inline-flex select-none items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:z-20 hover:scale-110 hover:[transform:perspective(480px)_rotateX(-4deg)_rotateY(7deg)_rotateZ(0deg)_translateY(-6px)] ${className}`}
+      style={{ '--stk-rot': `${rotate}deg` } as CSSProperties}
+      className={`group/sticker pointer-events-auto inline-flex select-none items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] [filter:drop-shadow(0_2px_4px_rgba(0,0,0,0.26))] [transform:rotate(var(--stk-rot))] hover:z-20 hover:scale-110 sm:[filter:drop-shadow(0_2px_0_rgba(18,16,22,0.18))_drop-shadow(0_7px_11px_rgba(0,0,0,0.28))_drop-shadow(0_14px_20px_rgba(0,0,0,0.18))] sm:[transform:perspective(480px)_rotateX(8deg)_rotateY(-5deg)_rotateZ(var(--stk-rot))] sm:hover:[transform:perspective(480px)_rotateX(-4deg)_rotateY(7deg)_rotateZ(0deg)_translateY(-6px)] ${className}`}
     >
       {children}
     </span>
@@ -51,9 +47,10 @@ function ImageSticker({
         alt={alt}
         width={size}
         height={size}
+        decoding="async"
         draggable={false}
-        style={{ width: size, height: size }}
-        className="pointer-events-none object-contain"
+        style={{ '--stk-size': `${size}px` } as CSSProperties}
+        className="pointer-events-none h-[calc(var(--stk-size)*0.54)] w-[calc(var(--stk-size)*0.54)] object-contain sm:h-[var(--stk-size)] sm:w-[var(--stk-size)]"
       />
     </Sticker>
   );
@@ -124,7 +121,7 @@ export function PillSticker({
           boxShadow:
             '0 3px 0 rgba(0,0,0,0.22), inset 0 1.5px 1px rgba(255,255,255,0.75), inset 0 -1.5px 2px rgba(0,0,0,0.16)',
         }}
-        className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border-[3px] px-3 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.1em] sm:text-[10px]"
+        className="relative inline-flex items-center gap-1 overflow-hidden rounded-full border-[1.5px] px-1.5 py-[1px] font-mono text-[6.5px] font-bold uppercase tracking-[0.06em] whitespace-nowrap sm:gap-1.5 sm:border-[3px] sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.1em]"
       >
         <span
           aria-hidden="true"
@@ -161,7 +158,7 @@ export function KeycapSticker({
           boxShadow:
             '0 4px 0 #DFD9CD, 0 5px 0 rgba(0,0,0,0.22), inset 0 2px 1px rgba(255,255,255,0.38), inset 0 -4px 0 rgba(0,0,0,0.4)',
         }}
-        className="relative inline-flex h-10 min-w-[46px] items-center justify-center overflow-hidden rounded-xl border-[3px] border-[#FFFDF7] px-2.5 font-mono text-[11px] font-bold"
+        className="relative inline-flex h-6 min-w-[26px] items-center justify-center overflow-hidden rounded-md border-[1.5px] border-[#FFFDF7] px-1.5 font-mono text-[7.5px] font-bold sm:h-10 sm:min-w-[46px] sm:rounded-xl sm:border-[3px] sm:px-2.5 sm:text-[11px]"
       >
         <span
           aria-hidden="true"
@@ -183,7 +180,7 @@ export function FlightTicketSticker({ rotate = 5, className = '' }: { rotate?: n
           boxShadow:
             '0 3px 0 #CFC5B0, inset 0 1.5px 1px rgba(255,255,255,0.88), inset 0 -2px 3px rgba(0,0,0,0.08)',
         }}
-        className="relative inline-flex items-center gap-2 overflow-hidden rounded-lg border-[3px] border-[#FFFDF7] px-3 py-1.5 font-mono text-[9.5px] font-bold tracking-[0.06em] text-[#1A1B24]"
+        className="relative inline-flex items-center gap-1 overflow-hidden rounded-md border-[1.5px] border-[#FFFDF7] px-1.5 py-0.5 font-mono text-[6.5px] font-bold tracking-[0.04em] text-[#1A1B24] sm:gap-2 sm:rounded-lg sm:border-[3px] sm:px-3 sm:py-1.5 sm:text-[9.5px] sm:tracking-[0.06em]"
       >
         <span
           aria-hidden="true"
@@ -206,7 +203,14 @@ export function FootballSticker({ size = 62, rotate = -5, className = '' }: { si
   const patchId = `fb-patch-${uid}`;
   return (
     <Sticker rotate={rotate} className={className} title="Football">
-      <svg width={size} height={size} viewBox="0 0 80 80" fill="none">
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 80 80"
+        fill="none"
+        style={{ '--stk-size': `${size}px` } as CSSProperties}
+        className="h-auto w-[calc(var(--stk-size)*0.54)] sm:w-[var(--stk-size)]"
+      >
         <defs>
           <radialGradient id={sphereId} cx="30" cy="24" r="34" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FFFFFF" />
@@ -246,7 +250,14 @@ export function ToriiSticker({ size = 68, rotate = -5, className = '' }: { size?
   const pillarId = `tr-pil-${uid}`;
   return (
     <Sticker rotate={rotate} className={className} title="Torii Gate — Japan">
-      <svg width={size} height={size} viewBox="0 0 80 80" fill="none">
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 80 80"
+        fill="none"
+        style={{ '--stk-size': `${size}px` } as CSSProperties}
+        className="h-auto w-[calc(var(--stk-size)*0.54)] sm:w-[var(--stk-size)]"
+      >
         <defs>
           <linearGradient id={redId} x1="10" y1="16" x2="70" y2="34" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#F55B54" />
@@ -293,7 +304,14 @@ export function SakuraSticker({ size = 56, rotate = 12, className = '' }: { size
   const petalId = `sk-petal-${uid}`;
   return (
     <Sticker rotate={rotate} className={className} title="Sakura">
-      <svg width={size} height={size} viewBox="0 0 80 80" fill="none">
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 80 80"
+        fill="none"
+        style={{ '--stk-size': `${size}px` } as CSSProperties}
+        className="h-auto w-[calc(var(--stk-size)*0.54)] sm:w-[var(--stk-size)]"
+      >
         <defs>
           <radialGradient id={petalId} cx="0" cy="-16" r="18" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FFE5EC" />
@@ -333,7 +351,14 @@ export function LightbulbSticker({ size = 62, rotate = 6, className = '' }: { si
   const baseId = `lb-base-${uid}`;
   return (
     <Sticker rotate={rotate} className={className} title="Ideas & Curiosity">
-      <svg width={size} height={size} viewBox="0 0 80 80" fill="none">
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 80 80"
+        fill="none"
+        style={{ '--stk-size': `${size}px` } as CSSProperties}
+        className="h-auto w-[calc(var(--stk-size)*0.54)] sm:w-[var(--stk-size)]"
+      >
         <defs>
           <radialGradient id={glassId} cx="34" cy="24" r="24" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FFFBE0" />
@@ -370,7 +395,14 @@ export function GlassesSticker({ size = 68, rotate = -8, className = '' }: { siz
   const lensId = `gls-lens-${uid}`;
   return (
     <Sticker rotate={rotate} className={className} title="Focus & Curiosity">
-      <svg width={size} height={size * 0.56} viewBox="0 0 80 44" fill="none">
+      <svg
+        width={size}
+        height={size * 0.56}
+        viewBox="0 0 80 44"
+        fill="none"
+        style={{ '--stk-size': `${size}px` } as CSSProperties}
+        className="h-auto w-[calc(var(--stk-size)*0.54)] sm:w-[var(--stk-size)]"
+      >
         <defs>
           <linearGradient id={lensId} x1="10" y1="14" x2="32" y2="32" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#C8EAFF" />
@@ -395,7 +427,14 @@ export function GlassesSticker({ size = 68, rotate = -8, className = '' }: { siz
 export function SparkleSticker({ color = '#F6D365', size = 30, rotate = 10, className = '' }: { color?: string; size?: number; rotate?: number; className?: string }) {
   return (
     <Sticker rotate={rotate} className={className}>
-      <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 40 40"
+        fill="none"
+        style={{ '--stk-size': `${size}px` } as CSSProperties}
+        className="h-auto w-[calc(var(--stk-size)*0.54)] sm:w-[var(--stk-size)]"
+      >
         <path d="M20 5.5l3.8 12.2L36 21.5l-12.2 3.8L20 37.5l-3.8-12.2L4 21.5l12.2-3.8L20 5.5Z" fill="#DDD6C7" stroke="#DDD6C7" strokeWidth="4" strokeLinejoin="round" />
         <path d="M20 3l3.8 12.2L36 19l-12.2 3.8L20 35l-3.8-12.2L4 19l12.2-3.8L20 3Z" fill={color} stroke="#FFFFFF" strokeWidth="4" strokeLinejoin="round" />
         <path d="M20 7l-1.8 6.5L13 15.5l5.2-0.5L20 7Z" fill="white" opacity="0.6" />

@@ -26,8 +26,6 @@ import {
 const FLIP_MS = 1650;
 const FLIP_EASE = 'cubic-bezier(0.45, 0.05, 0.25, 1)';
 const LEAF_COUNT = 6; // Cover + 5 inner spreads + Back cover = spreads 0..6
-const DESIGN_W = 840;
-const DESIGN_H = 525;
 
 const DOT_META = [
   { label: 'Cover', color: '#1B1D24' },
@@ -168,7 +166,7 @@ function CoverFront({ onOpen }: { onOpen: () => void }) {
         }
       }}
       aria-label="Open Rudra's story book"
-      className="relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-r-[26px] rounded-l-[3px] bg-[#181A20] p-7 text-[#F5F1E8] select-none sm:p-9"
+      className="relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-r-[16px] rounded-l-[3px] bg-[#181A20] p-3 text-[#F5F1E8] select-none sm:rounded-r-[26px] sm:p-9"
     >
       {/* Subtle diagonal chalk strokes texture echoing the reference cover */}
       <div
@@ -181,42 +179,42 @@ function CoverFront({ onOpen }: { onOpen: () => void }) {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/45 to-transparent"
+        className="pointer-events-none absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-black/45 to-transparent sm:w-3"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-r-[26px] ring-1 ring-inset ring-white/10"
+        className="pointer-events-none absolute inset-0 rounded-r-[16px] ring-1 ring-inset ring-white/10 sm:rounded-r-[26px]"
       />
 
       {/* Playful studio 3D corner stickers */}
-      <div className="pointer-events-none absolute left-4 top-4">
+      <div className="pointer-events-none absolute left-2 top-2 sm:left-4 sm:top-4">
         <LaptopSticker size={80} rotate={-11} />
       </div>
-      <div className="pointer-events-none absolute right-4 top-4">
+      <div className="pointer-events-none absolute right-2 top-2 sm:right-4 sm:top-4">
         <FujiSticker size={82} rotate={8} />
       </div>
-      <div className="pointer-events-none absolute bottom-12 left-5">
+      <div className="pointer-events-none absolute bottom-8 left-2 sm:bottom-12 sm:left-5">
         <ChessSticker size={74} rotate={-10} />
       </div>
-      <div className="pointer-events-none absolute bottom-12 right-4">
+      <div className="pointer-events-none absolute bottom-8 right-2 sm:bottom-12 sm:right-4">
         <ShinkansenSticker size={78} rotate={-6} />
       </div>
 
-      <span className="relative z-10 mt-1 font-mono text-[9.5px] uppercase tracking-[0.22em] text-white/45">
+      <span className="relative z-10 mt-0.5 font-mono text-[6.5px] uppercase tracking-[0.16em] text-white/45 sm:mt-1 sm:text-[9.5px] sm:tracking-[0.22em]">
         Field Guide · Vol. 01
       </span>
 
       <div className="relative z-10 flex flex-col items-center text-center">
-        <p className="font-serif text-[20px] italic text-white/75 sm:text-[23px]">
+        <p className="font-serif text-[12px] italic text-white/75 sm:text-[23px]">
           The little book of
         </p>
-        <h3 className="mt-1 text-[clamp(2.3rem,4.6vw,3.4rem)] font-bold leading-[0.95] tracking-[-0.045em] text-[#F7F3EA]">
+        <h3 className="mt-0.5 text-[28px] font-bold leading-[0.95] tracking-[-0.045em] text-[#F7F3EA] sm:mt-1 sm:text-[clamp(2.3rem,4.6vw,3.4rem)]">
           RUDRA
         </h3>
         <svg
           aria-hidden="true"
           viewBox="0 0 180 14"
-          className="mt-2 h-3.5 w-36 text-[#E5A946]"
+          className="mt-1 h-2 w-20 text-[#E5A946] sm:mt-2 sm:h-3.5 sm:w-36"
           fill="none"
         >
           <path
@@ -226,12 +224,12 @@ function CoverFront({ onOpen }: { onOpen: () => void }) {
             strokeLinecap="round"
           />
         </svg>
-        <p className="mt-3 max-w-[230px] font-serif text-[14px] leading-[1.45] text-white/62">
+        <p className="mt-1.5 max-w-[140px] font-serif text-[9px] leading-[1.35] text-white/62 sm:mt-3 sm:max-w-[230px] sm:text-[14px] sm:leading-[1.45]">
           A short illustrated guide to code, games &amp; aiming for Japan.
         </p>
       </div>
 
-      <div className="relative z-10 inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/8 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/88 transition-colors hover:bg-white/15">
+      <div className="relative z-10 inline-flex items-center gap-1 rounded-full border border-white/18 bg-white/8 px-2.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-white/88 transition-colors hover:bg-white/15 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-[10px] sm:tracking-[0.16em]">
         <span>Open Book</span>
         <span aria-hidden="true">→</span>
       </div>
@@ -241,34 +239,34 @@ function CoverFront({ onOpen }: { onOpen: () => void }) {
 
 function IntroLeft() {
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[26px] rounded-r-[2px] bg-[#EDD1CA] p-7 text-[#2A1F21] sm:p-8">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[16px] rounded-r-[2px] bg-[#EDD1CA] p-3 text-[#2A1F21] sm:rounded-l-[26px] sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#8E5D59', 0.14)} />
 
-      <div className="relative z-10 flex items-center justify-between">
-        <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#6B4A4A]">
+      <div className="relative z-10 flex items-center justify-between gap-1">
+        <span className="font-mono text-[6.5px] uppercase tracking-[0.12em] text-[#6B4A4A] sm:text-[9.5px] sm:tracking-[0.18em]">
           01 / Intro
         </span>
         <PillSticker text="PUNE, IN" bg="#FFFDF7" fg="#2A1F21" rotate={4} />
       </div>
 
       <div className="relative z-10 my-auto flex flex-col items-start">
-        <div className="mb-3 flex items-center gap-2">
+        <div className="mb-1.5 flex items-center gap-1 sm:mb-3 sm:gap-2">
           <GradCapSticker size={84} rotate={-8} />
           <SparkleSticker color="#E5A946" size={32} rotate={12} />
         </div>
-        <h3 className="font-serif text-[clamp(2rem,3.4vw,2.75rem)] italic leading-[1.04] tracking-[-0.02em] text-[#2A1F21]">
+        <h3 className="font-serif text-[21px] italic leading-[1.03] tracking-[-0.02em] text-[#2A1F21] sm:text-[clamp(2rem,3.4vw,2.75rem)] sm:leading-[1.04]">
           Hello,
           <br />
           I&apos;m Rudra.
         </h3>
-        <p className="mt-3 max-w-[260px] text-[13.5px] leading-[1.58] text-[#4E3839]">
+        <p className="mt-1.5 max-w-[160px] text-[9px] leading-[1.4] text-[#4E3839] sm:mt-3 sm:max-w-[260px] sm:text-[13.5px] sm:leading-[1.58]">
           2nd-year B.Tech CSE student at DYPIU Pune building clean backend &amp; full-stack tools.
         </p>
       </div>
 
-      <div className="relative z-10 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#7A5656]">
-        <span>{PROFILE.fullName}</span>
-        <span>2nd Year</span>
+      <div className="relative z-10 flex items-center justify-between font-mono text-[6.5px] uppercase tracking-[0.1em] text-[#7A5656] sm:text-[9.5px] sm:tracking-[0.14em]">
+        <span className="truncate">{PROFILE.fullName}</span>
+        <span className="shrink-0">2nd Yr</span>
       </div>
     </div>
   );
@@ -281,49 +279,49 @@ function IntroRight() {
   const hardPct = (hard / totalSolved) * 100;
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-r-[26px] rounded-l-[2px] bg-[#F3DDD7] p-7 text-[#2A1F21] sm:p-8">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-r-[16px] rounded-l-[2px] bg-[#F3DDD7] p-3 text-[#2A1F21] sm:rounded-r-[26px] sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#8E5D59', 0.1)} />
 
-      <div className="relative z-10 space-y-3.5 my-auto">
+      <div className="relative z-10 my-auto space-y-2 sm:space-y-3.5">
         {/* Education compact card */}
-        <div className="rounded-2xl border border-[#2A1F21]/10 bg-[#FFFBF8]/90 p-4 shadow-sm">
-          <div className="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#7D5858]">
+        <div className="rounded-xl border border-[#2A1F21]/10 bg-[#FFFBF8]/92 p-2.5 shadow-sm sm:rounded-2xl sm:p-4">
+          <div className="flex items-center justify-between font-mono text-[6.5px] uppercase tracking-[0.1em] text-[#7D5858] sm:text-[9.5px] sm:tracking-[0.14em]">
             <span>Education</span>
-            <span className="rounded-full bg-[#EDD1CA] px-2 py-0.5 text-[#2A1F21]">2nd Year</span>
+            <span className="rounded-full bg-[#EDD1CA] px-1.5 py-[1px] text-[#2A1F21] sm:px-2 sm:py-0.5">2nd Year</span>
           </div>
-          <p className="mt-1.5 text-[15px] font-semibold leading-snug tracking-[-0.015em] text-[#2A1F21]">
+          <p className="mt-1 text-[9.5px] font-semibold leading-snug tracking-[-0.015em] text-[#2A1F21] sm:mt-1.5 sm:text-[15px]">
             {PROFILE.degree}
           </p>
-          <p className="mt-0.5 text-[12.5px] text-[#5E4344]">{PROFILE.university}</p>
+          <p className="mt-0.5 text-[8px] leading-tight text-[#5E4344] sm:text-[12.5px]">{PROFILE.university}</p>
         </div>
 
         {/* LeetCode compact card */}
-        <div className="rounded-2xl border border-[#2A1F21]/10 bg-[#FFFBF8]/90 p-4 shadow-sm">
-          <div className="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#7D5858]">
-            <span>LeetCode</span>
+        <div className="rounded-xl border border-[#2A1F21]/10 bg-[#FFFBF8]/92 p-2.5 shadow-sm sm:rounded-2xl sm:p-4">
+          <div className="flex items-center justify-between gap-1.5 font-mono text-[6px] uppercase tracking-[0.08em] text-[#7D5858] sm:text-[9.5px] sm:tracking-[0.14em]">
+            <span className="shrink-0">LeetCode</span>
             <a
               href={profileUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-0.5 text-[#2A1F21] underline decoration-[#2A1F21]/30 underline-offset-2 hover:decoration-[#2A1F21]"
+              className="inline-flex min-w-0 items-center gap-0.5 text-[#2A1F21] underline decoration-[#2A1F21]/30 underline-offset-2 hover:decoration-[#2A1F21]"
             >
-              @{username}
-              <ArrowUpRight className="h-3 w-3" />
+              <span className="truncate">@{username}</span>
+              <ArrowUpRight className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3" />
             </a>
           </div>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-[30px] font-bold leading-none tracking-[-0.04em] text-[#2A1F21] tabular-nums">
+          <div className="mt-1 flex items-baseline gap-1.5 sm:mt-1.5 sm:gap-2">
+            <span className="text-[19px] font-bold leading-none tracking-[-0.04em] text-[#2A1F21] tabular-nums sm:text-[30px]">
               {totalSolved}
             </span>
-            <span className="text-[12.5px] text-[#5E4344]">problems solved</span>
+            <span className="text-[8px] text-[#5E4344] sm:text-[12.5px]">problems solved</span>
           </div>
-          <div className="mt-2.5 flex h-2 w-full overflow-hidden rounded-full bg-[#E6CFC9]">
+          <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-[#E6CFC9] sm:mt-2.5 sm:h-2">
             <div className="h-full bg-emerald-600" style={{ width: `${easyPct}%` }} />
             <div className="h-full bg-amber-500" style={{ width: `${mediumPct}%` }} />
             <div className="h-full bg-rose-500" style={{ width: `${hardPct}%` }} />
           </div>
-          <div className="mt-2 flex items-center gap-3 font-mono text-[10px] text-[#5E4344] tabular-nums">
+          <div className="mt-1 flex items-center gap-1.5 font-mono text-[6.5px] text-[#5E4344] tabular-nums sm:mt-2 sm:gap-3 sm:text-[10px]">
             <span>● {easy} Easy</span>
             <span>● {medium} Med</span>
             <span>● {hard} Hard</span>
@@ -331,9 +329,9 @@ function IntroRight() {
         </div>
       </div>
 
-      <div className="relative z-10 flex items-center justify-between gap-2">
+      <div className="relative z-10 flex items-center justify-between gap-1 sm:gap-2">
         <LaptopSticker size={64} rotate={-6} />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <KeycapSticker label="DSA" bg="#2A1F21" fg="#FFFDF7" rotate={-5} />
           <PillSticker text="JAVA 21" bg="#E5A946" fg="#1E170A" rotate={4} />
         </div>
@@ -344,25 +342,25 @@ function IntroRight() {
 
 function CuriosityLeft() {
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[26px] rounded-r-[2px] bg-[#CF5F47] p-7 text-[#FFF5EA] sm:p-8">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[16px] rounded-r-[2px] bg-[#CF5F47] p-3 text-[#FFF5EA] sm:rounded-l-[26px] sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#7A2A1A', 0.22)} />
 
       <div className="relative z-10 flex items-center justify-between">
-        <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#FFF5EA]/75">
+        <span className="font-mono text-[6.5px] uppercase tracking-[0.12em] text-[#FFF5EA]/75 sm:text-[9.5px] sm:tracking-[0.18em]">
           02 / Mindset
         </span>
         <PillSticker text="0x21" bg="#1E2028" fg="#F6D365" rotate={6} />
       </div>
 
       <div className="relative z-10 my-auto flex flex-col items-center text-center">
-        <div className="mb-2 flex items-center gap-2">
+        <div className="mb-1 flex items-center gap-1 sm:mb-2 sm:gap-2">
           <LightbulbSticker size={72} rotate={-10} />
           <GlassesSticker size={70} rotate={6} />
         </div>
-        <h3 className="text-[clamp(2.6rem,4.9vw,3.75rem)] font-black leading-[0.9] tracking-[-0.045em] text-[#FFF6EC] drop-shadow-[0_4px_0_rgba(122,42,26,0.35)]">
+        <h3 className="text-[28px] font-black leading-[0.9] tracking-[-0.045em] text-[#FFF6EC] drop-shadow-[0_3px_0_rgba(122,42,26,0.35)] sm:text-[clamp(2.6rem,4.9vw,3.75rem)] sm:drop-shadow-[0_4px_0_rgba(122,42,26,0.35)]">
           CURIOUS
         </h3>
-        <p className="mt-2 font-serif text-[17px] italic text-[#FFE7D4]">
+        <p className="mt-1 font-serif text-[10.5px] italic text-[#FFE7D4] sm:mt-2 sm:text-[17px]">
           Always asking how &amp; why.
         </p>
       </div>
@@ -383,29 +381,29 @@ function CuriosityRight() {
     { label: 'Tinkering with AI', note: 'Turning ideas into real working tools' },
   ];
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-r-[26px] rounded-l-[2px] bg-[#D96D54] p-7 text-[#FFF5EA] sm:p-8">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-r-[16px] rounded-l-[2px] bg-[#D96D54] p-3 text-[#FFF5EA] sm:rounded-r-[26px] sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#7A2A1A', 0.16)} />
 
       <div className="relative z-10 flex items-center justify-between">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFE5D8]">
+        <p className="font-mono text-[6.5px] uppercase tracking-[0.12em] text-[#FFE5D8] sm:text-[10px] sm:tracking-[0.18em]">
           How I think &amp; learn
         </p>
         <JavaCupSticker size={66} rotate={9} />
       </div>
 
-      <div className="relative z-10 my-auto space-y-2.5">
+      <div className="relative z-10 my-auto space-y-1.5 sm:space-y-2.5">
         {things.map((t) => (
           <div
             key={t.label}
-            className="rounded-xl border border-[#FFF5EA]/22 bg-black/14 px-3.5 py-2.5"
+            className="rounded-lg border border-[#FFF5EA]/22 bg-black/14 px-2 py-1.5 sm:rounded-xl sm:px-3.5 sm:py-2.5"
           >
-            <p className="text-[13.5px] font-semibold leading-tight text-[#FFF8F0]">{t.label}</p>
-            <p className="mt-0.5 text-[11.5px] text-[#FFE7D4]/88">{t.note}</p>
+            <p className="text-[9px] font-semibold leading-tight text-[#FFF8F0] sm:text-[13.5px]">{t.label}</p>
+            <p className="mt-0.5 text-[7.5px] leading-tight text-[#FFE7D4]/90 sm:text-[11.5px]">{t.note}</p>
           </div>
         ))}
       </div>
 
-      <div className="relative z-10 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#FFE5D8]/80">
+      <div className="relative z-10 flex items-center justify-between font-mono text-[6.5px] uppercase tracking-[0.1em] text-[#FFE5D8]/80 sm:text-[9.5px] sm:tracking-[0.14em]">
         <span>Always learning</span>
         <PillSticker text="NO BUGS*" bg="#FFFDF7" fg="#8C311D" rotate={-4} />
       </div>
@@ -415,27 +413,27 @@ function CuriosityRight() {
 
 function HobbiesLeft() {
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[26px] rounded-r-[2px] bg-[#E5A946] p-7 text-[#2A1D08] sm:p-8">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[16px] rounded-r-[2px] bg-[#E5A946] p-3 text-[#2A1D08] sm:rounded-l-[26px] sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#8B5E12', 0.16)} />
 
       <div className="relative z-10 flex items-center justify-between">
-        <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#5C3D0A]">
+        <span className="font-mono text-[6.5px] uppercase tracking-[0.12em] text-[#5C3D0A] sm:text-[9.5px] sm:tracking-[0.18em]">
           03 / Hobbies
         </span>
         <SparkleSticker color="#FFFDF7" size={26} rotate={-10} />
       </div>
 
       <div className="relative z-10 my-auto flex flex-col items-center">
-        <h3 className="text-[clamp(3rem,5.8vw,4.3rem)] font-black leading-[0.88] tracking-[-0.05em] text-[#FFF9EC] drop-shadow-[0_4px_0_rgba(115,74,10,0.28)]">
+        <h3 className="text-[32px] font-black leading-[0.88] tracking-[-0.05em] text-[#FFF9EC] drop-shadow-[0_3px_0_rgba(115,74,10,0.28)] sm:text-[clamp(3rem,5.8vw,4.3rem)] sm:drop-shadow-[0_4px_0_rgba(115,74,10,0.28)]">
           PLAY
         </h3>
         {/* Playful studio 3D sticker collage for all 3 hobbies */}
-        <div className="relative mt-3 flex items-center justify-center gap-1">
+        <div className="relative mt-1.5 flex items-center justify-center gap-0.5 sm:mt-3 sm:gap-1">
           <ChessSticker size={84} rotate={-10} />
           <CricketSticker size={90} rotate={3} />
           <FootballSticker size={68} rotate={10} />
         </div>
-        <p className="mt-3 font-serif text-[16px] italic text-[#4D3408]">
+        <p className="mt-1.5 font-serif text-[10.5px] italic text-[#4D3408] sm:mt-3 sm:text-[16px]">
           Off the keyboard.
         </p>
       </div>
@@ -466,33 +464,33 @@ function HobbiesRight() {
     },
   ];
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-r-[26px] rounded-l-[2px] bg-[#EBB65A] p-7 text-[#2A1D08] sm:p-8">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-r-[16px] rounded-l-[2px] bg-[#EBB65A] p-3 text-[#2A1D08] sm:rounded-r-[26px] sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#8B5E12', 0.1)} />
 
       <div className="relative z-10">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5C3D0A]">
+        <p className="font-mono text-[6.5px] uppercase tracking-[0.12em] text-[#5C3D0A] sm:text-[10px] sm:tracking-[0.16em]">
           When I close VS Code
         </p>
       </div>
 
-      <div className="relative z-10 my-auto space-y-3">
+      <div className="relative z-10 my-auto space-y-1.5 sm:space-y-3">
         {hobbies.map((h) => (
           <div
             key={h.title}
-            className="flex items-center gap-3.5 rounded-2xl border border-[#2A1D08]/12 bg-[#FFFDF6]/90 px-4 py-3 shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5"
+            className="flex items-center gap-2 rounded-xl border border-[#2A1D08]/12 bg-[#FFFDF6]/92 px-2 py-1.5 shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 sm:gap-3.5 sm:rounded-2xl sm:px-4 sm:py-3"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4D58D]/55">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F4D58D]/55 sm:h-10 sm:w-10 sm:rounded-xl">
               {h.icon}
             </span>
-            <div>
-              <h4 className="text-[15px] font-bold leading-tight text-[#231806]">{h.title}</h4>
-              <p className="text-[12px] text-[#5C4111]">{h.note}</p>
+            <div className="min-w-0">
+              <h4 className="text-[9.5px] font-bold leading-tight text-[#231806] sm:text-[15px]">{h.title}</h4>
+              <p className="text-[7.5px] leading-tight text-[#5C4111] sm:text-[12px]">{h.note}</p>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="relative z-10 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#5C3D0A]">
+      <div className="relative z-10 flex items-center justify-between font-mono text-[6.5px] uppercase tracking-[0.1em] text-[#5C3D0A] sm:text-[9.5px] sm:tracking-[0.14em]">
         <span>Balance matters</span>
         <CricketSticker size={54} rotate={10} />
       </div>
@@ -502,22 +500,22 @@ function HobbiesRight() {
 
 function JapanLeft() {
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[26px] rounded-r-[2px] bg-[#212848] p-7 text-[#F5F2EC] sm:p-8">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[16px] rounded-r-[2px] bg-[#212848] p-3 text-[#F5F2EC] sm:rounded-l-[26px] sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#A8B7F5', 0.14)} />
 
       <div className="relative z-10 flex items-center justify-between">
-        <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#B8C4F0]">
+        <span className="font-mono text-[6.5px] uppercase tracking-[0.12em] text-[#B8C4F0] sm:text-[9.5px] sm:tracking-[0.18em]">
           04 / My Aim
         </span>
         <SakuraSticker size={48} rotate={-14} />
       </div>
 
       <div className="relative z-10 my-auto flex flex-col items-center text-center">
-        <p className="font-serif text-[20px] tracking-[0.28em] text-[#F6A6B8]">日本</p>
-        <h3 className="mt-1 text-[clamp(2.8rem,5.2vw,3.9rem)] font-black leading-[0.9] tracking-[-0.045em] text-[#FFFDF7]">
+        <p className="font-serif text-[11px] tracking-[0.22em] text-[#F6A6B8] sm:text-[20px] sm:tracking-[0.28em]">日本</p>
+        <h3 className="mt-0.5 text-[28px] font-black leading-[0.9] tracking-[-0.045em] text-[#FFFDF7] sm:mt-1 sm:text-[clamp(2.8rem,5.2vw,3.9rem)]">
           JAPAN
         </h3>
-        <div className="mt-3 flex items-center justify-center">
+        <div className="mt-1.5 flex items-center justify-center sm:mt-3">
           <FujiSticker size={146} rotate={-2} />
         </div>
       </div>
@@ -532,22 +530,22 @@ function JapanLeft() {
 
 function JapanRight() {
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-r-[26px] rounded-l-[2px] bg-[#283157] p-7 text-[#F5F2EC] sm:p-8">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-r-[16px] rounded-l-[2px] bg-[#283157] p-3 text-[#F5F2EC] sm:rounded-r-[26px] sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#A8B7F5', 0.1)} />
 
-      <div className="relative z-10 flex items-center justify-between">
+      <div className="relative z-10 flex items-center justify-between gap-1">
         <FlightTicketSticker rotate={-4} />
         <RamenSticker size={82} rotate={8} />
       </div>
 
       <div className="relative z-10 my-auto">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#F6A6B8]">
+        <p className="font-mono text-[6.5px] uppercase tracking-[0.12em] text-[#F6A6B8] sm:text-[10px] sm:tracking-[0.16em]">
           The Dream Destination
         </p>
-        <h4 className="mt-2 font-serif text-[25px] leading-[1.15] text-[#FFFDF7]">
+        <h4 className="mt-1 font-serif text-[13.5px] leading-[1.15] text-[#FFFDF7] sm:mt-2 sm:text-[25px]">
           My aim is to live &amp; build software in Japan.
         </h4>
-        <p className="mt-3 text-[13px] leading-[1.6] text-[#C8D0EC]">
+        <p className="mt-1.5 text-[8.5px] leading-[1.42] text-[#C8D0EC] sm:mt-3 sm:text-[13px] sm:leading-[1.6]">
           Drawn to the craft, precision engineering, and culture — already keeping a Japanese resume ready.
         </p>
         <a
@@ -555,14 +553,14 @@ function JapanRight() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFFDF7] transition-colors hover:bg-white/22"
+          className="mt-2 inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/12 px-2.5 py-1 font-mono text-[7px] uppercase tracking-[0.08em] text-[#FFFDF7] transition-colors hover:bg-white/22 sm:mt-4 sm:gap-1.5 sm:px-4 sm:py-1.5 sm:text-[10px] sm:tracking-[0.12em]"
         >
           <span>日本語 Resume</span>
-          <ArrowUpRight className="h-3.5 w-3.5" />
+          <ArrowUpRight className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" />
         </a>
       </div>
 
-      <div className="relative z-10 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#B8C4F0]/80">
+      <div className="relative z-10 flex items-center justify-between font-mono text-[6.5px] uppercase tracking-[0.1em] text-[#B8C4F0]/80 sm:text-[9.5px] sm:tracking-[0.14em]">
         <span>Tokyo · Soon</span>
         <PillSticker text="GOAL" bg="#F6A6B8" fg="#211626" rotate={4} />
       </div>
@@ -572,32 +570,32 @@ function JapanRight() {
 
 function BuildLeft() {
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[26px] rounded-r-[2px] bg-[#2D5A50] p-7 text-[#F3F8F5] sm:p-8">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[16px] rounded-r-[2px] bg-[#2D5A50] p-3 text-[#F3F8F5] sm:rounded-l-[26px] sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#8FD4C0', 0.14)} />
 
       <div className="relative z-10 flex items-center justify-between">
-        <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#BCE5D8]">
+        <span className="font-mono text-[6.5px] uppercase tracking-[0.12em] text-[#BCE5D8] sm:text-[9.5px] sm:tracking-[0.18em]">
           05 / Craft
         </span>
         <PillSticker text="SHIP IT" bg="#E5A946" fg="#1E170A" rotate={5} />
       </div>
 
       <div className="relative z-10 my-auto flex flex-col items-center text-center">
-        <div className="mb-2 flex items-center justify-center gap-2">
+        <div className="mb-1 flex items-center justify-center gap-1 sm:mb-2 sm:gap-2">
           <LaptopSticker size={84} rotate={-8} />
           <JavaCupSticker size={66} rotate={8} />
         </div>
-        <h3 className="text-[clamp(2.8rem,5.2vw,4rem)] font-black leading-[0.88] tracking-[-0.05em] text-[#F5FBF8]">
+        <h3 className="text-[30px] font-black leading-[0.88] tracking-[-0.05em] text-[#F5FBF8] sm:text-[clamp(2.8rem,5.2vw,4rem)]">
           BUILD
         </h3>
-        <p className="mt-3 max-w-[230px] font-serif text-[15.5px] italic text-[#D3EFE5]">
+        <p className="mt-1.5 max-w-[150px] font-serif text-[9.5px] italic leading-[1.35] text-[#D3EFE5] sm:mt-3 sm:max-w-[230px] sm:text-[15.5px]">
           Turning ideas into dependable software, one commit at a time.
         </p>
       </div>
 
-      <div className="relative z-10 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#BCE5D8]/80">
-        <span>Spendl · Examia</span>
-        <span>FreeCanvas · FROST</span>
+      <div className="relative z-10 flex items-center justify-between gap-1 font-mono text-[6px] uppercase tracking-[0.06em] text-[#BCE5D8]/80 sm:text-[9.5px] sm:tracking-[0.14em]">
+        <span className="truncate">Spendl · Examia</span>
+        <span className="truncate">FreeCanvas</span>
       </div>
     </div>
   );
@@ -611,17 +609,17 @@ function BuildRight() {
     { value: 'Java 21', label: 'Core Stack', href: 'skills' },
   ];
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-r-[26px] rounded-l-[2px] bg-[#366A5E] p-7 text-[#F3F8F5] sm:p-8">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-r-[16px] rounded-l-[2px] bg-[#366A5E] p-3 text-[#F3F8F5] sm:rounded-r-[26px] sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#8FD4C0', 0.1)} />
 
       <div className="relative z-10 flex items-center justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#BCE5D8]">
+        <span className="font-mono text-[6.5px] uppercase tracking-[0.12em] text-[#BCE5D8] sm:text-[10px] sm:tracking-[0.16em]">
           Snapshot
         </span>
         <SparkleSticker color="#F6D365" size={26} rotate={-12} />
       </div>
 
-      <div className="relative z-10 my-auto grid grid-cols-2 gap-3">
+      <div className="relative z-10 my-auto grid grid-cols-2 gap-1.5 sm:gap-3">
         {stats.map((s) =>
           s.href ? (
             <a
@@ -631,24 +629,24 @@ function BuildRight() {
                 e.stopPropagation();
                 scrollToId(e, s.href);
               }}
-              className="rounded-2xl border border-white/15 bg-white/10 p-3.5 transition-colors hover:bg-white/18"
+              className="rounded-xl border border-white/15 bg-white/10 p-2 transition-colors hover:bg-white/18 sm:rounded-2xl sm:p-3.5"
             >
-              <p className="text-[22px] font-bold leading-none tracking-[-0.03em] text-white tabular-nums">
+              <p className="text-[12.5px] font-bold leading-none tracking-[-0.03em] text-white tabular-nums sm:text-[22px]">
                 {s.value}
               </p>
-              <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#CDEEE3]">
+              <p className="mt-1 font-mono text-[6.2px] uppercase tracking-[0.06em] text-[#CDEEE3] sm:mt-1.5 sm:text-[9.5px] sm:tracking-[0.12em]">
                 {s.label} ↓
               </p>
             </a>
           ) : (
             <div
               key={s.label}
-              className="rounded-2xl border border-white/15 bg-white/10 p-3.5"
+              className="rounded-xl border border-white/15 bg-white/10 p-2 sm:rounded-2xl sm:p-3.5"
             >
-              <p className="text-[22px] font-bold leading-none tracking-[-0.03em] text-white tabular-nums">
+              <p className="text-[12.5px] font-bold leading-none tracking-[-0.03em] text-white tabular-nums sm:text-[22px]">
                 {s.value}
               </p>
-              <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#CDEEE3]">
+              <p className="mt-1 font-mono text-[6.2px] uppercase tracking-[0.06em] text-[#CDEEE3] sm:mt-1.5 sm:text-[9.5px] sm:tracking-[0.12em]">
                 {s.label}
               </p>
             </div>
@@ -656,7 +654,7 @@ function BuildRight() {
         )}
       </div>
 
-      <div className="relative z-10 flex items-center justify-end gap-2">
+      <div className="relative z-10 flex items-center justify-end gap-1 sm:gap-2">
         <KeycapSticker label="SQL" bg="#1E2028" fg="#BCE5D8" rotate={-4} />
         <KeycapSticker label="AI" bg="#1E2028" fg="#F6D365" rotate={6} />
       </div>
@@ -666,7 +664,7 @@ function BuildRight() {
 
 function BackCoverFace({ onRestart }: { onRestart: () => void }) {
   return (
-    <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-l-[26px] rounded-r-[3px] bg-[#181A20] p-8 text-[#F5F1E8] select-none">
+    <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-l-[16px] rounded-r-[3px] bg-[#181A20] p-3.5 text-[#F5F1E8] select-none sm:rounded-l-[26px] sm:p-8">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.06]"
@@ -677,25 +675,25 @@ function BackCoverFace({ onRestart }: { onRestart: () => void }) {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-3 bg-gradient-to-l from-black/45 to-transparent"
+        className="pointer-events-none absolute inset-y-0 right-0 w-2 bg-gradient-to-l from-black/45 to-transparent sm:w-3"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-l-[26px] ring-1 ring-inset ring-white/10"
+        className="pointer-events-none absolute inset-0 rounded-l-[16px] ring-1 ring-inset ring-white/10 sm:rounded-l-[26px]"
       />
 
-      <span className="relative z-10 font-mono text-[9.5px] uppercase tracking-[0.22em] text-white/45">
+      <span className="relative z-10 font-mono text-[6.5px] uppercase tracking-[0.16em] text-white/45 sm:text-[9.5px] sm:tracking-[0.22em]">
         Back Cover
       </span>
 
       <div className="relative z-10 flex flex-col items-center text-center">
-        <div className="mb-4 flex items-center gap-2">
+        <div className="mb-2 flex items-center gap-1 sm:mb-4 sm:gap-2">
           <SakuraSticker size={46} rotate={-10} />
           <FujiSticker size={68} rotate={-4} />
           <ChessSticker size={64} rotate={8} />
         </div>
-        <h3 className="font-serif text-[36px] leading-none text-[#F7F3EA]">The End.</h3>
-        <p className="mt-2.5 max-w-[210px] font-serif text-[14px] italic text-white/60">
+        <h3 className="font-serif text-[21px] leading-none text-[#F7F3EA] sm:text-[36px]">The End.</h3>
+        <p className="mt-1.5 max-w-[140px] font-serif text-[9.5px] italic text-white/60 sm:mt-2.5 sm:max-w-[210px] sm:text-[14px]">
           Still learning, building &amp; aiming east.
         </p>
       </div>
@@ -707,9 +705,9 @@ function BackCoverFace({ onRestart }: { onRestart: () => void }) {
           e.stopPropagation();
           onRestart();
         }}
-        className="relative z-10 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/90 transition-colors hover:bg-white/20"
+        className="relative z-10 inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-[7px] uppercase tracking-[0.1em] text-white/90 transition-colors hover:bg-white/20 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-[10px] sm:tracking-[0.16em]"
       >
-        <RotateCcw className="h-3.5 w-3.5" />
+        <RotateCcw className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" />
         <span>Read Again</span>
       </button>
     </div>
@@ -723,27 +721,12 @@ export function AboutBook() {
   const [prevSpread, setPrevSpread] = useState<number | null>(null);
   const [flippingIdx, setFlippingIdx] = useState<number | null>(null);
   const [jumpInfo, setJumpInfo] = useState<{ from: number; to: number } | null>(null);
-  const [bookScale, setBookScale] = useState(1);
   const flipTimerRef = useRef<number | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
 
-  // Measure available width so the exact two-page 3D book scales crisply on phones, tablets & laptops
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    const update = () => {
-      const w = stage.clientWidth;
-      if (w > 0) setBookScale(Math.min(1, w / DESIGN_W));
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(stage);
-    return () => ro.disconnect();
-  }, []);
-
-  // Subtle GPU-only mouse tilt (zero React re-renders per pointermove)
+  // Subtle GPU-only mouse tilt on desktop fine pointers (never flattens/blurs mobile Retina text)
   useEffect(() => {
     const stage = stageRef.current;
     const tilt = tiltRef.current;
@@ -760,10 +743,11 @@ export function AboutBook() {
     const tick = () => {
       cx += (tx - cx) * 0.085;
       cy += (ty - cy) * 0.085;
-      tilt.style.transform = `perspective(1800px) rotateX(${cx.toFixed(3)}deg) rotateY(${cy.toFixed(3)}deg)`;
+      tilt.style.transform = `rotateX(${cx.toFixed(3)}deg) rotateY(${cy.toFixed(3)}deg)`;
       if (Math.abs(tx - cx) > 0.015 || Math.abs(ty - cy) > 0.015) {
         raf = requestAnimationFrame(tick);
       } else {
+        tilt.style.transform = '';
         raf = 0;
       }
     };
@@ -875,42 +859,28 @@ export function AboutBook() {
           </svg>
         </button>
 
-        {/* Responsive Scaled 3D Perspective Stage (always renders exact 2-page 840×525 book scaled cleanly to fit) */}
+        {/* Native 1:1 Retina 3D Perspective Stage (zero CSS scale blur on mobile!) */}
         <div
           ref={stageRef}
-          style={{ height: Math.round(DESIGN_H * bookScale) + 24 }}
-          className="relative w-full max-w-[840px] py-3"
+          style={{ perspective: '1800px' }}
+          className="relative aspect-[16/11.5] w-full max-w-[840px] py-2 sm:aspect-[8/5] sm:py-3"
         >
           <div
+            ref={tiltRef}
             style={{
-              width: DESIGN_W,
-              height: DESIGN_H,
-              position: 'absolute',
-              left: '50%',
-              top: 12,
-              marginLeft: -DESIGN_W / 2,
-              transform: `scale(${bookScale})`,
-              transformOrigin: 'top center',
+              transformStyle: 'preserve-3d',
             }}
+            className="relative h-full w-full"
           >
+            {/* Outer book frame (shifts -25% when cover is closed so it sits dead-center) */}
             <div
-              ref={tiltRef}
               style={{
-                width: DESIGN_W,
-                height: DESIGN_H,
+                transform: `translate3d(${bookShiftX}, 0, 0)`,
+                transition: `transform ${FLIP_MS}ms ${FLIP_EASE}`,
                 transformStyle: 'preserve-3d',
-                transform: 'perspective(1800px) rotateX(0deg) rotateY(0deg)',
               }}
+              className="relative h-full w-full"
             >
-              {/* Outer book frame (shifts -25% when cover is closed so it sits dead-center) */}
-              <div
-                style={{
-                  transform: `translate3d(${bookShiftX}, 0, 0)`,
-                  transition: `transform ${FLIP_MS}ms ${FLIP_EASE}`,
-                  transformStyle: 'preserve-3d',
-                }}
-                className="relative h-full w-full"
-              >
               {/* Grounded contact shadow beneath the book */}
               <div
                 aria-hidden="true"
@@ -919,18 +889,18 @@ export function AboutBook() {
                   right: spread === LEAF_COUNT ? '50%' : '2%',
                   transition: `left ${FLIP_MS}ms ${FLIP_EASE}, right ${FLIP_MS}ms ${FLIP_EASE}`,
                 }}
-                className="pointer-events-none absolute -bottom-5 h-10 rounded-full bg-black/35 blur-2xl"
+                className="pointer-events-none absolute -bottom-3 h-7 rounded-full bg-black/35 blur-xl sm:-bottom-5 sm:h-10 sm:blur-2xl"
               />
 
               {/* Stacked page-thickness edge on closed front cover (only once Cover finishes closing) */}
               {spread === 0 && !jumpInfo && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-[-4px] left-[50%] right-[-6px] top-[5px] rounded-r-[26px] border-b-[4px] border-r-[5px] border-[#C9C1B4]/85 bg-[#E6DFD2]"
+                  className="pointer-events-none absolute bottom-[-3px] left-[50%] right-[-4px] top-[3px] rounded-r-[16px] border-b-[3px] border-r-[3px] border-[#C9C1B4]/85 bg-[#E6DFD2] sm:bottom-[-4px] sm:right-[-6px] sm:top-[5px] sm:rounded-r-[26px] sm:border-b-[4px] sm:border-r-[5px]"
                 />
               )}
 
-              {/* Right-side closing links panel (mirrors frame f_14 of the reference video!) */}
+              {/* Right-side closing links panel */}
               <div
                 style={{
                   opacity: spread === LEAF_COUNT ? 1 : 0,
@@ -938,9 +908,9 @@ export function AboutBook() {
                   transition: 'opacity 550ms cubic-bezier(0.22,1,0.36,1) 250ms, transform 650ms cubic-bezier(0.22,1,0.36,1) 250ms',
                   pointerEvents: spread === LEAF_COUNT ? 'auto' : 'none',
                 }}
-                className="absolute inset-y-0 left-[50%] right-0 flex flex-col justify-center gap-5 pl-12 pr-6 text-[var(--ink)]"
+                className="absolute inset-y-0 left-[50%] right-0 flex flex-col justify-center gap-2.5 pl-4 pr-2 text-[var(--ink)] sm:gap-5 sm:pl-12 sm:pr-6"
               >
-                <p className="font-serif text-[14px] italic text-[var(--ink-muted)]">
+                <p className="font-serif text-[10px] italic text-[var(--ink-muted)] sm:text-[14px]">
                   More places to find me
                 </p>
                 {[
@@ -954,14 +924,14 @@ export function AboutBook() {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex flex-col gap-0.5 border-b border-[var(--rule-subtle)] pb-3 transition-opacity hover:opacity-75"
+                    className="group flex flex-col gap-0.5 border-b border-[var(--rule-subtle)] pb-1.5 transition-opacity hover:opacity-75 sm:pb-3"
                   >
-                    <span className="font-serif text-[12px] italic text-[var(--ink-muted)]">
+                    <span className="font-serif text-[8.5px] italic text-[var(--ink-muted)] sm:text-[12px]">
                       {item.kind}:
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-[18px] font-medium tracking-[-0.02em]">
+                    <span className="inline-flex items-center gap-1 text-[11.5px] font-medium tracking-[-0.02em] sm:gap-1.5 sm:text-[18px]">
                       {item.label}
-                      <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-4 sm:w-4" />
                     </span>
                   </a>
                 ))}
@@ -1020,7 +990,7 @@ export function AboutBook() {
                         boxShadow: 'inset 0 0 0 1px rgba(0, 0, 0, 0.08)',
                         pointerEvents: !isFlipped && i === spread ? 'auto' : 'none',
                       }}
-                      className={`absolute inset-0 overflow-hidden rounded-r-[26px] rounded-l-[2px] ${
+                      className={`absolute inset-0 overflow-hidden rounded-r-[16px] rounded-l-[2px] sm:rounded-r-[26px] ${
                         !isFlipped && i === spread
                           ? i > 0
                             ? 'cursor-pointer'
@@ -1033,7 +1003,7 @@ export function AboutBook() {
                       {i > 0 && (
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-black/22 via-black/6 to-transparent"
+                          className="pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-black/22 via-black/6 to-transparent sm:w-10"
                         />
                       )}
                     </div>
@@ -1051,7 +1021,7 @@ export function AboutBook() {
                         boxShadow: 'inset 0 0 0 1px rgba(0, 0, 0, 0.08)',
                         pointerEvents: isFlipped && i === spread - 1 ? 'auto' : 'none',
                       }}
-                      className={`absolute inset-0 overflow-hidden rounded-l-[26px] rounded-r-[2px] ${
+                      className={`absolute inset-0 overflow-hidden rounded-l-[16px] rounded-r-[2px] sm:rounded-l-[26px] ${
                         isFlipped && i === spread - 1
                           ? 'cursor-pointer'
                           : 'pointer-events-none [&_*]:!pointer-events-none'
@@ -1062,7 +1032,7 @@ export function AboutBook() {
                       {i < leaves.length - 1 && (
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-black/22 via-black/6 to-transparent"
+                          className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-black/22 via-black/6 to-transparent sm:w-10"
                         />
                       )}
                     </div>
@@ -1071,7 +1041,6 @@ export function AboutBook() {
               })}
             </div>
           </div>
-        </div>
         </div>
 
         {/* Hand-drawn Right Arrow (Desktop/Tablet) */}

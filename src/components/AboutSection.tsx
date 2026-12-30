@@ -6,7 +6,7 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="bg-[var(--bg-alt)] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32 xl:pr-[136px]"
+      className="bg-[var(--bg-alt)] px-2.5 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-32 xl:pr-[136px]"
     >
       <div className="mx-auto max-w-[1440px]">
         <div className="flex flex-col items-center text-center">
