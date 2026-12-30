@@ -9,13 +9,17 @@ import {
   CricketSticker,
   FlightTicketSticker,
   FootballSticker,
+  FujiSticker,
   GlassesSticker,
   GradCapSticker,
   JavaCupSticker,
   KeycapSticker,
+  LaptopSticker,
+  LightbulbSticker,
   PillSticker,
   RamenSticker,
   SakuraSticker,
+  ShinkansenSticker,
   SparkleSticker,
   ToriiSticker,
 } from './BookStickers';
@@ -183,18 +187,18 @@ function CoverFront({ onOpen }: { onOpen: () => void }) {
         className="pointer-events-none absolute inset-0 rounded-r-[26px] ring-1 ring-inset ring-white/10"
       />
 
-      {/* Playful corner stickers */}
-      <div className="pointer-events-none absolute left-5 top-5">
-        <GlassesSticker size={54} rotate={-11} />
+      {/* Playful studio 3D corner stickers */}
+      <div className="pointer-events-none absolute left-4 top-4">
+        <LaptopSticker size={80} rotate={-11} />
       </div>
-      <div className="pointer-events-none absolute right-6 top-6">
-        <ToriiSticker size={48} rotate={10} />
+      <div className="pointer-events-none absolute right-4 top-4">
+        <FujiSticker size={82} rotate={8} />
       </div>
-      <div className="pointer-events-none absolute bottom-16 left-6">
-        <ChessSticker size={46} rotate={-12} />
+      <div className="pointer-events-none absolute bottom-12 left-5">
+        <ChessSticker size={74} rotate={-10} />
       </div>
-      <div className="pointer-events-none absolute bottom-14 right-6">
-        <SakuraSticker size={36} rotate={16} />
+      <div className="pointer-events-none absolute bottom-12 right-4">
+        <ShinkansenSticker size={78} rotate={-6} />
       </div>
 
       <span className="relative z-10 mt-1 font-mono text-[9.5px] uppercase tracking-[0.22em] text-white/45">
@@ -247,9 +251,9 @@ function IntroLeft() {
       </div>
 
       <div className="relative z-10 my-auto flex flex-col items-start">
-        <div className="mb-4 flex items-center gap-3">
-          <GradCapSticker size={58} rotate={-8} />
-          <SparkleSticker color="#E5A946" size={28} rotate={12} />
+        <div className="mb-3 flex items-center gap-2">
+          <GradCapSticker size={84} rotate={-8} />
+          <SparkleSticker color="#E5A946" size={32} rotate={12} />
         </div>
         <h3 className="font-serif text-[clamp(2rem,3.4vw,2.75rem)] italic leading-[1.04] tracking-[-0.02em] text-[#2A1F21]">
           Hello,
@@ -326,9 +330,12 @@ function IntroRight() {
         </div>
       </div>
 
-      <div className="relative z-10 flex items-center justify-end gap-2">
-        <KeycapSticker label="DSA" bg="#2A1F21" fg="#FFFDF7" rotate={-5} />
-        <PillSticker text="JAVA 21" bg="#E5A946" fg="#1E170A" rotate={4} />
+      <div className="relative z-10 flex items-center justify-between gap-2">
+        <LaptopSticker size={64} rotate={-6} />
+        <div className="flex items-center gap-2">
+          <KeycapSticker label="DSA" bg="#2A1F21" fg="#FFFDF7" rotate={-5} />
+          <PillSticker text="JAVA 21" bg="#E5A946" fg="#1E170A" rotate={4} />
+        </div>
       </div>
     </div>
   );
@@ -347,8 +354,9 @@ function CuriosityLeft() {
       </div>
 
       <div className="relative z-10 my-auto flex flex-col items-center text-center">
-        <div className="mb-3 flex items-center gap-2">
-          <GlassesSticker size={88} rotate={-7} />
+        <div className="mb-2 flex items-center gap-2">
+          <LightbulbSticker size={72} rotate={-10} />
+          <GlassesSticker size={70} rotate={6} />
         </div>
         <h3 className="text-[clamp(2.6rem,4.9vw,3.75rem)] font-black leading-[0.9] tracking-[-0.045em] text-[#FFF6EC] drop-shadow-[0_4px_0_rgba(122,42,26,0.35)]">
           CURIOUS
@@ -381,7 +389,7 @@ function CuriosityRight() {
         <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFE5D8]">
           How I think &amp; learn
         </p>
-        <JavaCupSticker size={48} rotate={9} />
+        <JavaCupSticker size={66} rotate={9} />
       </div>
 
       <div className="relative z-10 my-auto space-y-2.5">
@@ -420,11 +428,11 @@ function HobbiesLeft() {
         <h3 className="text-[clamp(3rem,5.8vw,4.3rem)] font-black leading-[0.88] tracking-[-0.05em] text-[#FFF9EC] drop-shadow-[0_4px_0_rgba(115,74,10,0.28)]">
           PLAY
         </h3>
-        {/* Playful sticker collage for all 3 hobbies */}
-        <div className="relative mt-4 flex items-center justify-center gap-2">
-          <ChessSticker size={64} rotate={-12} />
-          <CricketSticker size={68} rotate={4} />
-          <FootballSticker size={58} rotate={11} />
+        {/* Playful studio 3D sticker collage for all 3 hobbies */}
+        <div className="relative mt-3 flex items-center justify-center gap-1">
+          <ChessSticker size={84} rotate={-10} />
+          <CricketSticker size={90} rotate={3} />
+          <FootballSticker size={68} rotate={10} />
         </div>
         <p className="mt-3 font-serif text-[16px] italic text-[#4D3408]">
           Off the keyboard.
@@ -443,17 +451,17 @@ function HobbiesRight() {
     {
       title: 'Chess',
       note: 'Tactics, calm thinking & endgames.',
-      icon: <ChessSticker size={30} rotate={-4} className="hover:scale-100 hover:translate-y-0" />,
+      icon: <ChessSticker size={34} rotate={-4} className="hover:scale-100 hover:translate-y-0" />,
     },
     {
       title: 'Cricket',
       note: 'Weekend matches & big chases.',
-      icon: <CricketSticker size={30} rotate={5} className="hover:scale-100 hover:translate-y-0" />,
+      icon: <CricketSticker size={34} rotate={5} className="hover:scale-100 hover:translate-y-0" />,
     },
     {
       title: 'Football',
       note: 'Fast games, teamwork & pure energy.',
-      icon: <FootballSticker size={28} rotate={-3} className="hover:scale-100 hover:translate-y-0" />,
+      icon: <FootballSticker size={30} rotate={-3} className="hover:scale-100 hover:translate-y-0" />,
     },
   ];
   return (
@@ -485,7 +493,7 @@ function HobbiesRight() {
 
       <div className="relative z-10 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#5C3D0A]">
         <span>Balance matters</span>
-        <CricketSticker size={36} rotate={12} />
+        <CricketSticker size={54} rotate={10} />
       </div>
     </div>
   );
@@ -494,42 +502,28 @@ function HobbiesRight() {
 function JapanLeft() {
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[26px] rounded-r-[2px] bg-[#212848] p-7 text-[#F5F2EC] sm:p-8">
-      {/* Night sky dot pattern + soft rising sun + Mt Fuji silhouette */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#A8B7F5', 0.14)} />
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 360 220"
-        className="pointer-events-none absolute inset-x-0 bottom-0 w-full opacity-95"
-      >
-        <circle cx="180" cy="84" r="52" fill="#D94A4A" opacity="0.94" />
-        {/* Iconic graceful curved Mt. Fuji slope with flat crater peak */}
-        <path
-          d="M-20 220 Q85 190 154 110 L206 110 Q275 190 380 220 Z"
-          fill="#141933"
-        />
-        <path
-          d="M154 110 L206 110 Q218 126 232 142 L212 135 L196 146 L180 132 L164 146 L148 135 L128 142 Q142 126 154 110 Z"
-          fill="#F4F6FD"
-        />
-      </svg>
 
       <div className="relative z-10 flex items-center justify-between">
         <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#B8C4F0]">
           04 / My Aim
         </span>
-        <SakuraSticker size={40} rotate={-14} />
+        <SakuraSticker size={48} rotate={-14} />
       </div>
 
-      <div className="relative z-10 mt-6 flex flex-col items-center text-center">
+      <div className="relative z-10 my-auto flex flex-col items-center text-center">
         <p className="font-serif text-[20px] tracking-[0.28em] text-[#F6A6B8]">日本</p>
         <h3 className="mt-1 text-[clamp(2.8rem,5.2vw,3.9rem)] font-black leading-[0.9] tracking-[-0.045em] text-[#FFFDF7]">
           JAPAN
         </h3>
+        <div className="mt-3 flex items-center justify-center">
+          <FujiSticker size={146} rotate={-2} />
+        </div>
       </div>
 
       <div className="relative z-10 flex items-center justify-between">
-        <ToriiSticker size={52} rotate={-6} />
-        <SakuraSticker size={32} rotate={18} />
+        <ToriiSticker size={64} rotate={-6} />
+        <ShinkansenSticker size={84} rotate={-4} />
       </div>
     </div>
   );
@@ -542,7 +536,7 @@ function JapanRight() {
 
       <div className="relative z-10 flex items-center justify-between">
         <FlightTicketSticker rotate={-4} />
-        <RamenSticker size={48} rotate={8} />
+        <RamenSticker size={82} rotate={8} />
       </div>
 
       <div className="relative z-10 my-auto">
@@ -588,7 +582,10 @@ function BuildLeft() {
       </div>
 
       <div className="relative z-10 my-auto flex flex-col items-center text-center">
-        <JavaCupSticker size={62} rotate={-9} className="mb-3" />
+        <div className="mb-2 flex items-center justify-center gap-2">
+          <LaptopSticker size={84} rotate={-8} />
+          <JavaCupSticker size={66} rotate={8} />
+        </div>
         <h3 className="text-[clamp(2.8rem,5.2vw,4rem)] font-black leading-[0.88] tracking-[-0.05em] text-[#F5FBF8]">
           BUILD
         </h3>
@@ -692,8 +689,9 @@ function BackCoverFace({ onRestart }: { onRestart: () => void }) {
 
       <div className="relative z-10 flex flex-col items-center text-center">
         <div className="mb-4 flex items-center gap-2">
-          <SakuraSticker size={36} rotate={-10} />
-          <ChessSticker size={44} rotate={8} />
+          <SakuraSticker size={46} rotate={-10} />
+          <FujiSticker size={68} rotate={-4} />
+          <ChessSticker size={64} rotate={8} />
         </div>
         <h3 className="font-serif text-[36px] leading-none text-[#F7F3EA]">The End.</h3>
         <p className="mt-2.5 max-w-[210px] font-serif text-[14px] italic text-white/60">
@@ -831,7 +829,7 @@ export function AboutBook() {
       </div>
       <div className="relative z-10 my-auto space-y-3">
         <div className="flex items-center gap-2.5">
-          <GradCapSticker size={44} rotate={-8} />
+          <GradCapSticker size={60} rotate={-8} />
           <h3 className="font-serif text-[28px] italic leading-none text-[#2A1F21]">Hello, I&apos;m Rudra.</h3>
         </div>
         <div className="rounded-2xl border border-[#2A1F21]/10 bg-[#FFFBF8]/92 p-3.5">
@@ -853,9 +851,12 @@ export function AboutBook() {
           <p className="mt-1.5 font-mono text-[9.5px] text-[#5E4344]">● {LEETCODE_STATS.easy}E · ● {LEETCODE_STATS.medium}M · ● {LEETCODE_STATS.hard}H</p>
         </div>
       </div>
-      <div className="relative z-10 flex items-center justify-end gap-2">
-        <KeycapSticker label="DSA" bg="#2A1F21" fg="#FFFDF7" rotate={-5} />
-        <PillSticker text="JAVA 21" bg="#E5A946" fg="#1E170A" rotate={4} />
+      <div className="relative z-10 flex items-center justify-between gap-2">
+        <LaptopSticker size={64} rotate={-6} />
+        <div className="flex items-center gap-2">
+          <KeycapSticker label="DSA" bg="#2A1F21" fg="#FFFDF7" rotate={-5} />
+          <PillSticker text="JAVA 21" bg="#E5A946" fg="#1E170A" rotate={4} />
+        </div>
       </div>
     </div>,
     <div key="m2" className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] bg-[#CF5F47] p-6 text-[#FFF5EA]">
@@ -865,7 +866,10 @@ export function AboutBook() {
         <PillSticker text="0x21" bg="#1E2028" fg="#F6D365" rotate={6} />
       </div>
       <div className="relative z-10 my-auto flex flex-col items-center text-center">
-        <GlassesSticker size={66} rotate={-7} />
+        <div className="flex items-center gap-2">
+          <LightbulbSticker size={58} rotate={-10} />
+          <GlassesSticker size={60} rotate={6} />
+        </div>
         <h3 className="mt-1 text-[38px] font-black leading-[0.9] tracking-[-0.045em] text-[#FFF6EC]">CURIOUS</h3>
         <div className="mt-3 w-full space-y-1.5 text-left">
           {[
@@ -883,7 +887,7 @@ export function AboutBook() {
       </div>
       <div className="relative z-10 flex items-center justify-between">
         <KeycapSticker label="</>" bg="#1E2028" fg="#FFF6EC" rotate={-7} />
-        <JavaCupSticker size={44} rotate={8} />
+        <JavaCupSticker size={56} rotate={8} />
       </div>
     </div>,
     <div key="m3" className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] bg-[#E5A946] p-5 text-[#2A1D08]">
@@ -893,10 +897,10 @@ export function AboutBook() {
         <SparkleSticker color="#FFFDF7" size={24} rotate={-10} />
       </div>
       <div className="relative z-10 my-auto">
-        <div className="mb-3 flex items-center justify-center gap-1.5">
-          <ChessSticker size={48} rotate={-10} />
-          <CricketSticker size={52} rotate={3} />
-          <FootballSticker size={44} rotate={10} />
+        <div className="mb-2 flex items-center justify-center gap-1">
+          <ChessSticker size={64} rotate={-10} />
+          <CricketSticker size={68} rotate={3} />
+          <FootballSticker size={54} rotate={10} />
         </div>
         <h3 className="text-center text-[34px] font-black leading-none tracking-[-0.04em] text-[#FFF9EC]">PLAY</h3>
         <div className="mt-3 space-y-2">
@@ -921,34 +925,33 @@ export function AboutBook() {
     </div>,
     <div key="m4" className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] bg-[#212848] p-6 text-[#F5F2EC]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#A8B7F5', 0.14)} />
-      <svg aria-hidden="true" viewBox="0 0 360 160" className="pointer-events-none absolute inset-x-0 bottom-0 w-full opacity-92">
-        <circle cx="180" cy="62" r="40" fill="#D94A4A" opacity="0.92" />
-        <path d="M-20 160 Q85 135 154 78 L206 78 Q275 135 380 160 Z" fill="#141933" />
-        <path d="M154 78 L206 78 Q218 92 230 104 L211 98 L196 107 L180 96 L164 107 L149 98 L130 104 Q142 92 154 78 Z" fill="#F4F6FD" />
-      </svg>
       <div className="relative z-10 flex items-center justify-between">
         <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#B8C4F0]">04 / My Aim</span>
         <FlightTicketSticker rotate={4} />
       </div>
-      <div className="relative z-10 my-auto text-center">
-        <p className="font-serif text-[18px] tracking-[0.26em] text-[#F6A6B8]">日本</p>
-        <h3 className="text-[44px] font-black leading-[0.9] tracking-[-0.04em] text-[#FFFDF7]">JAPAN</h3>
-        <p className="mx-auto mt-3 max-w-[250px] text-[13px] leading-[1.55] text-[#D7DEF5]">
+      <div className="relative z-10 my-auto flex flex-col items-center text-center">
+        <p className="font-serif text-[16px] tracking-[0.26em] text-[#F6A6B8]">日本</p>
+        <h3 className="text-[40px] font-black leading-[0.9] tracking-[-0.04em] text-[#FFFDF7]">JAPAN</h3>
+        <div className="mt-2 flex items-center justify-center gap-1">
+          <FujiSticker size={100} rotate={-3} />
+          <ShinkansenSticker size={72} rotate={4} />
+        </div>
+        <p className="mx-auto mt-2 max-w-[250px] text-[12.5px] leading-[1.5] text-[#D7DEF5]">
           My aim is to live &amp; build software in Japan — drawn to the craft &amp; culture.
         </p>
         <a
           href={RESUMES.jp.pdfUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/14 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFFDF7]"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/14 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFFDF7]"
         >
           <span>日本語 Resume</span>
           <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>
       <div className="relative z-10 flex items-center justify-between">
-        <ToriiSticker size={46} rotate={-6} />
-        <RamenSticker size={42} rotate={8} />
+        <ToriiSticker size={52} rotate={-6} />
+        <RamenSticker size={60} rotate={8} />
       </div>
     </div>,
     <BuildRight key="m5" />,
