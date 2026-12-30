@@ -20,7 +20,7 @@ import {
   ToriiSticker,
 } from './BookStickers';
 
-const FLIP_MS = 2100;
+const FLIP_MS = 1650;
 const FLIP_EASE = 'cubic-bezier(0.45, 0.05, 0.25, 1)';
 const LEAF_COUNT = 6; // Cover + 5 inner spreads + Back cover = spreads 0..6
 
@@ -1151,7 +1151,7 @@ export function AboutBook() {
               initial={{ opacity: 0, x: 36, scale: 0.97 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: -36, scale: 0.97 }}
-              transition={{ duration: 0.95, ease: [0.45, 0.05, 0.25, 1] }}
+              transition={{ duration: 0.72, ease: [0.45, 0.05, 0.25, 1] }}
               className="h-full w-full [&>div]:h-full [&>div]:w-full [&>div]:rounded-[26px]"
             >
               {mobileCards[spread]}
