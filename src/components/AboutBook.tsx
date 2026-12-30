@@ -721,6 +721,7 @@ function BackCoverFace({ onRestart }: { onRestart: () => void }) {
 
 export function AboutBook() {
   const [spread, setSpread] = useState(0); // 0 = Cover, 1..5 = Inner Spreads, 6 = Back Cover
+  const [prevSpread, setPrevSpread] = useState<number | null>(null);
   const [flippingIdx, setFlippingIdx] = useState<number | null>(null);
   const flipTimerRef = useRef<number | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -791,9 +792,13 @@ export function AboutBook() {
     if (clamped === spread) return;
     if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
     const movingLeaf = clamped > spread ? spread : spread - 1;
+    setPrevSpread(spread);
     setFlippingIdx(movingLeaf);
     setSpread(clamped);
-    flipTimerRef.current = window.setTimeout(() => setFlippingIdx(null), FLIP_MS);
+    flipTimerRef.current = window.setTimeout(() => {
+      setFlippingIdx(null);
+      setPrevSpread(null);
+    }, FLIP_MS + 40);
   };
 
   const next = () => goTo(spread + 1);
@@ -1065,6 +1070,12 @@ export function AboutBook() {
                 const isFlipped = i < spread;
                 const zIndex =
                   flippingIdx === i ? 50 : isFlipped ? 20 + i : 20 + (leaves.length - i);
+                // Hide buried leaves behind the active spread so their rounded edges never bleed through!
+                const isLeafVisible =
+                  i === spread - 1 ||
+                  i === spread ||
+                  (flippingIdx !== null && i === flippingIdx) ||
+                  (prevSpread !== null && (i === prevSpread - 1 || i === prevSpread));
 
                 return (
                   <div
@@ -1075,6 +1086,7 @@ export function AboutBook() {
                       transition: `transform ${FLIP_MS}ms ${FLIP_EASE}`,
                       transformStyle: 'preserve-3d',
                       zIndex,
+                      visibility: isLeafVisible ? 'visible' : 'hidden',
                     }}
                     className="absolute inset-y-0 left-1/2 w-1/2"
                   >
@@ -1083,15 +1095,19 @@ export function AboutBook() {
                       onClick={() => {
                         if (i > 0 && i < leaves.length) next();
                       }}
-                      style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
-                      className={`absolute inset-0 ${i > 0 ? 'cursor-pointer' : ''}`}
+                      style={{
+                        backfaceVisibility: 'hidden',
+                        WebkitBackfaceVisibility: 'hidden',
+                        boxShadow: 'inset 0 0 0 1px rgba(0, 0, 0, 0.08)',
+                      }}
+                      className={`absolute inset-0 overflow-hidden rounded-r-[26px] rounded-l-[2px] ${i > 0 ? 'cursor-pointer' : ''}`}
                     >
                       {leaf.front}
                       {/* Inner spine crease shadow */}
                       {i > 0 && (
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-0 left-0 w-10 rounded-l-[2px] bg-gradient-to-r from-black/22 via-black/6 to-transparent"
+                          className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-black/22 via-black/6 to-transparent"
                         />
                       )}
                     </div>
@@ -1105,15 +1121,16 @@ export function AboutBook() {
                         backfaceVisibility: 'hidden',
                         WebkitBackfaceVisibility: 'hidden',
                         transform: 'rotateY(180deg)',
+                        boxShadow: 'inset 0 0 0 1px rgba(0, 0, 0, 0.08)',
                       }}
-                      className={`absolute inset-0 ${i < leaves.length - 1 ? 'cursor-pointer' : ''}`}
+                      className={`absolute inset-0 overflow-hidden rounded-l-[26px] rounded-r-[2px] ${i < leaves.length - 1 ? 'cursor-pointer' : ''}`}
                     >
                       {leaf.back}
                       {/* Inner spine crease shadow */}
                       {i < leaves.length - 1 && (
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-0 right-0 w-10 rounded-r-[2px] bg-gradient-to-l from-black/22 via-black/6 to-transparent"
+                          className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-black/22 via-black/6 to-transparent"
                         />
                       )}
                     </div>
