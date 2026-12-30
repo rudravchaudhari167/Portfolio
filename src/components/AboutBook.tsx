@@ -19,7 +19,7 @@ import {
   ToriiSticker,
 } from './BookStickers';
 
-const FLIP_MS = 900;
+const FLIP_MS = 1450;
 const LEAF_COUNT = 6; // Cover + 5 inner spreads + Back cover = spreads 0..6
 
 const DOT_META = [
@@ -249,9 +249,6 @@ function NerdLeft() {
         <h3 className="text-[clamp(3.2rem,6vw,4.5rem)] font-black leading-[0.88] tracking-[-0.055em] text-[#FFF6EC] drop-shadow-[0_4px_0_rgba(122,42,26,0.35)]">
           NERD
         </h3>
-        <p className="mt-2 font-serif text-[19px] italic text-[#FFE7D4]">
-          and proud of it.
-        </p>
       </div>
 
       <div className="relative z-10 flex items-center justify-between">
@@ -263,36 +260,37 @@ function NerdLeft() {
 }
 
 function NerdRight() {
-  const things = ['Java 21', 'Algorithms', 'Clean APIs', 'AI Workflows', 'Debugging', 'Coffee'];
+  const things = [
+    { label: 'Algorithms & DSA', note: 'Graphs, DP & daily LeetCode puzzles' },
+    { label: 'Backend craft', note: 'Java 21, Spring Boot & clean APIs' },
+    { label: 'Late-night debugging', note: 'Chasing down one tricky edge case' },
+    { label: 'Tinkering with AI', note: 'Turning ideas into real working tools' },
+  ];
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-r-[26px] rounded-l-[2px] bg-[#D96D54] p-7 text-[#FFF5EA] sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#7A2A1A', 0.16)} />
 
-      <div className="relative z-10 flex justify-end">
-        <JavaCupSticker size={54} rotate={9} />
+      <div className="relative z-10 flex items-center justify-between">
+        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFE5D8]">
+          What makes me a nerd
+        </p>
+        <JavaCupSticker size={48} rotate={9} />
       </div>
 
-      <div className="relative z-10 my-auto">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFE5D8]">
-          Certified Geek
-        </p>
-        <h4 className="mt-2 font-serif text-[25px] leading-[1.15] text-[#FFF8F0]">
-          I genuinely enjoy figuring out how things work under the hood.
-        </h4>
-        <div className="mt-5 flex flex-wrap gap-2">
-          {things.map((t) => (
-            <span
-              key={t}
-              className="rounded-full border border-[#FFF5EA]/30 bg-black/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#FFF8F0]"
-            >
-              {t}
-            </span>
-          ))}
-        </div>
+      <div className="relative z-10 my-auto space-y-2.5">
+        {things.map((t) => (
+          <div
+            key={t.label}
+            className="rounded-xl border border-[#FFF5EA]/22 bg-black/14 px-3.5 py-2.5"
+          >
+            <p className="text-[13.5px] font-semibold leading-tight text-[#FFF8F0]">{t.label}</p>
+            <p className="mt-0.5 text-[11.5px] text-[#FFE7D4]/88">{t.note}</p>
+          </div>
+        ))}
       </div>
 
       <div className="relative z-10 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#FFE5D8]/80">
-        <span>Always learning</span>
+        <span>Always curious</span>
         <PillSticker text="NO BUGS*" bg="#FFFDF7" fg="#8C311D" rotate={-4} />
       </div>
     </div>
@@ -748,14 +746,19 @@ export function AboutBook() {
         <PillSticker text="0x21" bg="#1E2028" fg="#F6D365" rotate={6} />
       </div>
       <div className="relative z-10 my-auto flex flex-col items-center text-center">
-        <NerdGlassesSticker size={76} rotate={-7} />
-        <h3 className="mt-1 text-[52px] font-black leading-[0.9] tracking-[-0.05em] text-[#FFF6EC]">NERD</h3>
-        <p className="mt-2 max-w-[260px] font-serif text-[17px] italic text-[#FFE7D4]">
-          I genuinely enjoy figuring out how things work under the hood.
-        </p>
-        <div className="mt-4 flex flex-wrap justify-center gap-1.5">
-          {['Java 21', 'Algorithms', 'Clean APIs', 'AI Workflows', 'Debugging'].map((t) => (
-            <span key={t} className="rounded-full border border-[#FFF5EA]/30 bg-black/15 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#FFF8F0]">{t}</span>
+        <NerdGlassesSticker size={66} rotate={-7} />
+        <h3 className="mt-1 text-[42px] font-black leading-[0.9] tracking-[-0.05em] text-[#FFF6EC]">NERD</h3>
+        <div className="mt-3 w-full space-y-1.5 text-left">
+          {[
+            { l: 'Algorithms & DSA', n: 'Graphs, DP & LeetCode puzzles' },
+            { l: 'Backend craft', n: 'Java 21, Spring Boot & APIs' },
+            { l: 'Late-night debugging', n: 'Hunting down tricky edge cases' },
+            { l: 'Tinkering with AI', n: 'Building useful tools from scratch' },
+          ].map((t) => (
+            <div key={t.l} className="rounded-xl border border-[#FFF5EA]/22 bg-black/14 px-3 py-2">
+              <p className="text-[12.5px] font-semibold leading-tight text-[#FFF8F0]">{t.l}</p>
+              <p className="text-[10.5px] text-[#FFE7D4]/88">{t.n}</p>
+            </div>
           ))}
         </div>
       </div>
@@ -1041,7 +1044,7 @@ export function AboutBook() {
               initial={{ opacity: 0, x: 36, scale: 0.97 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: -36, scale: 0.97 }}
-              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
               className="h-full w-full [&>div]:h-full [&>div]:w-full [&>div]:rounded-[26px]"
             >
               {mobileCards[spread]}
