@@ -20,7 +20,8 @@ import {
   ToriiSticker,
 } from './BookStickers';
 
-const FLIP_MS = 1450;
+const FLIP_MS = 2100;
+const FLIP_EASE = 'cubic-bezier(0.45, 0.05, 0.25, 1)';
 const LEAF_COUNT = 6; // Cover + 5 inner spreads + Back cover = spreads 0..6
 
 const DOT_META = [
@@ -998,7 +999,7 @@ export function AboutBook() {
             <div
               style={{
                 transform: `translate3d(${bookShiftX}, 0, 0)`,
-                transition: `transform ${FLIP_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                transition: `transform ${FLIP_MS}ms ${FLIP_EASE}`,
                 transformStyle: 'preserve-3d',
               }}
               className="relative mx-auto aspect-[16/10] w-full"
@@ -1009,7 +1010,7 @@ export function AboutBook() {
                 style={{
                   left: spread === 0 ? '50%' : '2%',
                   right: spread === LEAF_COUNT ? '50%' : '2%',
-                  transition: `left ${FLIP_MS}ms cubic-bezier(0.22,1,0.36,1), right ${FLIP_MS}ms cubic-bezier(0.22,1,0.36,1)`,
+                  transition: `left ${FLIP_MS}ms ${FLIP_EASE}, right ${FLIP_MS}ms ${FLIP_EASE}`,
                 }}
                 className="pointer-events-none absolute -bottom-5 h-10 rounded-full bg-black/35 blur-2xl"
               />
@@ -1071,7 +1072,7 @@ export function AboutBook() {
                     style={{
                       transformOrigin: 'left center',
                       transform: isFlipped ? 'rotateY(-180deg)' : 'rotateY(0deg)',
-                      transition: `transform ${FLIP_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                      transition: `transform ${FLIP_MS}ms ${FLIP_EASE}`,
                       transformStyle: 'preserve-3d',
                       zIndex,
                     }}
@@ -1150,7 +1151,7 @@ export function AboutBook() {
               initial={{ opacity: 0, x: 36, scale: 0.97 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: -36, scale: 0.97 }}
-              transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.95, ease: [0.45, 0.05, 0.25, 1] }}
               className="h-full w-full [&>div]:h-full [&>div]:w-full [&>div]:rounded-[26px]"
             >
               {mobileCards[spread]}
