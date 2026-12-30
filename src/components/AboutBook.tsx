@@ -721,6 +721,7 @@ function BackCoverFace({ onRestart }: { onRestart: () => void }) {
 
 export function AboutBook() {
   const [spread, setSpread] = useState(0); // 0 = Cover, 1..5 = Inner Spreads, 6 = Back Cover
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [prevSpread, setPrevSpread] = useState<number | null>(null);
   const [flippingIdx, setFlippingIdx] = useState<number | null>(null);
   const flipTimerRef = useRef<number | null>(null);
@@ -792,6 +793,7 @@ export function AboutBook() {
     if (clamped === spread) return;
     if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
     const movingLeaf = clamped > spread ? spread : spread - 1;
+    setDirection(clamped > spread ? 1 : -1);
     setPrevSpread(spread);
     setFlippingIdx(movingLeaf);
     setSpread(clamped);
@@ -1090,17 +1092,25 @@ export function AboutBook() {
                     }}
                     className="absolute inset-y-0 left-1/2 w-1/2"
                   >
-                    {/* Front Face (Right page before flip) */}
+                    {/* Front Face (Right page before flip — click turns forward) */}
                     <div
-                      onClick={() => {
+                      onClick={(e) => {
+                        if ((e.target as HTMLElement).closest('a, button')) return;
                         if (i > 0 && i < leaves.length) next();
                       }}
                       style={{
                         backfaceVisibility: 'hidden',
                         WebkitBackfaceVisibility: 'hidden',
                         boxShadow: 'inset 0 0 0 1px rgba(0, 0, 0, 0.08)',
+                        pointerEvents: !isFlipped && i === spread ? 'auto' : 'none',
                       }}
-                      className={`absolute inset-0 overflow-hidden rounded-r-[26px] rounded-l-[2px] ${i > 0 ? 'cursor-pointer' : ''}`}
+                      className={`absolute inset-0 overflow-hidden rounded-r-[26px] rounded-l-[2px] ${
+                        !isFlipped && i === spread
+                          ? i > 0
+                            ? 'cursor-pointer'
+                            : ''
+                          : 'pointer-events-none [&_*]:!pointer-events-none'
+                      }`}
                     >
                       {leaf.front}
                       {/* Inner spine crease shadow */}
@@ -1112,18 +1122,24 @@ export function AboutBook() {
                       )}
                     </div>
 
-                    {/* Back Face (Left page after flip) */}
+                    {/* Back Face (Left page after flip — click turns back, including Back Cover) */}
                     <div
-                      onClick={() => {
-                        if (i < leaves.length - 1) prev();
+                      onClick={(e) => {
+                        if ((e.target as HTMLElement).closest('a, button')) return;
+                        prev();
                       }}
                       style={{
                         backfaceVisibility: 'hidden',
                         WebkitBackfaceVisibility: 'hidden',
                         transform: 'rotateY(180deg)',
                         boxShadow: 'inset 0 0 0 1px rgba(0, 0, 0, 0.08)',
+                        pointerEvents: isFlipped && i === spread - 1 ? 'auto' : 'none',
                       }}
-                      className={`absolute inset-0 overflow-hidden rounded-l-[26px] rounded-r-[2px] ${i < leaves.length - 1 ? 'cursor-pointer' : ''}`}
+                      className={`absolute inset-0 overflow-hidden rounded-l-[26px] rounded-r-[2px] ${
+                        isFlipped && i === spread - 1
+                          ? 'cursor-pointer'
+                          : 'pointer-events-none [&_*]:!pointer-events-none'
+                      }`}
                     >
                       {leaf.back}
                       {/* Inner spine crease shadow */}
@@ -1161,13 +1177,24 @@ export function AboutBook() {
 
       {/* ── MOBILE SINGLE-PAGE INTERACTIVE CARD DECK ── */}
       <div className="relative w-full max-w-[380px] md:hidden">
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[26px] shadow-[0_24px_48px_rgba(0,0,0,0.35)]">
-          <AnimatePresence mode="wait">
+        <div
+          onClick={(e) => {
+            if (spread === 0) return;
+            if ((e.target as HTMLElement).closest('a, button')) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const isRightHalf = e.clientX - rect.left >= rect.width / 2;
+            if (isRightHalf) next();
+            else prev();
+          }}
+          className="relative aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-[26px] shadow-[0_24px_48px_rgba(0,0,0,0.35)]"
+        >
+          <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={spread}
-              initial={{ opacity: 0, x: 36, scale: 0.97 }}
+              custom={direction}
+              initial={{ opacity: 0, x: direction * 36, scale: 0.97 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: -36, scale: 0.97 }}
+              exit={{ opacity: 0, x: -direction * 36, scale: 0.97 }}
               transition={{ duration: 0.72, ease: [0.45, 0.05, 0.25, 1] }}
               className="h-full w-full [&>div]:h-full [&>div]:w-full [&>div]:rounded-[26px]"
             >
