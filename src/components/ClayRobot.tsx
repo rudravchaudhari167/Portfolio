@@ -766,12 +766,13 @@ export function ClayRobot({
     let wasActive = false;
     const rand = makeRandom(0x5eed);
 
-    // Cursor-following locomotion state (100% GPU translate3d, zero React re-renders)
-    const isDesktopFollow = () =>
+    // Cursor- and touch-following locomotion state (100% GPU translate3d, zero React re-renders)
+    const isFineDesktop = () =>
       window.matchMedia('(pointer: fine)').matches && window.innerWidth >= 640;
-    let followEnabled = isDesktopFollow();
-    let posX = 20;
-    let posY = Math.max(68, window.innerHeight - 84);
+    let fineDesktop = isFineDesktop();
+    let followEnabled = true;
+    let posX = fineDesktop ? 20 : 12;
+    let posY = fineDesktop ? Math.max(68, window.innerHeight - 84) : 64;
     let vx = 0;
     let vy = 0;
     let goalX = posX;
@@ -779,6 +780,7 @@ export function ClayRobot({
     let gait = 0;
     let walkAmt = 0;
     let lastFollowTransform = '';
+    let hasTouchTarget = false;
 
     let lastTick = 0;
     let lastDraw = 0;
@@ -1103,18 +1105,24 @@ export function ClayRobot({
       const canFollow = p.followCursor && followEnabled && !rm;
       const follower = followRefLatest.current?.current;
 
-      // Update cursor-follow goal position (sits softly beside-below cursor, never blocks clicking)
+      // Update cursor- and touch-follow goal position (sits softly beside pointer/tap, never blocks clicking)
       if (canFollow && follower) {
-        const maxX = Math.max(12, window.innerWidth - layoutW - 12);
-        const maxY = Math.max(66, window.innerHeight - layoutH - 12);
-        if (active && ptrSeen) {
-          const preferRight = ptrX + 26 + layoutW <= window.innerWidth - 12;
-          goalX = Math.max(12, Math.min(maxX, preferRight ? ptrX + 26 : ptrX - layoutW - 22));
-          goalY = Math.max(66, Math.min(maxY, ptrY + 20));
-        } else if (clock - lastActive > 6) {
-          // Rest gently in the bottom-left corner when cursor leaves window
-          goalX = 20;
-          goalY = maxY;
+        const maxX = Math.max(10, window.innerWidth - layoutW - 10);
+        const maxY = Math.max(60, window.innerHeight - layoutH - 12);
+        if (fineDesktop) {
+          if (active && ptrSeen) {
+            const preferRight = ptrX + 26 + layoutW <= window.innerWidth - 12;
+            goalX = Math.max(12, Math.min(maxX, preferRight ? ptrX + 26 : ptrX - layoutW - 22));
+            goalY = Math.max(66, Math.min(maxY, ptrY + 20));
+          } else if (clock - lastActive > 6) {
+            // Rest gently in the bottom-left corner when cursor leaves window
+            goalX = 20;
+            goalY = maxY;
+          }
+        } else if (hasTouchTarget) {
+          // Mobile/touch: walk to the exact tapped spot and wait calmly there
+          goalX = Math.max(10, Math.min(maxX, goalX));
+          goalY = Math.max(60, Math.min(maxY, goalY));
         }
         const errX = goalX - posX;
         const errY = goalY - posY;
@@ -1252,15 +1260,14 @@ export function ClayRobot({
       if (!e) return;
       layoutW = Math.max(1, e.contentRect.width);
       layoutH = Math.max(1, e.contentRect.height);
-      followEnabled = isDesktopFollow();
-      const fw = followRefLatest.current?.current;
-      if (!followEnabled && fw) {
-        fw.style.left = '';
-        fw.style.top = '';
-        fw.style.bottom = '';
-        fw.style.transform = '';
-        lastFollowTransform = '';
-      }
+      fineDesktop = isFineDesktop();
+      followEnabled = true;
+      const maxX = Math.max(10, window.innerWidth - layoutW - 10);
+      const maxY = Math.max(60, window.innerHeight - layoutH - 12);
+      posX = Math.max(10, Math.min(maxX, posX));
+      posY = Math.max(60, Math.min(maxY, posY));
+      goalX = Math.max(10, Math.min(maxX, goalX));
+      goalY = Math.max(60, Math.min(maxY, goalY));
       needResize = true;
       wake();
     });
@@ -1303,7 +1310,18 @@ export function ClayRobot({
     const onDown = (e: PointerEvent) => {
       ptrInPage = true;
       record(e);
-      if (e.pointerType === 'touch') touchUntil = clock + 1.5;
+      if (e.pointerType === 'touch') {
+        touchUntil = clock + 2.5;
+      }
+      // On mobile / touch (or coarse pointers), walk smoothly right to where the user tapped
+      if (!fineDesktop) {
+        const maxX = Math.max(10, window.innerWidth - layoutW - 10);
+        const maxY = Math.max(60, window.innerHeight - layoutH - 12);
+        goalX = Math.max(10, Math.min(maxX, e.clientX - layoutW / 2));
+        goalY = Math.max(60, Math.min(maxY, e.clientY - layoutH * 0.72));
+        hasTouchTarget = true;
+        wake();
+      }
       if (reduceMotion || (dropAt >= 0 && !dropDone)) return;
       // Trigger hop when tapping directly on the robot without blocking clicks behind it
       const hitX = propsRef.current.followCursor && followEnabled ? posX : host!.getBoundingClientRect().left;
@@ -1344,11 +1362,12 @@ export function ClayRobot({
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
 
-    // Seed initial position cleanly on desktop so there is zero jump before first mouse move
+    // Seed initial position cleanly on both desktop and mobile so there is zero jump
     const seedFollower = followRefLatest.current?.current;
     if (propsRef.current.followCursor && followEnabled && seedFollower) {
-      const initY = Math.max(66, window.innerHeight - (host.clientHeight || 68) - 16);
-      posX = 20;
+      const initX = fineDesktop ? 20 : 12;
+      const initY = fineDesktop ? Math.max(66, window.innerHeight - (host.clientHeight || 68) - 16) : 64;
+      posX = initX;
       posY = initY;
       goalX = posX;
       goalY = posY;

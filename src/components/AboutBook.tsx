@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import { LEETCODE_STATS, PROFILE, RESUMES } from '../data/portfolioData';
 import { smoothScrollTo } from './SmoothScroll';
@@ -27,6 +26,8 @@ import {
 const FLIP_MS = 1650;
 const FLIP_EASE = 'cubic-bezier(0.45, 0.05, 0.25, 1)';
 const LEAF_COUNT = 6; // Cover + 5 inner spreads + Back cover = spreads 0..6
+const DESIGN_W = 840;
+const DESIGN_H = 525;
 
 const DOT_META = [
   { label: 'Cover', color: '#1B1D24' },
@@ -719,14 +720,28 @@ function BackCoverFace({ onRestart }: { onRestart: () => void }) {
 
 export function AboutBook() {
   const [spread, setSpread] = useState(0); // 0 = Cover, 1..5 = Inner Spreads, 6 = Back Cover
-  const [direction, setDirection] = useState<1 | -1>(1);
   const [prevSpread, setPrevSpread] = useState<number | null>(null);
   const [flippingIdx, setFlippingIdx] = useState<number | null>(null);
   const [jumpInfo, setJumpInfo] = useState<{ from: number; to: number } | null>(null);
+  const [bookScale, setBookScale] = useState(1);
   const flipTimerRef = useRef<number | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
+
+  // Measure available width so the exact two-page 3D book scales crisply on phones, tablets & laptops
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const update = () => {
+      const w = stage.clientWidth;
+      if (w > 0) setBookScale(Math.min(1, w / DESIGN_W));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, []);
 
   // Subtle GPU-only mouse tilt (zero React re-renders per pointermove)
   useEffect(() => {
@@ -793,7 +808,6 @@ export function AboutBook() {
     if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
     const diff = clamped - spread;
     const isMulti = Math.abs(diff) > 1;
-    setDirection(diff > 0 ? 1 : -1);
     setPrevSpread(spread);
     setFlippingIdx(isMulti ? null : diff > 0 ? spread : spread - 1);
     setJumpInfo(isMulti ? { from: spread, to: clamped } : null);
@@ -816,146 +830,6 @@ export function AboutBook() {
     { front: <HobbiesRight />, back: <JapanLeft /> },
     { front: <JapanRight />, back: <BuildLeft /> },
     { front: <BuildRight />, back: <BackCoverFace onRestart={() => goTo(0)} /> },
-  ];
-
-  // Mobile card deck slides (readable full-width cards with all stickers + full details)
-  const mobileCards = [
-    <CoverFront key="m0" onOpen={() => goTo(1)} />,
-    <div key="m1" className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] bg-[#EDD1CA] p-5 text-[#2A1F21]">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#8E5D59', 0.12)} />
-      <div className="relative z-10 flex items-center justify-between">
-        <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#6B4A4A]">01 / Intro</span>
-        <PillSticker text="PUNE, IN" bg="#FFFDF7" fg="#2A1F21" rotate={4} />
-      </div>
-      <div className="relative z-10 my-auto space-y-3">
-        <div className="flex items-center gap-2.5">
-          <GradCapSticker size={60} rotate={-8} />
-          <h3 className="font-serif text-[28px] italic leading-none text-[#2A1F21]">Hello, I&apos;m Rudra.</h3>
-        </div>
-        <div className="rounded-2xl border border-[#2A1F21]/10 bg-[#FFFBF8]/92 p-3.5">
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#7D5858]">Education · 2nd Year</p>
-          <p className="mt-1 text-[14px] font-semibold text-[#2A1F21]">{PROFILE.degree}</p>
-          <p className="text-[12px] text-[#5E4344]">{PROFILE.university}</p>
-        </div>
-        <div className="rounded-2xl border border-[#2A1F21]/10 bg-[#FFFBF8]/92 p-3.5">
-          <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-[#7D5858]">
-            <span>LeetCode</span>
-            <a href={LEETCODE_STATS.profileUrl} target="_blank" rel="noopener noreferrer" className="text-[#2A1F21] underline">@{LEETCODE_STATS.username}</a>
-          </div>
-          <p className="mt-1 text-[24px] font-bold leading-none text-[#2A1F21] tabular-nums">{LEETCODE_STATS.totalSolved} <span className="text-[12px] font-normal text-[#5E4344]">solved</span></p>
-          <div className="mt-2 flex h-1.5 w-full overflow-hidden rounded-full bg-[#E6CFC9]">
-            <div className="h-full bg-emerald-600" style={{ width: `${(LEETCODE_STATS.easy / LEETCODE_STATS.totalSolved) * 100}%` }} />
-            <div className="h-full bg-amber-500" style={{ width: `${(LEETCODE_STATS.medium / LEETCODE_STATS.totalSolved) * 100}%` }} />
-            <div className="h-full bg-rose-500" style={{ width: `${(LEETCODE_STATS.hard / LEETCODE_STATS.totalSolved) * 100}%` }} />
-          </div>
-          <p className="mt-1.5 font-mono text-[9.5px] text-[#5E4344]">● {LEETCODE_STATS.easy}E · ● {LEETCODE_STATS.medium}M · ● {LEETCODE_STATS.hard}H</p>
-        </div>
-      </div>
-      <div className="relative z-10 flex items-center justify-between gap-2">
-        <LaptopSticker size={64} rotate={-6} />
-        <div className="flex items-center gap-2">
-          <KeycapSticker label="DSA" bg="#2A1F21" fg="#FFFDF7" rotate={-5} />
-          <PillSticker text="JAVA 21" bg="#E5A946" fg="#1E170A" rotate={4} />
-        </div>
-      </div>
-    </div>,
-    <div key="m2" className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] bg-[#CF5F47] p-6 text-[#FFF5EA]">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#7A2A1A', 0.2)} />
-      <div className="relative z-10 flex items-center justify-between">
-        <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#FFF5EA]/80">02 / Mindset</span>
-        <PillSticker text="0x21" bg="#1E2028" fg="#F6D365" rotate={6} />
-      </div>
-      <div className="relative z-10 my-auto flex flex-col items-center text-center">
-        <div className="flex items-center gap-2">
-          <LightbulbSticker size={58} rotate={-10} />
-          <GlassesSticker size={60} rotate={6} />
-        </div>
-        <h3 className="mt-1 text-[38px] font-black leading-[0.9] tracking-[-0.045em] text-[#FFF6EC]">CURIOUS</h3>
-        <div className="mt-3 w-full space-y-1.5 text-left">
-          {[
-            { l: 'Algorithms & DSA', n: 'Graphs, DP & LeetCode puzzles' },
-            { l: 'Backend craft', n: 'Java 21, Spring Boot & APIs' },
-            { l: 'Deep debugging', n: 'Tracing down tricky edge cases' },
-            { l: 'Tinkering with AI', n: 'Building useful tools from scratch' },
-          ].map((t) => (
-            <div key={t.l} className="rounded-xl border border-[#FFF5EA]/22 bg-black/14 px-3 py-2">
-              <p className="text-[12.5px] font-semibold leading-tight text-[#FFF8F0]">{t.l}</p>
-              <p className="text-[10.5px] text-[#FFE7D4]/88">{t.n}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="relative z-10 flex items-center justify-between">
-        <KeycapSticker label="</>" bg="#1E2028" fg="#FFF6EC" rotate={-7} />
-        <JavaCupSticker size={56} rotate={8} />
-      </div>
-    </div>,
-    <div key="m3" className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] bg-[#E5A946] p-5 text-[#2A1D08]">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#8B5E12', 0.14)} />
-      <div className="relative z-10 flex items-center justify-between">
-        <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#5C3D0A]">03 / Hobbies</span>
-        <SparkleSticker color="#FFFDF7" size={24} rotate={-10} />
-      </div>
-      <div className="relative z-10 my-auto">
-        <div className="mb-2 flex items-center justify-center gap-1">
-          <ChessSticker size={64} rotate={-10} />
-          <CricketSticker size={68} rotate={3} />
-          <FootballSticker size={54} rotate={10} />
-        </div>
-        <h3 className="text-center text-[34px] font-black leading-none tracking-[-0.04em] text-[#FFF9EC]">PLAY</h3>
-        <div className="mt-3 space-y-2">
-          {[
-            { t: 'Chess', d: 'Tactics, calm thinking & endgames.', icon: <ChessSticker size={26} rotate={-4} className="hover:scale-100 hover:translate-y-0" /> },
-            { t: 'Cricket', d: 'Weekend matches & big chases.', icon: <CricketSticker size={26} rotate={4} className="hover:scale-100 hover:translate-y-0" /> },
-            { t: 'Football', d: 'Fast games, teamwork & energy.', icon: <FootballSticker size={24} rotate={-3} className="hover:scale-100 hover:translate-y-0" /> },
-          ].map((h) => (
-            <div key={h.t} className="flex items-center gap-3 rounded-xl border border-[#2A1D08]/12 bg-[#FFFDF6]/92 px-3 py-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F4D58D]/55">{h.icon}</span>
-              <div>
-                <p className="text-[13.5px] font-bold leading-tight text-[#231806]">{h.t}</p>
-                <p className="text-[11px] text-[#5C4111]">{h.d}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="relative z-10 flex justify-center">
-        <PillSticker text="OFF THE KEYBOARD" bg="#2A1D08" fg="#FFF9EC" rotate={-2} />
-      </div>
-    </div>,
-    <div key="m4" className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] bg-[#212848] p-6 text-[#F5F2EC]">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={paperDots('#A8B7F5', 0.14)} />
-      <div className="relative z-10 flex items-center justify-between">
-        <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#B8C4F0]">04 / My Aim</span>
-        <FlightTicketSticker rotate={4} />
-      </div>
-      <div className="relative z-10 my-auto flex flex-col items-center text-center">
-        <p className="font-serif text-[16px] tracking-[0.26em] text-[#F6A6B8]">日本</p>
-        <h3 className="text-[40px] font-black leading-[0.9] tracking-[-0.04em] text-[#FFFDF7]">JAPAN</h3>
-        <div className="mt-2 flex items-center justify-center gap-1">
-          <FujiSticker size={100} rotate={-3} />
-          <ShinkansenSticker size={72} rotate={4} />
-        </div>
-        <p className="mx-auto mt-2 max-w-[250px] text-[12.5px] leading-[1.5] text-[#D7DEF5]">
-          My aim is to live &amp; build software in Japan — drawn to the craft &amp; culture.
-        </p>
-        <a
-          href={RESUMES.jp.pdfUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/14 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFFDF7]"
-        >
-          <span>日本語 Resume</span>
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </a>
-      </div>
-      <div className="relative z-10 flex items-center justify-between">
-        <ToriiSticker size={52} rotate={-6} />
-        <RamenSticker size={60} rotate={8} />
-      </div>
-    </div>,
-    <BuildRight key="m5" />,
-    <BackCoverFace key="m6" onRestart={() => goTo(0)} />,
   ];
 
   const bookShiftX = spread === 0 ? '-25%' : '0%';
@@ -982,16 +856,16 @@ export function AboutBook() {
       }}
       aria-label="Interactive book about Rudra Chaudhari — use left and right arrows to turn pages"
     >
-      {/* ── DESKTOP / TABLET 3D TWO-PAGE BOARD BOOK ── */}
-      <div className="relative hidden w-full items-center justify-center md:flex">
-        {/* Hand-drawn Left Arrow */}
+      {/* ── UNIFIED 3D TWO-PAGE BOARD BOOK (Desktop, Tablet & Mobile) ── */}
+      <div className="relative flex w-full items-center justify-center">
+        {/* Hand-drawn Left Arrow (Desktop/Tablet) */}
         <button
           type="button"
           data-no-ripple
           onClick={prev}
           disabled={spread === 0}
           aria-label="Previous page"
-          className={`mr-4 flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-95 lg:mr-6 ${
+          className={`mr-4 hidden h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-95 md:flex lg:mr-6 ${
             spread === 0 ? 'pointer-events-none opacity-0' : 'opacity-75 hover:opacity-100'
           }`}
         >
@@ -1001,24 +875,42 @@ export function AboutBook() {
           </svg>
         </button>
 
-        {/* 3D Perspective Stage */}
-        <div ref={stageRef} className="relative w-full max-w-[840px] py-4">
+        {/* Responsive Scaled 3D Perspective Stage (always renders exact 2-page 840×525 book scaled cleanly to fit) */}
+        <div
+          ref={stageRef}
+          style={{ height: Math.round(DESIGN_H * bookScale) + 24 }}
+          className="relative w-full max-w-[840px] py-3"
+        >
           <div
-            ref={tiltRef}
             style={{
-              transformStyle: 'preserve-3d',
-              transform: 'perspective(1800px) rotateX(0deg) rotateY(0deg)',
+              width: DESIGN_W,
+              height: DESIGN_H,
+              position: 'absolute',
+              left: '50%',
+              top: 12,
+              marginLeft: -DESIGN_W / 2,
+              transform: `scale(${bookScale})`,
+              transformOrigin: 'top center',
             }}
           >
-            {/* Outer book frame (shifts -25% when cover is closed so it sits dead-center) */}
             <div
+              ref={tiltRef}
               style={{
-                transform: `translate3d(${bookShiftX}, 0, 0)`,
-                transition: `transform ${FLIP_MS}ms ${FLIP_EASE}`,
+                width: DESIGN_W,
+                height: DESIGN_H,
                 transformStyle: 'preserve-3d',
+                transform: 'perspective(1800px) rotateX(0deg) rotateY(0deg)',
               }}
-              className="relative mx-auto aspect-[16/10] w-full"
             >
+              {/* Outer book frame (shifts -25% when cover is closed so it sits dead-center) */}
+              <div
+                style={{
+                  transform: `translate3d(${bookShiftX}, 0, 0)`,
+                  transition: `transform ${FLIP_MS}ms ${FLIP_EASE}`,
+                  transformStyle: 'preserve-3d',
+                }}
+                className="relative h-full w-full"
+              >
               {/* Grounded contact shadow beneath the book */}
               <div
                 aria-hidden="true"
@@ -1180,15 +1072,16 @@ export function AboutBook() {
             </div>
           </div>
         </div>
+        </div>
 
-        {/* Hand-drawn Right Arrow */}
+        {/* Hand-drawn Right Arrow (Desktop/Tablet) */}
         <button
           type="button"
           data-no-ripple
           onClick={next}
           disabled={spread === LEAF_COUNT}
           aria-label="Next page"
-          className={`ml-4 flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-95 lg:ml-6 ${
+          className={`ml-4 hidden h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-95 md:flex lg:ml-6 ${
             spread === LEAF_COUNT ? 'pointer-events-none opacity-0' : 'opacity-75 hover:opacity-100'
           }`}
         >
@@ -1199,58 +1092,29 @@ export function AboutBook() {
         </button>
       </div>
 
-      {/* ── MOBILE SINGLE-PAGE INTERACTIVE CARD DECK ── */}
-      <div className="relative w-full max-w-[380px] md:hidden">
-        <div
-          onClick={(e) => {
-            if (spread === 0) return;
-            if ((e.target as HTMLElement).closest('a, button')) return;
-            const rect = e.currentTarget.getBoundingClientRect();
-            const isRightHalf = e.clientX - rect.left >= rect.width / 2;
-            if (isRightHalf) next();
-            else prev();
-          }}
-          className="relative aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-[26px] shadow-[0_24px_48px_rgba(0,0,0,0.35)]"
+      {/* Compact Mobile Prev/Next buttons for thumb-friendly turning */}
+      <div className="mt-4 flex w-full max-w-[360px] items-center justify-between px-1 md:hidden">
+        <button
+          type="button"
+          data-no-ripple
+          onClick={prev}
+          disabled={spread === 0}
+          className="rounded-full border border-[var(--rule-strong)] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink)] disabled:opacity-30"
         >
-          <AnimatePresence mode="wait" custom={direction}>
-            <motion.div
-              key={spread}
-              custom={direction}
-              initial={{ opacity: 0, x: direction * 36, scale: 0.97 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: -direction * 36, scale: 0.97 }}
-              transition={{ duration: 0.72, ease: [0.45, 0.05, 0.25, 1] }}
-              className="h-full w-full [&>div]:h-full [&>div]:w-full [&>div]:rounded-[26px]"
-            >
-              {mobileCards[spread]}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {/* Mobile Prev/Next buttons */}
-        <div className="mt-4 flex items-center justify-between px-1">
-          <button
-            type="button"
-            data-no-ripple
-            onClick={prev}
-            disabled={spread === 0}
-            className="rounded-full border border-[var(--rule-strong)] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink)] disabled:opacity-30"
-          >
-            ← Prev
-          </button>
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)] tabular-nums">
-            {spread + 1} / {DOT_META.length}
-          </span>
-          <button
-            type="button"
-            data-no-ripple
-            onClick={next}
-            disabled={spread === LEAF_COUNT}
-            className="rounded-full border border-[var(--rule-strong)] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink)] disabled:opacity-30"
-          >
-            Next →
-          </button>
-        </div>
+          ← Prev
+        </button>
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)] tabular-nums">
+          {spread + 1} / {DOT_META.length}
+        </span>
+        <button
+          type="button"
+          data-no-ripple
+          onClick={next}
+          disabled={spread === LEAF_COUNT}
+          className="rounded-full border border-[var(--rule-strong)] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink)] disabled:opacity-30"
+        >
+          Next →
+        </button>
       </div>
 
       {/* ── BOTTOM MAGNIFYING CHAPTER DOCK WITH CURVED ORBIT LABELS ── */}
