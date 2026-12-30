@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import { LEETCODE_STATS, PROFILE, RESUMES } from '../data/portfolioData';
 import { smoothScrollTo } from './SmoothScroll';
+import { BookChapterDock, type DockChapter } from './BookChapterDock';
 import {
   ChessSticker,
   CricketSticker,
@@ -30,6 +31,108 @@ const DOT_META = [
   { label: 'Japan', color: '#222949' },
   { label: 'Build', color: '#2F5C52' },
   { label: 'The End', color: '#23262F' },
+];
+
+const DOCK_CHAPTERS: DockChapter[] = [
+  {
+    label: 'Cover',
+    arcLabel: 'The Cover',
+    color: '#181A20',
+    accent: '#E5A946',
+    thumb: (
+      <span className="font-serif text-[14px] font-bold italic text-[#F5F1E8]" style={{ fontSize: '42%' }}>
+        R
+      </span>
+    ),
+  },
+  {
+    label: 'About & Stats',
+    arcLabel: 'About & stats',
+    color: '#EDD1CA',
+    accent: '#2A1F21',
+    thumb: (
+      <svg viewBox="0 0 40 40" className="h-[68%] w-[68%]" fill="none">
+        <path d="M20 11L5 18l15 7 15-7-15-7Z" fill="#2A1F21" />
+        <path d="M12 22v6c0 2.5 3.6 4.5 8 4.5s8-2 8-4.5v-6L20 26l-8-4Z" fill="#493335" />
+        <path d="M31 19v8" stroke="#E5A946" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Curiosity',
+    arcLabel: 'How I think',
+    color: '#CF5F47',
+    accent: '#FFF5EA',
+    thumb: (
+      <svg viewBox="0 0 48 30" className="h-[64%] w-[64%]" fill="none">
+        <rect x="3" y="6" width="18" height="16" rx="6" fill="#1E2028" />
+        <rect x="27" y="6" width="18" height="16" rx="6" fill="#1E2028" />
+        <rect x="6" y="9" width="12" height="10" rx="4" fill="#7AC2F2" />
+        <rect x="30" y="9" width="12" height="10" rx="4" fill="#7AC2F2" />
+        <rect x="20" y="10" width="8" height="3" fill="#1E2028" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Hobbies',
+    arcLabel: 'Chess & sports',
+    color: '#E5A946',
+    accent: '#2A1D08',
+    thumb: (
+      <svg viewBox="0 0 40 40" className="h-[66%] w-[66%]" fill="none">
+        <rect x="11" y="29" width="18" height="4" rx="2" fill="#2A1D08" />
+        <path d="M13 29c0-4 2.5-6 6-8 1.2-.8 1-2.5-.4-3l-3-1.4-2 1.2-2-1.5 1.2-3.5c1.5-2.8 4-4.5 7-5.2L21 5l2.2 2.8c4 .8 7 4 7 8.5 0 4.2-1.2 8.8-3 12.7H13Z" fill="#2A1D08" />
+        <circle cx="19" cy="13.5" r="1.4" fill="#FFF9EC" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Japan',
+    arcLabel: 'Dream: Japan',
+    color: '#212848',
+    accent: '#F6A6B8',
+    thumb: (
+      <svg viewBox="0 0 40 40" className="h-full w-full" fill="none">
+        <circle cx="20" cy="16" r="7.5" fill="#D94A4A" />
+        <path d="M-2 40 Q10 31 16 20 L24 20 Q30 31 42 40 Z" fill="#11152A" />
+        <path d="M16 20 L24 20 L27 25 L23 23.5 L20 26 L17 23.5 L13 25 Z" fill="#F2F4FC" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Build',
+    arcLabel: 'Build snapshot',
+    color: '#2D5A50',
+    accent: '#F3F8F5',
+    thumb: (
+      <svg viewBox="0 0 40 40" className="h-[64%] w-[64%]" fill="none">
+        <path d="M10 17h17v9c0 5-3.3 8-8.5 8S10 31 10 26v-9Z" fill="#E06D44" />
+        <path d="M27 20h2.5a3 3 0 0 1 0 6H27" stroke="#FFF5EA" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M15 12c0-2 2-2 2-4M21 12c0-2 2-2 2-4" stroke="#FFF5EA" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    label: 'The End',
+    arcLabel: 'The end',
+    color: '#1E2129',
+    accent: '#F6A6B8',
+    thumb: (
+      <svg viewBox="0 0 40 40" className="h-[60%] w-[60%]" fill="none">
+        <g transform="translate(20 20)">
+          {[0, 72, 144, 216, 288].map((a) => (
+            <path
+              key={a}
+              transform={`rotate(${a})`}
+              d="M0 0 C-5 -4 -6 -11 -2 -12.5 L0 -10 L2 -12.5 C6 -11 5 -4 0 0 Z"
+              fill="#F6A6B8"
+            />
+          ))}
+          <circle r="2.2" fill="#FFFDF7" />
+        </g>
+      </svg>
+    ),
+  },
 ];
 
 const paperDots = (color: string, opacity = 0.08) => ({
@@ -1081,38 +1184,16 @@ export function AboutBook() {
         </div>
       </div>
 
-      {/* ── BOTTOM MINIATURE SPREAD THUMBNAIL DOTS (mirrors the video!) ── */}
-      <div
-        className="mt-8 flex items-center justify-center gap-2.5 sm:gap-3"
-        role="tablist"
-        aria-label="Book chapters"
-      >
-        {DOT_META.map((dot, idx) => {
-          const isActive = spread === idx;
-          return (
-            <button
-              key={dot.label}
-              type="button"
-              data-no-ripple
-              role="tab"
-              aria-selected={isActive}
-              aria-label={`Go to ${dot.label}`}
-              title={dot.label}
-              onClick={() => goTo(idx)}
-              style={{ backgroundColor: dot.color }}
-              className={`cursor-pointer rounded-full border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isActive
-                  ? 'h-8 w-8 scale-105 border-[var(--ink)] shadow-[0_6px_14px_rgba(0,0,0,0.32)] ring-2 ring-[var(--ink)]/25'
-                  : 'h-4 w-4 border-white/25 opacity-75 hover:scale-125 hover:opacity-100'
-              }`}
-            />
-          );
-        })}
-      </div>
+      {/* ── BOTTOM MAGNIFYING CHAPTER DOCK WITH CURVED ORBIT LABELS ── */}
+      <BookChapterDock
+        chapters={DOCK_CHAPTERS}
+        activeIndex={spread}
+        onSelect={goTo}
+      />
 
       {/* Subtle hint caption */}
-      <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--ink-muted)]">
-        {spread === 0 ? 'Click cover or arrow to read' : DOT_META[spread].label}
+      <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--ink-muted)]">
+        {spread === 0 ? 'Click cover or hover chapters' : DOT_META[spread].label}
       </p>
     </div>
   );
